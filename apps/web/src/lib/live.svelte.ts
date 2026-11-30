@@ -8,6 +8,7 @@ import {
 } from '@poietic-tech/issues-schema';
 import { type Issue, ownRequestIds, type TrackerEvent } from './api.ts';
 import { projectKeyOf } from './issues.ts';
+import { invalidate } from './refresh.ts';
 import { type IssueListQuery, isSignedIn, keys, type Me } from './queries.ts';
 
 /** Connection state, shown in the UI. */
@@ -58,8 +59,8 @@ export function removeIssue(qc: QueryClient, issue: IssueRef) {
         list.filter((i) => i.id !== issue.id),
       );
   }
-  void qc.invalidateQueries({ queryKey: keys.issue(issue.key) });
-  void qc.invalidateQueries({ queryKey: ['children'] });
+  void invalidate(qc, { queryKey: keys.issue(issue.key) });
+  void invalidate(qc, { queryKey: ['children'] });
 }
 
 function handle(qc: QueryClient, event: TrackerEvent, meId: string | undefined) {
@@ -74,7 +75,7 @@ function handle(qc: QueryClient, event: TrackerEvent, meId: string | undefined) 
   // A project event without content: it ended the viewer's access to that project (it was made private), and the
   // server sends nothing more about it. Refetch everything; its open pages now report not found.
   if (event.type.startsWith('project.') && Object.keys(data).length === 0) {
-    void qc.invalidateQueries();
+    void invalidate(qc);
     return;
   }
   // A deletion without a snapshot: readers below write get only the issue's id and key (a tombstone), and a
@@ -91,25 +92,25 @@ function handle(qc: QueryClient, event: TrackerEvent, meId: string | undefined) 
   if (event.type.startsWith('issue.') && data.issue && 'status' in data.issue) {
     const issue = data.issue;
     if (!own) applyIssueSnapshot(qc, issue, meId);
-    void qc.invalidateQueries({ queryKey: keys.activity(issue.key) });
-    void qc.invalidateQueries({ queryKey: ['children'] });
+    void invalidate(qc, { queryKey: keys.activity(issue.key) });
+    void invalidate(qc, { queryKey: ['children'] });
     return;
   }
   if (event.type.startsWith('comment.') && data.issue) {
-    if (!own) void qc.invalidateQueries({ queryKey: keys.comments(data.issue.key) });
-    void qc.invalidateQueries({ queryKey: keys.issue(data.issue.key) }); // comment count
-    void qc.invalidateQueries({ queryKey: keys.activity(data.issue.key) });
+    if (!own) void invalidate(qc, { queryKey: keys.comments(data.issue.key) });
+    void invalidate(qc, { queryKey: keys.issue(data.issue.key) }); // comment count
+    void invalidate(qc, { queryKey: keys.activity(data.issue.key) });
     return;
   }
   if (event.type.startsWith('attachment.') && data.issue) {
-    void qc.invalidateQueries({ queryKey: keys.attachments(data.issue.key) });
-    void qc.invalidateQueries({ queryKey: keys.activity(data.issue.key) });
+    void invalidate(qc, { queryKey: keys.attachments(data.issue.key) });
+    void invalidate(qc, { queryKey: keys.activity(data.issue.key) });
     return;
   }
   if (event.type.startsWith('link.') && data.link) {
     for (const ref of [data.link.source, data.link.target]) {
-      void qc.invalidateQueries({ queryKey: keys.links(ref.key) });
-      void qc.invalidateQueries({ queryKey: keys.activity(ref.key) });
+      void invalidate(qc, { queryKey: keys.links(ref.key) });
+      void invalidate(qc, { queryKey: keys.activity(ref.key) });
     }
     return;
   }
@@ -118,15 +119,15 @@ function handle(qc: QueryClient, event: TrackerEvent, meId: string | undefined) 
   // change; its event names a group, not a user, so it cannot say whether it concerns the viewer.
   const groupGrant = event.type.startsWith('project.group_grant_');
   if (event.type.startsWith('project.member_') || groupGrant) {
-    void qc.invalidateQueries({ queryKey: ['project'] });
-    void qc.invalidateQueries({ queryKey: keys.projects });
-    void qc.invalidateQueries({ queryKey: ['members'] });
+    void invalidate(qc, { queryKey: ['project'] });
+    void invalidate(qc, { queryKey: keys.projects });
+    void invalidate(qc, { queryKey: ['members'] });
     // The viewer's own role changed: what they may see changed too (a former writer loses the trash), so open
     // lists and issue pages refetch.
     const member = (event.data as { member?: { user?: { id?: string } } }).member;
     if (groupGrant || (meId && member?.user?.id === meId)) {
-      void qc.invalidateQueries({ queryKey: ['issues'] });
-      void qc.invalidateQueries({ queryKey: ['issue'] });
+      void invalidate(qc, { queryKey: ['issues'] });
+      void invalidate(qc, { queryKey: ['issue'] });
     }
     return;
   }
@@ -137,30 +138,30 @@ function handle(qc: QueryClient, event: TrackerEvent, meId: string | undefined) 
     event.type.startsWith('label.') ||
     event.type.startsWith('project.')
   ) {
-    void qc.invalidateQueries({ queryKey: ['statuses'] });
-    void qc.invalidateQueries({ queryKey: ['issue-types'] });
-    void qc.invalidateQueries({ queryKey: ['labels'] });
-    void qc.invalidateQueries({ queryKey: keys.projects });
-    void qc.invalidateQueries({ queryKey: ['project'] });
-    void qc.invalidateQueries({ queryKey: ['issues'] });
+    void invalidate(qc, { queryKey: ['statuses'] });
+    void invalidate(qc, { queryKey: ['issue-types'] });
+    void invalidate(qc, { queryKey: ['labels'] });
+    void invalidate(qc, { queryKey: keys.projects });
+    void invalidate(qc, { queryKey: ['project'] });
+    void invalidate(qc, { queryKey: ['issues'] });
     // A visibility change can change the viewer's level too (the project and projects refetch above).
-    if (event.type === 'project.updated') void qc.invalidateQueries({ queryKey: ['members'] });
+    if (event.type === 'project.updated') void invalidate(qc, { queryKey: ['members'] });
     // Issues that named an unlinked repo lose it, open issue pages included.
-    if (event.type === 'project.repo_removed') void qc.invalidateQueries({ queryKey: ['issue'] });
+    if (event.type === 'project.repo_removed') void invalidate(qc, { queryKey: ['issue'] });
     // Open issue pages embed their type's name and color, and lose a deleted type.
-    if (event.type.startsWith('issue_type.')) void qc.invalidateQueries({ queryKey: ['issue'] });
+    if (event.type.startsWith('issue_type.')) void invalidate(qc, { queryKey: ['issue'] });
   } else if (event.type.startsWith('field.')) {
     // Field definitions changed: refetch them and anything embedding custom field values.
-    void qc.invalidateQueries({ queryKey: ['fields'] });
-    void qc.invalidateQueries({ queryKey: ['issues'] });
-    void qc.invalidateQueries({ queryKey: ['issue'] });
+    void invalidate(qc, { queryKey: ['fields'] });
+    void invalidate(qc, { queryKey: ['issues'] });
+    void invalidate(qc, { queryKey: ['issue'] });
   } else if (event.type.startsWith('user.')) {
     const user = (event.data as { user?: { id?: string } }).user;
     // The viewer's own account changed: their global role or status may differ, and with it `me` (admin-only
     // controls), every project's `myAccess` and what they can read. Refetch everything. The server also ends the
     // stream after this event; the browser reconnects as who they are now.
-    if (meId && user?.id === meId) void qc.invalidateQueries();
-    else void qc.invalidateQueries({ queryKey: keys.users });
+    if (meId && user?.id === meId) void invalidate(qc);
+    else void invalidate(qc, { queryKey: keys.users });
   }
 }
 
@@ -184,12 +185,12 @@ export function connectLive(qc: QueryClient): () => void {
     live.connected = true;
     // After a reconnect we may have missed updates made while offline: refresh lists once.
     if (opened) {
-      void qc.invalidateQueries({ queryKey: ['issues'] });
-      void qc.invalidateQueries({ queryKey: keys.projects });
+      void invalidate(qc, { queryKey: ['issues'] });
+      void invalidate(qc, { queryKey: keys.projects });
     }
     opened = true;
   });
-  source.addEventListener('reset', () => void qc.invalidateQueries());
+  source.addEventListener('reset', () => void invalidate(qc));
   // The server is restarting; the browser reconnects on its own (and replays from Last-Event-ID).
   source.addEventListener('shutdown', () => (live.connected = false));
   source.onerror = () => {
