@@ -8,6 +8,7 @@
   import { PRIORITY_LABELS } from '$lib/format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues } from '$lib/issues.ts';
   import { navigate, signInPath } from '$lib/nav.ts';
+  import { invalidate } from '$lib/refresh.ts';
   import {
     attemptSso,
     keepSsoSession,
@@ -51,9 +52,9 @@
     if (!signedIn || !ssoConfig || !ssoSessionHeld()) return;
     return keepSsoSession(ssoConfig, {
       // The old session expired before the renewal: refetch what may have been read as anonymous.
-      lapsed: () => void qc.invalidateQueries(),
+      lapsed: () => void invalidate(qc),
       // The issuer ended the session: show the visitor as signed out.
-      ended: () => void qc.invalidateQueries(),
+      ended: () => void invalidate(qc),
     });
   });
   $effect(() => {
