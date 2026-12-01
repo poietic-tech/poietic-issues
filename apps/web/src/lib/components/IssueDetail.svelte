@@ -293,9 +293,17 @@
           {/if}
         </div>
 
-        <SubIssues {issue} {onopen} canWrite={project.canWrite} />
-        <LinksSection {issue} {onopen} canWrite={project.canWrite} />
-        <AttachmentsSection {issue} canWrite={project.canWrite} />
+        <!-- Side by side once the column is wide enough (its own width, so the peek panel stays stacked). -->
+        <div class="@container">
+          <div
+            class="grid items-start gap-6 @5xl:grid-cols-3 [&>*]:min-w-0"
+            data-testid="issue-relations"
+          >
+            <SubIssues {issue} {onopen} canWrite={project.canWrite} />
+            <LinksSection {issue} {onopen} canWrite={project.canWrite} />
+            <AttachmentsSection {issue} canWrite={project.canWrite} />
+          </div>
+        </div>
         <ActivityTimeline
           {issue}
           me={isSignedIn(me.data) ? me.data : undefined}
