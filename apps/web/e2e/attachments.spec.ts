@@ -49,6 +49,49 @@ test('pasting an image into the description uploads it and inserts markdown', as
   await expect(page.locator('[data-testid="attachment"][data-filename="shot.png"]')).toBeVisible();
 });
 
+test('images show as previews and open full size in a viewer', async ({ page }) => {
+  // A wide screenshot: the preview keeps it small, the viewer shows it scaled to the window.
+  const key = await apiCreateIssue(page.request, { title: 'Attachment viewer' });
+  const headers = { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` };
+  const upload = await page.request.post(`/api/v1/issues/${key}/attachments`, {
+    multipart: { file: { name: 'wide.png', mimeType: 'image/png', buffer: PNG } },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+  const { url } = (await upload.json()) as { url: string };
+  const edit = await page.request.patch(`/api/v1/issues/${key}`, {
+    data: { description: `See ![wide.png](${url})` },
+    headers,
+  });
+  expect(edit.ok(), await edit.text()).toBe(true);
+  await page.goto(`/i/${key}`);
+
+  const preview = page.getByTestId('description').locator('img[alt="wide.png"]');
+  await expect(preview).toBeVisible();
+  await preview.evaluate((img: HTMLImageElement) => {
+    img.style.width = '4000px'; // stands in for a large image's natural size
+    img.style.height = '3000px';
+  });
+  const box = await preview.boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(256);
+
+  // Clicking the preview opens the viewer, not the description editor.
+  await preview.click();
+  const viewer = page.getByTestId('image-viewer');
+  await expect(viewer).toBeVisible();
+  await expect(page.getByTestId('image-viewer-image')).toHaveAttribute('src', url);
+  await expect(page.getByTestId('description-input')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+
+  // So does the attachment's thumbnail.
+  await page.locator('[data-testid="attachment"][data-filename="wide.png"] a').click();
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole('link', { name: 'Open original' })).toHaveAttribute('href', url);
+  await viewer.getByRole('button', { name: 'Close' }).click();
+  await expect(viewer).toHaveCount(0);
+});
+
 test('active content is never served inline', async ({ page }) => {
   const key = await apiCreateIssue(page.request, { title: 'Attachment svg' });
   const upload = await page.request.post(`/api/v1/issues/${key}/attachments`, {
