@@ -18,6 +18,8 @@ export const ui = $state({
     targets: [] as string[],
   },
   shortcutsOpen: false,
+  /** The image shown full size over the page (from a markdown preview or an attachment thumbnail), if any. */
+  image: null as { src: string; alt: string } | null,
   /** The issue shown in the peek panel or on the issue page, if any (a target for issue shortcuts). */
   openIssue: null as string | null,
   /** Opens an issue from the current view (set by the project view: peek panel; default: issue page). */
@@ -30,4 +32,8 @@ export function openCreateIssue(project: string, opts: { status?: string; parent
 
 export function openCommand(mode: CommandMode = 'root', targets: string[] = []) {
   ui.command = { open: true, mode, targets };
+}
+
+export function openImage(src: string, alt = '') {
+  ui.image = { src, alt };
 }

@@ -8,6 +8,7 @@
   import { relativeTime } from '../format.ts';
   import { fetchers, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
+  import { openImage } from '../ui.svelte.ts';
 
   /** Files attached to an issue: image thumbnails, download links, upload (picker or drop) and delete. */
   let { issue, canWrite }: { issue: Issue; canWrite: boolean } = $props();
@@ -110,7 +111,19 @@
           data-testid="attachment"
           data-filename={file.filename}
         >
-          <a href={file.url} target="_blank" rel="noopener" class="block">
+          <!-- An image opens in the viewer; a modified click (new tab or window) or any other file follows the link. -->
+          <a
+            href={file.url}
+            target="_blank"
+            rel="noopener"
+            class="block"
+            onclick={(e) => {
+              if (!INLINE.has(file.contentType) || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+                return;
+              e.preventDefault();
+              openImage(file.url, file.filename);
+            }}
+          >
             {#if INLINE.has(file.contentType)}
               <img
                 src={file.url}

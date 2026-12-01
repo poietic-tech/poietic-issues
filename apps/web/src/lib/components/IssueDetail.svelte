@@ -259,14 +259,14 @@
           {:else}
             <div class="group/desc relative">
               {#if issue.description.trim()}
-                <!-- Clicking the text edits it (links and task boxes keep their own clicks); the Edit button is the keyboard path. -->
+                <!-- Clicking the text edits it (links, task boxes and images keep their own clicks); the Edit button is the keyboard path. -->
                 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                 <div
                   class="-mx-2 rounded-md px-2 py-1 {editable
                     ? 'cursor-text hover:bg-bg-subtle'
                     : ''}"
                   onclick={(e) => {
-                    if (!(e.target as HTMLElement).closest('a, input, button')) startEditing();
+                    if (!(e.target as HTMLElement).closest('a, input, button, img')) startEditing();
                   }}
                   data-testid="description"
                 >

@@ -92,8 +92,12 @@
   .prose-md :where(blockquote) {
     @apply my-2 border-l-2 border-border-strong pl-3 text-fg-muted;
   }
+  /* A preview, not the full image: large screenshots stay a readable size, and a click shows them full size. */
   .prose-md :where(img) {
-    @apply my-2 max-w-full rounded;
+    @apply my-2 max-h-64 w-auto max-w-full rounded border border-border object-contain;
+  }
+  .prose-md :where(:not(a) > img) {
+    @apply cursor-zoom-in;
   }
   .prose-md :where(table) {
     @apply my-2 border-collapse text-sm;

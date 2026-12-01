@@ -20,6 +20,7 @@
   import CommandMenu from '$components/CommandMenu.svelte';
   import ConfirmDialog from '$components/ConfirmDialog.svelte';
   import ShortcutsDialog from '$components/ShortcutsDialog.svelte';
+  import ImageViewer from '$components/ImageViewer.svelte';
   import LogIn from '@lucide/svelte/icons/log-in';
   import Menu from '@lucide/svelte/icons/menu';
   import Plus from '@lucide/svelte/icons/plus';
@@ -143,7 +144,8 @@
       ui.command.open ||
       ui.createIssue.open ||
       ui.createProject ||
-      ui.shortcutsOpen
+      ui.shortcutsOpen ||
+      ui.image
     )
       return;
 
@@ -287,6 +289,7 @@
   {#if ui.createProject && isAdmin(me.data)}<CreateProjectDialog />{/if}
   <CommandMenu {currentProject} />
   <ShortcutsDialog />
+  <ImageViewer />
   <ConfirmDialog />
 {:else if me.isError}
   <div class="p-8 text-sm text-fg-muted">
