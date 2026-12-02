@@ -4,6 +4,8 @@
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import CircleUser from '@lucide/svelte/icons/circle-user';
+  import SignalHigh from '@lucide/svelte/icons/signal-high';
   import Plus from '@lucide/svelte/icons/plus';
   import { MediaQuery } from 'svelte/reactivity';
   import type { SortSpec } from '@poietic-tech/issues-schema';
@@ -170,6 +172,14 @@
   }
 </script>
 
+{#snippet columnIcon(field: string)}
+  {#if field === 'priority'}<SignalHigh
+      size={12}
+      class="shrink-0"
+      aria-hidden="true"
+    />{:else}<CircleUser size={12} class="shrink-0" aria-hidden="true" />{/if}
+{/snippet}
+
 {#snippet header(field: string, label: string)}
   {@const icon = ICON.has(field)}
   {@const dir = columnSortDir(config.sort, field)}
@@ -184,17 +194,18 @@
         data-sort={dir ?? undefined}
         onclick={() => onsort(nextColumnSort(config.sort, field))}
       >
-        {#if !icon}<span class="truncate">{label}</span>{/if}
+        {#if icon}{@render columnIcon(field)}{:else}<span class="truncate">{label}</span>{/if}
         {#if dir === 'asc'}<ArrowUp size={12} class="shrink-0" />{:else if dir === 'desc'}<ArrowDown
             size={12}
             class="shrink-0"
           />{:else}<ArrowUpDown
             size={12}
-            class="shrink-0 opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100"
+            class="shrink-0 opacity-40 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100"
           />{/if}
       </button>
-    {:else if icon}<span class="sr-only">{label}</span>{:else}<span class="truncate">{label}</span
-      >{/if}
+    {:else if icon}<span class="flex items-center" title={label}
+        >{@render columnIcon(field)}<span class="sr-only">{label}</span></span
+      >{:else}<span class="truncate">{label}</span>{/if}
     {#if field !== 'title'}
       <!-- A focusable separator is the ARIA window-splitter pattern, which Svelte's a11y rules don't know. -->
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
@@ -207,7 +218,7 @@
         aria-valuemax={COLUMN_MAX}
         tabindex="0"
         title="Drag to resize; double-click to reset"
-        class="absolute -inset-y-1.5 -right-2.5 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-transparent after:transition-colors hover:after:bg-accent focus-visible:after:bg-accent data-[resizing]:after:bg-accent"
+        class="absolute -inset-y-1.5 -right-2.5 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-fg-subtle/40 after:transition-colors hover:after:w-0.5 hover:after:bg-accent focus-visible:after:bg-accent data-[resizing]:after:bg-accent"
         data-resizing={resizing === field || undefined}
         data-testid="column-resize"
         onpointerdown={(e) => startResize(e, field)}
@@ -225,7 +236,7 @@
   data-testid="issue-list"
 >
   <div
-    class="sticky top-0 z-20 grid items-center gap-3 border-b border-border bg-bg px-4 py-1.5 text-xs text-fg-subtle max-sm:hidden"
+    class="sticky top-0 z-20 grid items-center gap-3 border-b border-border bg-bg px-4 py-1.5 text-xs font-medium text-fg-muted max-sm:hidden"
     style:grid-template-columns={template}
     data-testid="list-header"
   >

@@ -80,3 +80,21 @@ test('resizes a column by dragging or with the keyboard, and remembers it', asyn
     .poll(async () => Math.round((await cell.boundingBox())!.width))
     .toBe(Math.round(start.width));
 });
+
+test('sort and resize controls show without hovering', async ({ page }) => {
+  await openList(page);
+  await page.mouse.move(0, 0);
+  // Every sortable header shows its sort hint, faintly, before it is hovered.
+  const hint = page.getByRole('button', { name: /^Title/ }).locator('svg');
+  expect(Number(await hint.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0);
+  // Icon-only columns show their icon, named for screen readers.
+  await expect(
+    page.getByTestId('column-header').and(page.locator('[data-column="assignee"]')).locator('svg'),
+  ).toBeVisible();
+  // Each resize handle draws a divider.
+  const divider = await page
+    .getByTestId('column-resize')
+    .first()
+    .evaluate((el) => getComputedStyle(el, '::after').backgroundColor);
+  expect(divider).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/);
+});
