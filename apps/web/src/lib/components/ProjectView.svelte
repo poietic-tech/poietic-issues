@@ -261,7 +261,14 @@
           {/snippet}
         </EmptyState>
       {:else}
-        <IssueList issues={issues.data} {config} {project} onopen={open} active={peek} />
+        <IssueList
+          issues={issues.data}
+          {config}
+          {project}
+          onopen={open}
+          onsort={(sort) => setConfig({ ...config, sort })}
+          active={peek}
+        />
       {/if}
     {/if}
 
