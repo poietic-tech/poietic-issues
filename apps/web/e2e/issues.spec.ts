@@ -276,3 +276,34 @@ test('resizes the peek panel by dragging its border, and remembers the width', a
   await handle.dblclick();
   await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(600);
 });
+
+test('the title edits in place: Escape reverts, and a live rename never overwrites typing', async ({
+  page,
+}) => {
+  const key = await apiCreateIssue(page.request, { title: 'Original title' });
+  await page.goto(`/i/${key}`);
+  const title = page.getByTestId('issue-detail').getByTestId('issue-title');
+  await expect(title).toHaveAttribute('title', 'Click to edit');
+
+  await title.click();
+  await title.press('End');
+  await title.pressSequentially(' and more');
+  await title.press('Escape');
+  await expect(title).toHaveValue('Original title');
+  await expect(title).not.toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`/i/${key}$`));
+
+  // Someone else renames it while this tab is typing: the typing wins, and saves.
+  await title.click();
+  await title.fill('Typed here');
+  const res = await page.request.patch(`/api/v1/issues/${key}`, {
+    data: { title: 'Renamed elsewhere' },
+    headers: { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` },
+  });
+  expect(res.ok()).toBe(true);
+  await expect(page.getByTestId('activity')).toContainText('Renamed elsewhere');
+  await expect(title).toHaveValue('Typed here');
+  await title.press('Enter');
+  await page.reload();
+  await expect(title).toHaveValue('Typed here');
+});
