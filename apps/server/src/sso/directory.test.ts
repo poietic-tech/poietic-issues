@@ -136,6 +136,48 @@ describe(`createSsoDirectory (${testDialect()})`, () => {
     expect(seen).toHaveLength(1);
   });
 
+  it('refreshes for an unknown handle inside the TTL, at most every 30 seconds, and says whether it read', async () => {
+    let failing = false;
+    const ok = directoryApi([[]]);
+    const fetchImpl = ((input: string | URL | Request, init?: RequestInit) =>
+      failing
+        ? Promise.resolve(new Response('down', { status: 503 }))
+        : ok.fetchImpl(input, init)) as typeof fetch;
+    const dir = createSsoDirectory({ serviceKey: KEY, baseUrl: ISS, issuer: ISS, fetchImpl });
+    const c = clock(Date.parse('2026-12-02T00:00:00Z'));
+    const ctx = { ...withActor(t.ctx, SYSTEM_ACTOR), clock: c };
+    const { logger } = logLines();
+
+    await dir.refresh(ctx, logger);
+    expect(ok.seen).toHaveLength(1);
+    c.advance(10_000);
+    expect(await dir.refreshForUnknownHandle(ctx, logger)).toBe(false); // the listing's read is 10 s old
+    expect(ok.seen).toHaveLength(1);
+    c.advance(21_000);
+    expect(await dir.refreshForUnknownHandle(ctx, logger)).toBe(true); // inside the TTL, but 31 s since a read
+    expect(ok.seen).toHaveLength(2);
+    expect(await dir.refreshForUnknownHandle(ctx, logger)).toBe(false);
+    await dir.refresh(ctx, logger); // and the regular TTL restarted with it
+    expect(ok.seen).toHaveLength(2);
+
+    failing = true;
+    c.advance(31_000);
+    expect(await dir.refreshForUnknownHandle(ctx, logger)).toBe(false); // a failed read is not worth a retry
+  });
+
+  it('an unknown-handle refresh shares a fetch already in flight', async () => {
+    const { seen, fetchImpl } = directoryApi([[]]);
+    const dir = createSsoDirectory({ serviceKey: KEY, baseUrl: ISS, issuer: ISS, fetchImpl });
+    const ctx = { ...withActor(t.ctx, SYSTEM_ACTOR), clock: clock(0) };
+    const { logger } = logLines();
+    const [, forced] = await Promise.all([
+      dir.refresh(ctx, logger),
+      dir.refreshForUnknownHandle(ctx, logger),
+    ]);
+    expect(forced).toBe(true);
+    expect(seen).toHaveLength(1);
+  });
+
   it('fails open on a malformed entry, changing nothing', async () => {
     const { fetchImpl } = directoryApi([[user('p3'), { id: 'p4' }]]);
     const dir = createSsoDirectory({

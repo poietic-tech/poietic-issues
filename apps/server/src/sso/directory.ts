@@ -6,6 +6,10 @@
  * member-group humans who have never signed in. It runs at most once per `ttlMs` (default 5 minutes) against the
  * injected clock, one fetch at a time, and fails open: an unreachable directory is logged and the local users are
  * served as they are. A failed attempt is retried after `retryMs` (default 1 minute), not on every request.
+ *
+ * `refreshForUnknownHandle` is for a request that named a handle nobody local has: it refreshes even inside the TTL,
+ * since the person may have renamed themselves on auth moments ago, but at most once per `unknownHandleMs` (default
+ * 30 seconds), so a stream of unknown handles costs the directory one read each interval (ADR 0038).
  */
 
 import { PoieticAuthApi } from '@poietic-tech/auth';
@@ -29,6 +33,11 @@ const DirectoryUserSchema = z.object({
 export interface SsoDirectory {
   /** Brings local users in line with the directory if the last refresh is stale. Never throws. */
   refresh(ctx: ServiceContext, logger: Logger): Promise<void>;
+  /**
+   * Refreshes now, for a handle that matched nobody, unless one ran within `unknownHandleMs`. True when a refresh
+   * succeeded (this call's or one already in flight), so the request is worth trying again. Never throws.
+   */
+  refreshForUnknownHandle(ctx: ServiceContext, logger: Logger): Promise<boolean>;
 }
 
 export function createSsoDirectory(opts: {
@@ -43,11 +52,14 @@ export function createSsoDirectory(opts: {
   fetchTimeoutMs?: number;
   ttlMs?: number;
   retryMs?: number;
+  /** The least time between refreshes for unknown handles (default 30 seconds). */
+  unknownHandleMs?: number;
 }): SsoDirectory {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const timeoutMs = opts.fetchTimeoutMs ?? 5000;
   const ttlMs = opts.ttlMs ?? 5 * 60_000;
   const retryMs = opts.retryMs ?? 60_000;
+  const unknownHandleMs = opts.unknownHandleMs ?? 30_000;
   const api = new PoieticAuthApi({
     serviceKey: opts.serviceKey,
     baseUrl: opts.baseUrl,
@@ -55,10 +67,12 @@ export function createSsoDirectory(opts: {
       fetchImpl(input, { ...init, signal: AbortSignal.timeout(timeoutMs) }),
   });
   let nextAt = -Infinity;
-  let inFlight: Promise<void> | null = null;
+  let lastStarted = -Infinity;
+  let inFlight: Promise<boolean> | null = null;
 
-  async function run(ctx: ServiceContext, logger: Logger): Promise<void> {
+  async function run(ctx: ServiceContext, logger: Logger): Promise<boolean> {
     const started = ctx.clock.now().getTime();
+    lastStarted = started;
     try {
       const people: DirectoryPerson[] = [];
       for await (const item of api.users.list()) {
@@ -83,19 +97,27 @@ export function createSsoDirectory(opts: {
           'Refreshed users from the SSO directory',
         );
       nextAt = started + ttlMs;
+      return true;
     } catch (error) {
       logger.warn({ err: error }, 'SSO directory refresh failed; serving local users');
       nextAt = started + retryMs;
+      return false;
     }
   }
 
+  const once = (ctx: ServiceContext, logger: Logger) =>
+    (inFlight ??= run(ctx, logger).finally(() => {
+      inFlight = null;
+    }));
+
   return {
     async refresh(ctx, logger) {
-      if (ctx.clock.now().getTime() < nextAt) return;
-      inFlight ??= run(ctx, logger).finally(() => {
-        inFlight = null;
-      });
-      await inFlight;
+      if (!inFlight && ctx.clock.now().getTime() < nextAt) return;
+      await once(ctx, logger);
+    },
+    async refreshForUnknownHandle(ctx, logger) {
+      if (!inFlight && ctx.clock.now().getTime() < lastStarted + unknownHandleMs) return false;
+      return once(ctx, logger);
     },
   };
 }

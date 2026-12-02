@@ -21,7 +21,7 @@ import {
 } from '@poietic-tech/issues-schema';
 import { readableProjectIds, unrestricted, whereReadable, writableProjectIds } from './access.ts';
 import type { ServiceContext } from './context.ts';
-import { DomainError, validationError } from './errors.ts';
+import { DomainError, validationError, withUnknownHandle } from './errors.ts';
 import { getIssueRow, parseRepoRef } from './refs.ts';
 import {
   customFieldSql,
@@ -439,7 +439,11 @@ export async function resolveFilterRefs(
             .select('id')
             .where('handle', '=', v.replace(/^@/, '').toLowerCase())
             .executeTakeFirst();
-          if (!row) throw validationError(`Unknown user "${v}"`);
+          if (!row)
+            throw withUnknownHandle(
+              validationError(`Unknown user "${v}"`),
+              v.replace(/^@/, '').toLowerCase(),
+            );
           return [row.id];
         }
         case 'parent': {

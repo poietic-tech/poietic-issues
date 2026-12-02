@@ -1,8 +1,8 @@
 import { type Tx } from '@poietic-tech/issues-db';
 import type { CustomFieldValue } from '@poietic-tech/issues-schema';
 import { type ServiceContext, nowIso } from './context.ts';
-import { validationError } from './errors.ts';
-import { findUser } from './refs.ts';
+import { validationError, withUnknownHandle } from './errors.ts';
+import { findUser, userHandleRef } from './refs.ts';
 
 /** One resolved custom field assignment: API value plus the EAV rows that represent it. */
 export interface ResolvedFieldValue {
@@ -106,7 +106,11 @@ export async function resolveCustomFieldValues(
         break;
       case 'user': {
         const user = typeof raw === 'string' ? await findUser(ctx, tx, raw) : undefined;
-        if (!user) throw fail(`unknown user "${String(raw)}"`);
+        if (!user) {
+          const handle = typeof raw === 'string' ? userHandleRef(raw) : null;
+          const error = fail(`unknown user "${String(raw)}"`);
+          throw handle ? withUnknownHandle(error, handle) : error;
+        }
         resolved.push({ ...base, value: user.id, rows: [{ v_user_id: user.id }] });
         break;
       }
