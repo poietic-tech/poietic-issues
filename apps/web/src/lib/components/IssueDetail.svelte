@@ -72,8 +72,11 @@
   let editingDescription = $state(false);
   let description = $state('');
 
+  let editingTitle = $state(false);
+
+  // Follow the issue's title (live edits by others too), but not over one being typed.
   $effect(() => {
-    if (issue) title = issue.title;
+    if (issue && !editingTitle) title = issue.title;
   });
 
   function saveTitle() {
@@ -215,9 +218,17 @@
       <div class="min-w-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6">
         <textarea
           bind:value={title}
-          onblur={saveTitle}
+          onfocus={() => (editingTitle = !issue.deletedAt && project.canWrite)}
+          onblur={() => {
+            editingTitle = false;
+            saveTitle();
+          }}
           onkeydown={(e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              title = issue.title;
+            }
+            if (e.key === 'Enter' || e.key === 'Escape') {
               e.preventDefault();
               e.currentTarget.blur();
             }
@@ -225,11 +236,16 @@
           disabled={!!issue.deletedAt}
           readonly={!project.canWrite}
           aria-label="Title"
+          title={project.canWrite && !issue.deletedAt ? 'Click to edit' : undefined}
           data-testid="issue-title"
           use:autosize={title}
           rows="1"
-          class="w-full resize-none bg-transparent text-xl leading-snug font-semibold text-balance outline-none [field-sizing:content]"
-        ></textarea>
+          class={[
+            '-mx-2 block w-[calc(100%+1rem)] resize-none rounded-md bg-transparent px-2 py-1 text-xl leading-snug font-semibold text-balance outline-none [field-sizing:content]',
+            project.canWrite &&
+              !issue.deletedAt &&
+              'transition-colors hover:bg-bg-hover focus:bg-transparent focus:ring-2 focus:ring-accent/40',
+          ]}></textarea>
         {#if stacked}
           <div class="rounded-lg border border-border px-3 py-2">
             {@render properties()}
@@ -293,15 +309,18 @@
           {/if}
         </div>
 
-        <!-- Side by side once the column is wide enough (its own width, so the peek panel stays stacked). -->
+        <!-- Sub-issues and links side by side once the column is wide enough (its own width, so the peek panel
+             stays stacked); attachments get the full width on the row below. -->
         <div class="@container">
           <div
-            class="grid items-start gap-6 @5xl:grid-cols-3 [&>*]:min-w-0"
+            class="grid items-start gap-6 @5xl:grid-cols-2 [&>*]:min-w-0"
             data-testid="issue-relations"
           >
             <SubIssues {issue} {onopen} canWrite={project.canWrite} />
             <LinksSection {issue} {onopen} canWrite={project.canWrite} />
-            <AttachmentsSection {issue} canWrite={project.canWrite} />
+            <div class="@5xl:col-span-2">
+              <AttachmentsSection {issue} canWrite={project.canWrite} />
+            </div>
           </div>
         </div>
         <ActivityTimeline

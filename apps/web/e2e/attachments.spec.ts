@@ -113,3 +113,18 @@ test('active content is never served inline', async ({ page }) => {
   expect(res.headers()['x-content-type-options']).toBe('nosniff');
   expect(res.headers()['content-security-policy']).toContain('sandbox');
 });
+
+test('on a wide issue page, attachments get their own row under sub-issues and links', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1800, height: 1000 });
+  const key = await apiCreateIssue(page.request, { title: 'Attachment row' });
+  await page.goto(`/i/${key}`);
+  const sub = (await page.getByTestId('sub-issues').boundingBox())!;
+  const links = (await page.getByTestId('links').boundingBox())!;
+  const files = (await page.getByTestId('attachments').boundingBox())!;
+  expect(links.y).toBeCloseTo(sub.y, 0); // side by side
+  expect(links.x).toBeGreaterThan(sub.x + sub.width - 1);
+  expect(files.y).toBeGreaterThanOrEqual(Math.max(sub.y + sub.height, links.y + links.height));
+  expect(files.width).toBeGreaterThan(links.x + links.width - sub.x - 1); // spans both columns
+});

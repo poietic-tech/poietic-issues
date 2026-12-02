@@ -276,3 +276,92 @@ test('resizes the peek panel by dragging its border, and remembers the width', a
   await handle.dblclick();
   await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(600);
 });
+
+test('the title edits in place: Escape reverts, and a live rename never overwrites typing', async ({
+  page,
+}) => {
+  const key = await apiCreateIssue(page.request, { title: 'Original title' });
+  await page.goto(`/i/${key}`);
+  const title = page.getByTestId('issue-detail').getByTestId('issue-title');
+  await expect(title).toHaveAttribute('title', 'Click to edit');
+
+  await title.click();
+  await title.press('End');
+  await title.pressSequentially(' and more');
+  await title.press('Escape');
+  await expect(title).toHaveValue('Original title');
+  await expect(title).not.toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`/i/${key}$`));
+
+  // Someone else renames it while this tab is typing: the typing wins, and saves.
+  await title.click();
+  await title.fill('Typed here');
+  const res = await page.request.patch(`/api/v1/issues/${key}`, {
+    data: { title: 'Renamed elsewhere' },
+    headers: { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` },
+  });
+  expect(res.ok()).toBe(true);
+  await expect(page.getByTestId('activity')).toContainText('Renamed elsewhere');
+  await expect(title).toHaveValue('Typed here');
+  await title.press('Enter');
+  await page.reload();
+  await expect(title).toHaveValue('Typed here');
+});
+
+test("new issues default to the project's repository, medium priority and the Task type", async ({
+  page,
+}) => {
+  const headers = { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` };
+  // Sorts after ENG, which other tests expect to be the first project.
+  const project = `ZD${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const made = await page.request.post('/api/v1/projects', {
+    data: { key: project, name: 'Defaults' },
+    headers,
+  });
+  expect(made.ok(), await made.text()).toBe(true);
+  const repo = await page.request.post(`/api/v1/projects/${project}/repos`, {
+    data: { repo: 'acme/app' },
+    headers,
+  });
+  expect(repo.ok(), await repo.text()).toBe(true);
+
+  async function create(title: string, pick?: () => Promise<void>) {
+    await page.goto(`/p/${project}`);
+    await page
+      .getByRole('button', { name: /^New issue/ })
+      .first()
+      .click();
+    const dialog = page.getByTestId('create-issue-dialog');
+    await dialog.getByTestId('create-title').fill(title);
+    await pick?.();
+    await dialog.getByTestId('create-submit').click();
+    await expect(dialog).toBeHidden();
+    const toast = page.getByText(new RegExp(`^Created ${project}-\\d+$`)).last();
+    const key = (await toast.textContent())!.replace('Created ', '');
+    const res = await page.request.get(`/api/v1/issues/${key}`);
+    return (await res.json()) as {
+      priority: number;
+      repo: string | null;
+      type: { name: string } | null;
+    };
+  }
+
+  const dialog = page.getByTestId('create-issue-dialog');
+  const defaulted = await create('Defaulted', async () => {
+    await expect(dialog.getByTestId('create-type')).toContainText('Task');
+    await expect(dialog.getByTestId('create-priority')).toContainText('Medium');
+    await expect(dialog.getByTestId('create-repo')).toContainText('acme/app');
+  });
+  expect(defaulted).toMatchObject({ priority: 3, repo: 'acme/app', type: { name: 'Task' } });
+
+  // Clearing a default sticks.
+  const cleared = await create('Cleared', async () => {
+    await dialog.getByTestId('create-type').click();
+    await page.getByRole('option', { name: 'No type' }).click();
+    await dialog.getByTestId('create-repo').click();
+    await page.getByRole('option', { name: 'No repository' }).click();
+    await dialog.getByTestId('create-priority').click();
+    await page.getByRole('option', { name: 'No priority' }).click();
+  });
+  expect(cleared).toMatchObject({ priority: 0, repo: null, type: null });
+});
