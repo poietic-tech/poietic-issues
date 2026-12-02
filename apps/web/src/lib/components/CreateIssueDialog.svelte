@@ -7,6 +7,7 @@
   import X from '@lucide/svelte/icons/x';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
+  import { DEFAULT_PRIORITY, defaultRepo, defaultTypeId } from '../issue-defaults.ts';
   import { useProjectData } from '../project-data.svelte.ts';
   import { toast } from '../toast.svelte.ts';
   import { ui } from '../ui.svelte.ts';
@@ -24,10 +25,15 @@
   let title = $state('');
   let description = $state('');
   let statusId = $state<string | undefined>(undefined);
-  let typeId = $state<string | null>(null);
-  let priority = $state(0);
+  // undefined until picked, so the defaults follow the project's data as it loads; null is "none" picked.
+  let pickedTypeId = $state<string | null | undefined>(undefined);
+  let priority = $state(DEFAULT_PRIORITY);
   let assigneeId = $state<string | null>(null);
-  let repo = $state<string | null>(null);
+  let pickedRepo = $state<string | null | undefined>(undefined);
+  const typeId = $derived(
+    pickedTypeId === undefined ? defaultTypeId(project.issueTypes) : pickedTypeId,
+  );
+  const repo = $derived(pickedRepo === undefined ? defaultRepo(project.repos) : pickedRepo);
   let labelIds = $state<string[]>([]);
   let createMore = $state(false);
   let busy = $state(false);
@@ -141,7 +147,7 @@
                 ...project.issueTypes.map((t) => ({ value: t.id, label: t.name, color: t.color })),
               ]}
               selected={[typeId ?? '']}
-              onselect={(v) => (typeId = v || null)}
+              onselect={(v) => (pickedTypeId = v || null)}
               triggerLabel="Type"
               triggerClass="border border-border"
               testid="create-type"
@@ -161,6 +167,7 @@
             onselect={(v) => (priority = Number(v))}
             triggerLabel="Priority"
             triggerClass="border border-border"
+            testid="create-priority"
           >
             {#snippet trigger()}<PriorityIcon {priority} /><span>{PRIORITY_LABELS[priority]}</span
               >{/snippet}
@@ -193,9 +200,10 @@
                 ...project.repos.map((r) => ({ value: r.fullName, label: r.fullName })),
               ]}
               selected={[repo ?? '']}
-              onselect={(v) => (repo = v || null)}
+              onselect={(v) => (pickedRepo = v || null)}
               triggerLabel="Repository"
               triggerClass="border border-border"
+              testid="create-repo"
             >
               {#snippet trigger()}<GitBranch size={14} /><span class={repo ? '' : 'text-fg-muted'}
                   >{repo ?? 'Repository'}</span
