@@ -148,6 +148,21 @@ export function registerIssueRoutes(app: TrackerApp) {
 
   app.openapi(
     createRoute({
+      method: 'get',
+      path: '/issues',
+      tags,
+      summary: 'List issues across projects',
+      description:
+        'Same as listing a project, over every project the caller can read (signed-out visitors: public ' +
+        'projects). Names in filters (statuses, labels, types) match in any readable project.',
+      request: { query: listQuery },
+      responses: { 200: json(IssuePage, 'A page of issues') },
+    }),
+    async (c) => c.json(await listIssues(c.get('ctx'), parseIssueQuery(new URL(c.req.url))), 200),
+  );
+
+  app.openapi(
+    createRoute({
       method: 'post',
       path: '/projects/{project}/issues',
       tags,

@@ -84,10 +84,7 @@
             ]
           },
           "actorId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "actor": {
             "anyOf": [
@@ -100,16 +97,10 @@
             ]
           },
           "projectId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "issueId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "data": {
             "type": "object",
@@ -152,18 +143,11 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "human",
-              "agent",
-              "system"
-            ],
+            "enum": ["human", "agent", "system"],
             "description": "Humans and AI agents are both first-class actors; `system` is internal."
           },
           "avatarUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "owner": {
             "anyOf": [
@@ -177,13 +161,7 @@
             "description": "For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed."
           }
         },
-        "required": [
-          "id",
-          "handle",
-          "name",
-          "kind",
-          "avatarUrl"
-        ]
+        "required": ["id", "handle", "name", "kind", "avatarUrl"]
       },
       "UserOwner": {
         "type": "object",
@@ -197,10 +175,7 @@
             "example": "ada"
           }
         },
-        "required": [
-          "id",
-          "handle"
-        ]
+        "required": ["id", "handle"]
       },
       "EventNotice": {
         "type": "object",
@@ -217,22 +192,13 @@
             "example": "issue.updated"
           },
           "projectId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "issueId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "actorId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "createdAt": {
             "type": "string",
@@ -241,15 +207,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "seq",
-          "id",
-          "type",
-          "projectId",
-          "issueId",
-          "actorId",
-          "createdAt"
-        ]
+        "required": ["seq", "id", "type", "projectId", "issueId", "actorId", "createdAt"]
       },
       "AuthConfig": {
         "type": "object",
@@ -266,10 +224,7 @@
             "description": "Users to pick from (dev login only)."
           },
           "sso": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "properties": {
               "name": {
                 "type": "string",
@@ -280,10 +235,7 @@
                 "description": "Where to sign in; append `redirect=<this page>`."
               },
               "refreshUrl": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "Call with credentials before `POST /auth/sso` to renew a lapsed SSO cookie."
               },
               "sessionSeconds": {
@@ -291,19 +243,11 @@
                 "description": "How long a session from `POST /auth/sso` lasts. Renew it before then by calling `refreshUrl` and `POST /auth/sso` again; each renewal re-checks the issuer."
               }
             },
-            "required": [
-              "name",
-              "loginUrl",
-              "refreshUrl",
-              "sessionSeconds"
-            ],
+            "required": ["name", "loginUrl", "refreshUrl", "sessionSeconds"],
             "description": "Single sign-on, when configured."
           }
         },
-        "required": [
-          "devLogin",
-          "sso"
-        ]
+        "required": ["devLogin", "sso"]
       },
       "User": {
         "type": "object",
@@ -322,18 +266,11 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "human",
-              "agent",
-              "system"
-            ],
+            "enum": ["human", "agent", "system"],
             "description": "Humans and AI agents are both first-class actors; `system` is internal."
           },
           "avatarUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "owner": {
             "anyOf": [
@@ -347,17 +284,11 @@
             "description": "For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed."
           },
           "email": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member"
-            ]
+            "enum": ["admin", "member"]
           },
           "createdAt": {
             "type": "string",
@@ -372,19 +303,13 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "deactivatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "ownerId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "For an agent signed in through SSO, the user it acts for; null otherwise."
           }
         },
@@ -452,22 +377,14 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "path",
-                "message"
-              ]
+              "required": ["path", "message"]
             }
           },
           "requestId": {
             "type": "string"
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code"
-        ],
+        "required": ["type", "title", "status", "code"],
         "description": "RFC 9457 problem details with a stable machine-readable `code`."
       },
       "DevLoginInput": {
@@ -479,9 +396,7 @@
             "example": "ada"
           }
         },
-        "required": [
-          "user"
-        ]
+        "required": ["user"]
       },
       "Me": {
         "anyOf": [
@@ -498,14 +413,10 @@
         "properties": {
           "anonymous": {
             "type": "boolean",
-            "enum": [
-              true
-            ]
+            "enum": [true]
           }
         },
-        "required": [
-          "anonymous"
-        ]
+        "required": ["anonymous"]
       },
       "CreateUserInput": {
         "type": "object",
@@ -520,40 +431,25 @@
             "maxLength": 100
           },
           "email": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "email"
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "human",
-              "agent"
-            ],
+            "enum": ["human", "agent"],
             "default": "human"
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member"
-            ],
+            "enum": ["admin", "member"],
             "default": "member"
           },
           "avatarUrl": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uri"
           }
         },
-        "required": [
-          "handle",
-          "name"
-        ]
+        "required": ["handle", "name"]
       },
       "UpdateUserInput": {
         "type": "object",
@@ -569,24 +465,15 @@
             "maxLength": 100
           },
           "email": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "email"
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member"
-            ]
+            "enum": ["admin", "member"]
           },
           "avatarUrl": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uri"
           },
           "deactivated": {
@@ -634,21 +521,14 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "archivedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "myAccess": {
             "type": "string",
-            "enum": [
-              "read",
-              "write",
-              "manage"
-            ],
+            "enum": ["read", "write", "manage"],
             "description": "The caller's access to this project."
           }
         },
@@ -667,10 +547,7 @@
       },
       "ProjectVisibility": {
         "type": "string",
-        "enum": [
-          "public",
-          "private"
-        ],
+        "enum": ["public", "private"],
         "description": "`public`: anyone can read, even signed out. `private`: members, holders of a group grant, and admins only."
       },
       "ProjectRepo": {
@@ -703,14 +580,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "id",
-          "owner",
-          "name",
-          "fullName",
-          "url",
-          "createdAt"
-        ]
+        "required": ["id", "owner", "name", "fullName", "url", "createdAt"]
       },
       "CreateProjectInput": {
         "type": "object",
@@ -733,10 +603,7 @@
             "$ref": "#/components/schemas/ProjectVisibility"
           }
         },
-        "required": [
-          "key",
-          "name"
-        ]
+        "required": ["key", "name"]
       },
       "UpdateProjectInput": {
         "type": "object",
@@ -777,13 +644,7 @@
           },
           "category": {
             "type": "string",
-            "enum": [
-              "backlog",
-              "unstarted",
-              "started",
-              "completed",
-              "canceled"
-            ],
+            "enum": ["backlog", "unstarted", "started", "completed", "canceled"],
             "description": "Semantic bucket of a status; drives startedAt/completedAt/canceledAt."
           },
           "color": {
@@ -829,13 +690,7 @@
           },
           "category": {
             "type": "string",
-            "enum": [
-              "backlog",
-              "unstarted",
-              "started",
-              "completed",
-              "canceled"
-            ],
+            "enum": ["backlog", "unstarted", "started", "completed", "canceled"],
             "description": "Semantic bucket of a status; drives startedAt/completedAt/canceledAt."
           },
           "color": {
@@ -851,10 +706,7 @@
             "description": "Defaults to last."
           }
         },
-        "required": [
-          "name",
-          "category"
-        ]
+        "required": ["name", "category"]
       },
       "ReorderStatusesInput": {
         "type": "object",
@@ -867,9 +719,7 @@
             "description": "Every status id, in the new order."
           }
         },
-        "required": [
-          "ids"
-        ]
+        "required": ["ids"]
       },
       "UpdateStatusInput": {
         "type": "object",
@@ -881,13 +731,7 @@
           },
           "category": {
             "type": "string",
-            "enum": [
-              "backlog",
-              "unstarted",
-              "started",
-              "completed",
-              "canceled"
-            ],
+            "enum": ["backlog", "unstarted", "started", "completed", "canceled"],
             "description": "Semantic bucket of a status; drives startedAt/completedAt/canceledAt."
           },
           "color": {
@@ -933,15 +777,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "id",
-          "projectId",
-          "name",
-          "color",
-          "position",
-          "createdAt",
-          "updatedAt"
-        ],
+        "required": ["id", "projectId", "name", "color", "position", "createdAt", "updatedAt"],
         "description": "A kind of issue (feature, bug, task, …). Each project keeps its own list."
       },
       "CreateIssueTypeInput": {
@@ -965,9 +801,7 @@
             "description": "Defaults to last."
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "ReorderIssueTypesInput": {
         "type": "object",
@@ -980,9 +814,7 @@
             "description": "Every issue type id, in the new order."
           }
         },
-        "required": [
-          "ids"
-        ]
+        "required": ["ids"]
       },
       "UpdateIssueTypeInput": {
         "type": "object",
@@ -1035,15 +867,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "id",
-          "projectId",
-          "name",
-          "color",
-          "description",
-          "createdAt",
-          "updatedAt"
-        ]
+        "required": ["id", "projectId", "name", "color", "description", "createdAt", "updatedAt"]
       },
       "CreateLabelInput": {
         "type": "object",
@@ -1066,9 +890,7 @@
             "default": ""
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "UpdateLabelInput": {
         "type": "object",
@@ -1112,20 +934,11 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "user",
-          "role",
-          "createdAt",
-          "updatedAt"
-        ]
+        "required": ["user", "role", "createdAt", "updatedAt"]
       },
       "ProjectRole": {
         "type": "string",
-        "enum": [
-          "viewer",
-          "editor",
-          "manager"
-        ],
+        "enum": ["viewer", "editor", "manager"],
         "description": "`viewer` reads, `editor` also writes, `manager` also manages settings, repos and members."
       },
       "AddProjectMemberInput": {
@@ -1140,10 +953,7 @@
             "$ref": "#/components/schemas/ProjectRole"
           }
         },
-        "required": [
-          "user",
-          "role"
-        ]
+        "required": ["user", "role"]
       },
       "UpdateProjectMemberInput": {
         "type": "object",
@@ -1152,9 +962,7 @@
             "$ref": "#/components/schemas/ProjectRole"
           }
         },
-        "required": [
-          "role"
-        ]
+        "required": ["role"]
       },
       "ProjectGroupGrant": {
         "type": "object",
@@ -1178,12 +986,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "group",
-          "role",
-          "createdAt",
-          "updatedAt"
-        ]
+        "required": ["group", "role", "createdAt", "updatedAt"]
       },
       "GroupSlug": {
         "type": "string",
@@ -1198,9 +1001,7 @@
             "$ref": "#/components/schemas/ProjectRole"
           }
         },
-        "required": [
-          "role"
-        ]
+        "required": ["role"]
       },
       "AddProjectRepoInput": {
         "type": "object",
@@ -1211,9 +1012,7 @@
             "example": "acme/app"
           }
         },
-        "required": [
-          "repo"
-        ]
+        "required": ["repo"]
       },
       "IssuePage": {
         "type": "object",
@@ -1225,17 +1024,11 @@
             }
           },
           "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Opaque cursor for the next page; null when this is the last page."
           }
         },
-        "required": [
-          "data",
-          "nextCursor"
-        ]
+        "required": ["data", "nextCursor"]
       },
       "Issue": {
         "type": "object",
@@ -1269,10 +1062,7 @@
             "$ref": "#/components/schemas/StatusSummary"
           },
           "typeId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "type": {
             "anyOf": [
@@ -1292,10 +1082,7 @@
             "example": 2
           },
           "assigneeId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "assignee": {
             "anyOf": [
@@ -1314,10 +1101,7 @@
             "$ref": "#/components/schemas/UserSummary"
           },
           "parentId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "parent": {
             "anyOf": [
@@ -1330,10 +1114,7 @@
             ]
           },
           "repo": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Linked GitHub repository (`owner/name`), one of the project's repos.",
             "example": "acme/app"
           },
@@ -1350,16 +1131,10 @@
             }
           },
           "estimate": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "type": ["number", "null"]
           },
           "dueDate": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date",
             "description": "Calendar date.",
             "example": "2026-12-31"
@@ -1406,37 +1181,25 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "startedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "completedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "canceledAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Set when the issue is in the trash.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -1491,13 +1254,7 @@
           },
           "category": {
             "type": "string",
-            "enum": [
-              "backlog",
-              "unstarted",
-              "started",
-              "completed",
-              "canceled"
-            ],
+            "enum": ["backlog", "unstarted", "started", "completed", "canceled"],
             "description": "Semantic bucket of a status; drives startedAt/completedAt/canceledAt."
           },
           "color": {
@@ -1507,12 +1264,7 @@
             "example": "#5e6ad2"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "color"
-        ]
+        "required": ["id", "name", "category", "color"]
       },
       "IssueTypeSummary": {
         "type": "object",
@@ -1531,11 +1283,7 @@
             "example": "#5e6ad2"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "color"
-        ]
+        "required": ["id", "name", "color"]
       },
       "IssueRef": {
         "type": "object",
@@ -1551,11 +1299,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "key",
-          "title"
-        ]
+        "required": ["id", "key", "title"]
       },
       "LabelSummary": {
         "type": "object",
@@ -1574,11 +1318,7 @@
             "example": "#5e6ad2"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "color"
-        ]
+        "required": ["id", "name", "color"]
       },
       "CustomFieldValue": {
         "anyOf": [
@@ -1625,10 +1365,7 @@
             "maximum": 200
           },
           "cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "includeDeleted": {
             "type": "boolean",
@@ -1654,9 +1391,7 @@
             {
               "field": "status",
               "op": "in",
-              "value": [
-                "sts_…"
-              ]
+              "value": ["sts_…"]
             },
             {
               "field": "assignee",
@@ -1676,18 +1411,7 @@
           },
           "op": {
             "type": "string",
-            "enum": [
-              "eq",
-              "neq",
-              "in",
-              "nin",
-              "gt",
-              "gte",
-              "lt",
-              "lte",
-              "isNull",
-              "contains"
-            ]
+            "enum": ["eq", "neq", "in", "nin", "gt", "gte", "lt", "lte", "isNull", "contains"]
           },
           "value": {
             "anyOf": [
@@ -1723,10 +1447,7 @@
             "description": "Scalar, array (for in/nin), or boolean (for isNull)."
           }
         },
-        "required": [
-          "field",
-          "op"
-        ]
+        "required": ["field", "op"]
       },
       "SortSpec": {
         "type": "object",
@@ -1737,16 +1458,11 @@
           },
           "dir": {
             "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
+            "enum": ["asc", "desc"],
             "default": "asc"
           }
         },
-        "required": [
-          "field"
-        ]
+        "required": ["field"]
       },
       "CreateIssueInput": {
         "type": "object",
@@ -1767,10 +1483,7 @@
             "example": "In Progress"
           },
           "type": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Defaults to no type.",
             "example": "Bug"
           },
@@ -1783,26 +1496,17 @@
             "example": 2
           },
           "assignee": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "User id, handle (with or without @), `me`, or null to unassign.",
             "example": "@ada"
           },
           "parent": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Parent issue key or id, or null.",
             "example": "ENG-1"
           },
           "repo": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "One of the project's repos (`owner/name`, URL or id), or null."
           },
           "labels": {
@@ -1814,17 +1518,11 @@
             "description": "Label ids or names; replaces the full set."
           },
           "estimate": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0
           },
           "dueDate": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date",
             "description": "Calendar date.",
             "example": "2026-12-31"
@@ -1847,9 +1545,7 @@
             }
           }
         },
-        "required": [
-          "title"
-        ]
+        "required": ["title"]
       },
       "UpdateIssueInput": {
         "type": "object",
@@ -1869,10 +1565,7 @@
             "example": "In Progress"
           },
           "type": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "One of the project's issue types (id or name, case-insensitive), or null for none.",
             "example": "Bug"
           },
@@ -1884,26 +1577,17 @@
             "example": 2
           },
           "assignee": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "User id, handle (with or without @), `me`, or null to unassign.",
             "example": "@ada"
           },
           "parent": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Parent issue key or id, or null.",
             "example": "ENG-1"
           },
           "repo": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "One of the project's repos (`owner/name`, URL or id), or null."
           },
           "labels": {
@@ -1914,17 +1598,11 @@
             "description": "Label ids or names; replaces the full set."
           },
           "estimate": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0
           },
           "dueDate": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date",
             "description": "Calendar date.",
             "example": "2026-12-31"
@@ -1972,25 +1650,16 @@
             "description": "Target status id or name; defaults to the current status."
           },
           "afterId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Place directly after this issue (id or key) in the target column."
           },
           "beforeId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Place directly before this issue (id or key). Omit both to move to the top."
           },
           "position": {
             "type": "string",
-            "enum": [
-              "top",
-              "bottom"
-            ],
+            "enum": ["top", "bottom"],
             "description": "Alternative to afterId/beforeId."
           },
           "expectedVersion": {
@@ -2028,10 +1697,7 @@
                 "example": "In Progress"
               },
               "type": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "One of the project's issue types (id or name, case-insensitive), or null for none.",
                 "example": "Bug"
               },
@@ -2043,26 +1709,17 @@
                 "example": 2
               },
               "assignee": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "User id, handle (with or without @), `me`, or null to unassign.",
                 "example": "@ada"
               },
               "parent": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "Parent issue key or id, or null.",
                 "example": "ENG-1"
               },
               "repo": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "One of the project's repos (`owner/name`, URL or id), or null."
               },
               "labels": {
@@ -2073,17 +1730,11 @@
                 "description": "Label ids or names; replaces the full set."
               },
               "estimate": {
-                "type": [
-                  "number",
-                  "null"
-                ],
+                "type": ["number", "null"],
                 "minimum": 0
               },
               "dueDate": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "date",
                 "description": "Calendar date.",
                 "example": "2026-12-31"
@@ -2120,10 +1771,7 @@
             }
           }
         },
-        "required": [
-          "issues",
-          "patch"
-        ]
+        "required": ["issues", "patch"]
       },
       "ChangeLabelsInput": {
         "type": "object",
@@ -2154,17 +1802,11 @@
             }
           },
           "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Opaque cursor for the next page; null when this is the last page."
           }
         },
-        "required": [
-          "data",
-          "nextCursor"
-        ]
+        "required": ["data", "nextCursor"]
       },
       "Comment": {
         "type": "object",
@@ -2198,19 +1840,13 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "editedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -2237,9 +1873,7 @@
             "maxLength": 100000
           }
         },
-        "required": [
-          "body"
-        ]
+        "required": ["body"]
       },
       "UpdateCommentInput": {
         "type": "object",
@@ -2250,9 +1884,7 @@
             "maxLength": 100000
           }
         },
-        "required": [
-          "body"
-        ]
+        "required": ["body"]
       },
       "LinkType": {
         "type": "object",
@@ -2283,15 +1915,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "key",
-          "name",
-          "outwardLabel",
-          "inwardLabel",
-          "symmetric",
-          "builtIn"
-        ]
+        "required": ["id", "key", "name", "outwardLabel", "inwardLabel", "symmetric", "builtIn"]
       },
       "IssueLink": {
         "type": "object",
@@ -2306,10 +1930,7 @@
           },
           "direction": {
             "type": "string",
-            "enum": [
-              "outward",
-              "inward"
-            ],
+            "enum": ["outward", "inward"],
             "description": "`outward`: this issue is the source (\"blocks\"); `inward`: it is the target (\"is blocked by\")."
           },
           "label": {
@@ -2334,12 +1955,7 @@
                 "$ref": "#/components/schemas/StatusSummary"
               }
             },
-            "required": [
-              "id",
-              "key",
-              "title",
-              "status"
-            ],
+            "required": ["id", "key", "title", "status"],
             "description": "The other issue."
           },
           "createdAt": {
@@ -2349,14 +1965,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "id",
-          "type",
-          "direction",
-          "label",
-          "issue",
-          "createdAt"
-        ]
+        "required": ["id", "type", "direction", "label", "issue", "createdAt"]
       },
       "CreateLinkInput": {
         "type": "object",
@@ -2373,18 +1982,12 @@
           },
           "direction": {
             "type": "string",
-            "enum": [
-              "outward",
-              "inward"
-            ],
+            "enum": ["outward", "inward"],
             "default": "outward",
             "description": "`outward`: \"this <type> target\"; `inward`: \"target <type> this\"."
           }
         },
-        "required": [
-          "type",
-          "target"
-        ]
+        "required": ["type", "target"]
       },
       "View": {
         "type": "object",
@@ -2396,10 +1999,7 @@
             "type": "string"
           },
           "ownerId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Null for views shared with the whole project."
           },
           "name": {
@@ -2407,10 +2007,7 @@
           },
           "layout": {
             "type": "string",
-            "enum": [
-              "list",
-              "board"
-            ]
+            "enum": ["list", "board"]
           },
           "config": {
             "$ref": "#/components/schemas/ViewConfig"
@@ -2442,9 +2039,7 @@
         "properties": {
           "version": {
             "type": "number",
-            "enum": [
-              1
-            ],
+            "enum": [1],
             "default": 1
           },
           "filter": {
@@ -2479,9 +2074,7 @@
                       "exclusiveMinimum": 0
                     }
                   },
-                  "required": [
-                    "field"
-                  ]
+                  "required": ["field"]
                 },
                 "default": [
                   {
@@ -2508,10 +2101,7 @@
                 ]
               },
               "groupBy": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "default": null,
                 "description": "Groupable field key, or null."
               }
@@ -2534,12 +2124,7 @@
                 "items": {
                   "type": "string"
                 },
-                "default": [
-                  "key",
-                  "priority",
-                  "assignee",
-                  "labels"
-                ],
+                "default": ["key", "priority", "assignee", "labels"],
                 "description": "Field registry keys shown on cards, in order."
               },
               "showEmptyGroups": {
@@ -2555,10 +2140,7 @@
           },
           "density": {
             "type": "string",
-            "enum": [
-              "compact",
-              "comfortable"
-            ],
+            "enum": ["compact", "comfortable"],
             "default": "comfortable"
           }
         }
@@ -2573,10 +2155,7 @@
           },
           "layout": {
             "type": "string",
-            "enum": [
-              "list",
-              "board"
-            ]
+            "enum": ["list", "board"]
           },
           "config": {
             "$ref": "#/components/schemas/ViewConfig"
@@ -2587,10 +2166,7 @@
             "description": "Share with the project instead of keeping it personal."
           }
         },
-        "required": [
-          "name",
-          "layout"
-        ]
+        "required": ["name", "layout"]
       },
       "UpdateViewInput": {
         "type": "object",
@@ -2632,16 +2208,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "text",
-              "number",
-              "date",
-              "boolean",
-              "select",
-              "multi_select",
-              "user",
-              "url"
-            ],
+            "enum": ["text", "number", "date", "boolean", "select", "multi_select", "user", "url"],
             "description": "text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id"
           },
           "config": {
@@ -2672,10 +2239,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "archivedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -2721,23 +2285,13 @@
             "type": "integer"
           },
           "archivedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Archived options can no longer be chosen.",
             "example": "2026-09-26T13:49:00.123Z"
           }
         },
-        "required": [
-          "id",
-          "value",
-          "label",
-          "color",
-          "position",
-          "archivedAt"
-        ]
+        "required": ["id", "value", "label", "color", "position", "archivedAt"]
       },
       "CreateCustomFieldInput": {
         "type": "object",
@@ -2759,16 +2313,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "text",
-              "number",
-              "date",
-              "boolean",
-              "select",
-              "multi_select",
-              "user",
-              "url"
-            ],
+            "enum": ["text", "number", "date", "boolean", "select", "multi_select", "user", "url"],
             "description": "text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id"
           },
           "config": {
@@ -2786,11 +2331,7 @@
             "description": "For select and multi_select."
           }
         },
-        "required": [
-          "key",
-          "name",
-          "type"
-        ]
+        "required": ["key", "name", "type"]
       },
       "CreateFieldOptionInput": {
         "type": "object",
@@ -2814,9 +2355,7 @@
             "example": "#5e6ad2"
           }
         },
-        "required": [
-          "value"
-        ]
+        "required": ["value"]
       },
       "UpdateCustomFieldInput": {
         "type": "object",
@@ -2877,10 +2416,7 @@
             "type": "string"
           },
           "commentId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "uploader": {
             "$ref": "#/components/schemas/UserSummary"
@@ -2912,10 +2448,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -2955,10 +2488,7 @@
             "description": "Event types, `<noun>.*` or `*`."
           },
           "projectId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Only events from this project; null for all projects."
           },
           "active": {
@@ -2966,10 +2496,7 @@
           },
           "payload": {
             "type": "string",
-            "enum": [
-              "full",
-              "notice"
-            ],
+            "enum": ["full", "notice"],
             "description": "`full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time."
           },
           "failureCount": {
@@ -2977,10 +2504,7 @@
             "description": "Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it."
           },
           "disabledAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Set when the webhook was disabled automatically after repeated failures.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -3036,10 +2560,7 @@
             "description": "Event types, `<noun>.*` or `*`."
           },
           "projectId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Only events from this project; null for all projects."
           },
           "active": {
@@ -3047,10 +2568,7 @@
           },
           "payload": {
             "type": "string",
-            "enum": [
-              "full",
-              "notice"
-            ],
+            "enum": ["full", "notice"],
             "description": "`full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time."
           },
           "failureCount": {
@@ -3058,10 +2576,7 @@
             "description": "Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it."
           },
           "disabledAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Set when the webhook was disabled automatically after repeated failures.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -3124,9 +2639,7 @@
               "example": "issue.*"
             },
             "minItems": 1,
-            "default": [
-              "*"
-            ]
+            "default": ["*"]
           },
           "project": {
             "type": "string",
@@ -3139,10 +2652,7 @@
           },
           "payload": {
             "type": "string",
-            "enum": [
-              "full",
-              "notice"
-            ],
+            "enum": ["full", "notice"],
             "default": "full",
             "description": "`full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time."
           },
@@ -3151,9 +2661,7 @@
             "description": "Signing secret to use instead of a generated one, for receivers that issue their own (such as the bridge): `whsec_` and standard base64 of 16–64 bytes."
           }
         },
-        "required": [
-          "url"
-        ]
+        "required": ["url"]
       },
       "UpdateWebhookInput": {
         "type": "object",
@@ -3177,10 +2685,7 @@
             "minItems": 1
           },
           "project": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "null removes the scope."
           },
           "active": {
@@ -3188,10 +2693,7 @@
           },
           "payload": {
             "type": "string",
-            "enum": [
-              "full",
-              "notice"
-            ],
+            "enum": ["full", "notice"],
             "description": "`full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time."
           }
         }
@@ -3203,34 +2705,19 @@
             "type": "boolean"
           },
           "statusCode": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "error": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "response": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "durationMs": {
             "type": "integer"
           }
         },
-        "required": [
-          "ok",
-          "statusCode",
-          "error",
-          "response",
-          "durationMs"
-        ]
+        "required": ["ok", "statusCode", "error", "response", "durationMs"]
       },
       "WebhookDelivery": {
         "type": "object",
@@ -3246,25 +2733,14 @@
             "type": "integer"
           },
           "eventId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "eventType": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "succeeded",
-              "failed",
-              "dead"
-            ],
+            "enum": ["pending", "succeeded", "failed", "dead"],
             "description": "`pending` (not yet attempted), `failed` (will retry at `nextAttemptAt`), `succeeded`, or `dead` (retries exhausted)."
           },
           "attempts": {
@@ -3277,38 +2753,23 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "lastAttemptAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
           },
           "lastStatusCode": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "lastError": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "lastResponse": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Start of the last response body (up to 2 KB)."
           },
           "lastDurationMs": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "createdAt": {
             "type": "string",
@@ -3323,10 +2784,7 @@
             "example": "2026-09-26T13:49:00.123Z"
           },
           "completedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "ISO-8601 UTC timestamp.",
             "example": "2026-09-26T13:49:00.123Z"
@@ -3357,9 +2815,7 @@
   "paths": {
     "/auth/config": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "security": [],
         "summary": "How to sign in",
         "description": "Public. Tells the web UI whether dev login is available (and the users to pick from).",
@@ -3379,9 +2835,7 @@
     },
     "/auth/dev-login": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "security": [],
         "summary": "Sign in as any user (development only)",
         "description": "Only available when the server runs with `POIETIC_ISSUES_AUTH_MODE=dev`.",
@@ -3451,9 +2905,7 @@
     },
     "/auth/sso": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "security": [],
         "summary": "Sign in with single sign-on",
         "description": "Exchanges the SSO issuer's cookie (sent automatically by the browser) for a short session (`AuthConfig.sso.sessionSeconds`), replacing any session the request carries; call it again to renew. A first sign-in creates the user; users other than the issuer's admins wait for an admin to reactivate them (`PENDING_APPROVAL`). Browser-only: must be same-origin, or from an origin in `POIETIC_ISSUES_ALLOWED_ORIGINS` (which also get CORS with credentials). With a liveness check configured, a cookie whose issuer session has ended is `UNAUTHENTICATED`. `UNAVAILABLE` means the issuer's signing keys, or its liveness answer, could not be fetched.",
@@ -3523,9 +2975,7 @@
     },
     "/auth/logout": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "security": [],
         "summary": "Sign out",
         "responses": {
@@ -3537,9 +2987,7 @@
     },
     "/me": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "summary": "The authenticated user",
         "description": "Signed-out visitors get `{ \"anonymous\": true }` instead of a user.",
         "responses": {
@@ -3578,19 +3026,14 @@
     },
     "/users": {
       "get": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "summary": "List users",
         "description": "With an SSO directory configured, a signed-in listing first refreshes users from it, at most every few minutes: names and avatars follow the directory, and members of the approval group who have never signed in are added, so they can be assigned. If the directory is unreachable, the local users are listed as they are.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "required": false,
             "name": "includeDeactivated",
@@ -3612,9 +3055,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -3642,9 +3083,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "summary": "Create a user (human or agent)",
         "description": "Admin only. Create an `agent` user per automated worker so its changes are attributed.",
         "requestBody": {
@@ -3713,9 +3152,7 @@
     },
     "/users/{user}": {
       "get": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "summary": "Get a user",
         "parameters": [
           {
@@ -3773,9 +3210,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "summary": "Update a user",
         "description": "Users may edit their own name, email and avatar; admins may change anything.",
         "parameters": [
@@ -3856,19 +3291,14 @@
     },
     "/projects": {
       "get": {
-        "tags": [
-          "Projects"
-        ],
+        "tags": ["Projects"],
         "summary": "List projects",
         "description": "Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "required": false,
             "name": "includeArchived",
@@ -3890,9 +3320,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -3920,9 +3348,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Projects"
-        ],
+        "tags": ["Projects"],
         "summary": "Create a project",
         "description": "Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.",
         "requestBody": {
@@ -3991,9 +3417,7 @@
     },
     "/projects/{project}": {
       "get": {
-        "tags": [
-          "Projects"
-        ],
+        "tags": ["Projects"],
         "summary": "Get a project",
         "description": "Public projects are readable by anyone, private ones by members, holders of a group grant, and admins; others get `NOT_FOUND`.",
         "parameters": [
@@ -4052,9 +3476,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Projects"
-        ],
+        "tags": ["Projects"],
         "summary": "Update a project",
         "description": "Name, description and visibility need manage. Archiving (`archived: true`) is admin only. Project keys are immutable.",
         "parameters": [
@@ -4135,9 +3557,7 @@
     },
     "/projects/{project}/schema/issue": {
       "get": {
-        "tags": [
-          "Projects"
-        ],
+        "tags": ["Projects"],
         "summary": "JSON Schema for creating issues in this project",
         "description": "Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can write; none for anonymous readers) and custom fields. Lets agents discover valid values in one call.",
         "parameters": [
@@ -4198,9 +3618,7 @@
     },
     "/projects/{project}/statuses": {
       "get": {
-        "tags": [
-          "Statuses"
-        ],
+        "tags": ["Statuses"],
         "summary": "List workflow statuses (board columns) in order",
         "parameters": [
           {
@@ -4229,9 +3647,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -4269,9 +3685,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Statuses"
-        ],
+        "tags": ["Statuses"],
         "summary": "Create a status",
         "parameters": [
           {
@@ -4351,9 +3765,7 @@
     },
     "/projects/{project}/statuses/reorder": {
       "post": {
-        "tags": [
-          "Statuses"
-        ],
+        "tags": ["Statuses"],
         "summary": "Set the order of all statuses",
         "parameters": [
           {
@@ -4392,9 +3804,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -4434,9 +3844,7 @@
     },
     "/statuses/{id}": {
       "patch": {
-        "tags": [
-          "Statuses"
-        ],
+        "tags": ["Statuses"],
         "summary": "Update a status",
         "parameters": [
           {
@@ -4514,9 +3922,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Statuses"
-        ],
+        "tags": ["Statuses"],
         "summary": "Delete a status",
         "description": "If issues use the status, pass `moveIssuesTo` (status id or name) to move them first.",
         "parameters": [
@@ -4595,9 +4001,7 @@
     },
     "/projects/{project}/issue-types": {
       "get": {
-        "tags": [
-          "Issue types"
-        ],
+        "tags": ["Issue types"],
         "summary": "List the project's issue types in order",
         "parameters": [
           {
@@ -4626,9 +4030,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -4666,9 +4068,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Issue types"
-        ],
+        "tags": ["Issue types"],
         "summary": "Create an issue type",
         "parameters": [
           {
@@ -4748,9 +4148,7 @@
     },
     "/projects/{project}/issue-types/reorder": {
       "post": {
-        "tags": [
-          "Issue types"
-        ],
+        "tags": ["Issue types"],
         "summary": "Set the order of all issue types",
         "parameters": [
           {
@@ -4789,9 +4187,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -4831,9 +4227,7 @@
     },
     "/issue-types/{id}": {
       "patch": {
-        "tags": [
-          "Issue types"
-        ],
+        "tags": ["Issue types"],
         "summary": "Update an issue type",
         "parameters": [
           {
@@ -4911,9 +4305,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Issue types"
-        ],
+        "tags": ["Issue types"],
         "summary": "Delete an issue type",
         "description": "Its issues are left with no type, or move to `moveIssuesTo` (another type id or name) when given.",
         "parameters": [
@@ -4982,9 +4374,7 @@
     },
     "/projects/{project}/labels": {
       "get": {
-        "tags": [
-          "Labels"
-        ],
+        "tags": ["Labels"],
         "summary": "List labels",
         "parameters": [
           {
@@ -5013,9 +4403,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -5053,9 +4441,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Labels"
-        ],
+        "tags": ["Labels"],
         "summary": "Create a label",
         "parameters": [
           {
@@ -5135,9 +4521,7 @@
     },
     "/labels/{id}": {
       "patch": {
-        "tags": [
-          "Labels"
-        ],
+        "tags": ["Labels"],
         "summary": "Update a label",
         "parameters": [
           {
@@ -5215,9 +4599,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Labels"
-        ],
+        "tags": ["Labels"],
         "summary": "Delete a label (removes it from all issues)",
         "parameters": [
           {
@@ -5277,9 +4659,7 @@
     },
     "/projects/{project}/members": {
       "get": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "List project members",
         "description": "Anyone who can read the project can see its members.",
         "parameters": [
@@ -5309,9 +4689,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -5349,9 +4727,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Add a project member",
         "description": "Needs manage on the project. `CONFLICT` if the user is already a member.",
         "parameters": [
@@ -5442,9 +4818,7 @@
     },
     "/projects/{project}/members/{user}": {
       "patch": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Change a member's role",
         "description": "Needs manage on the project.",
         "parameters": [
@@ -5533,9 +4907,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Remove a project member",
         "description": "Needs manage on the project.",
         "parameters": [
@@ -5609,9 +4981,7 @@
     },
     "/projects/{project}/group-grants": {
       "get": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "List the groups granted a role on a project",
         "description": "Anyone who can read the project can see its group grants. A grant gives every member of an auth.poietic.tech group a role on the project.",
         "parameters": [
@@ -5641,9 +5011,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -5683,9 +5051,7 @@
     },
     "/projects/{project}/group-grants/{group}": {
       "put": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Give a group a role on a project",
         "description": "Needs manage on the project. Creates the grant or changes its role; the same role again changes nothing.",
         "parameters": [
@@ -5774,9 +5140,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Remove a group's role on a project",
         "description": "Needs manage on the project. `NOT_FOUND` if the group has no grant.",
         "parameters": [
@@ -5850,9 +5214,7 @@
     },
     "/projects/{project}/repos": {
       "post": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Link a GitHub repository to a project",
         "description": "Needs manage on the project. `repo` is `owner/name` or a github.com URL. `CONFLICT` if it is already linked.",
         "parameters": [
@@ -5943,9 +5305,7 @@
     },
     "/projects/{project}/repos/{repo}": {
       "delete": {
-        "tags": [
-          "Project access"
-        ],
+        "tags": ["Project access"],
         "summary": "Unlink a repository from a project",
         "description": "Needs manage on the project. Issues that named the repository have it cleared.",
         "parameters": [
@@ -6019,9 +5379,7 @@
     },
     "/projects/{project}/issues": {
       "get": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "List issues in a project",
         "parameters": [
           {
@@ -6171,10 +5529,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ],
+              "enum": ["true", "false"],
               "description": "Trashed issues are included only for projects the caller can write in; for other projects this is ignored."
             },
             "required": false,
@@ -6227,9 +5582,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Create an issue",
         "description": "Supports `Idempotency-Key`. New issues go to the top of their status column.",
         "parameters": [
@@ -6328,9 +5681,7 @@
     },
     "/issues/search": {
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Search issues with a structured filter",
         "description": "Same as listing, with the filter in the body. Omit `project` to search all projects.",
         "requestBody": {
@@ -6387,11 +5738,175 @@
         }
       }
     },
+    "/issues": {
+      "get": {
+        "tags": ["Issues"],
+        "summary": "List issues across projects",
+        "description": "Same as listing a project, over every project the caller can read (signed-out visitors: public projects). Names in filters (statuses, labels, types) match in any readable project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Status names or ids, comma-separated.",
+              "example": "Todo,In Progress"
+            },
+            "required": false,
+            "description": "Status names or ids, comma-separated.",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "started"
+            },
+            "required": false,
+            "name": "statusCategory",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Issue type names or ids, or `none`.",
+              "example": "Bug,Task"
+            },
+            "required": false,
+            "description": "Issue type names or ids, or `none`.",
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Handles or ids; `me`, `none`.",
+              "example": "me,none"
+            },
+            "required": false,
+            "description": "Handles or ids; `me`, `none`.",
+            "name": "assignee",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "creator",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Issues having any of these labels.",
+              "example": "bug"
+            },
+            "required": false,
+            "description": "Issues having any of these labels.",
+            "name": "label",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "1,2"
+            },
+            "required": false,
+            "name": "priority",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Parent issue key/id, or `none`.",
+              "example": "ENG-1"
+            },
+            "required": false,
+            "description": "Parent issue key/id, or `none`.",
+            "name": "parent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Text search in key, title and description."
+            },
+            "required": false,
+            "description": "Text search in key, title and description.",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "JSON-encoded IssueFilter, ANDed with the other parameters."
+            },
+            "required": false,
+            "description": "JSON-encoded IssueFilter, ANDed with the other parameters.",
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated fields, `-` for descending.",
+              "example": "-updatedAt"
+            },
+            "required": false,
+            "description": "Comma-separated fields, `-` for descending.",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Page size (1–200, default 50)."
+            },
+            "required": false,
+            "description": "Page size (1–200, default 50).",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous `nextCursor`."
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "Trashed issues are included only for projects the caller can write in; for other projects this is ignored."
+            },
+            "required": false,
+            "description": "Trashed issues are included only for projects the caller can write in; for other projects this is ignored.",
+            "name": "includeDeleted",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/issues/{issue}": {
       "get": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Get an issue",
         "description": "Returns trashed issues too (see `deletedAt`) to actors who can write in the project; to anyone else a trashed issue is not found.",
         "parameters": [
@@ -6458,9 +5973,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Update an issue",
         "description": "Partial update; omitted fields are unchanged, `null` clears. `labels` replaces the set; `addLabels` / `removeLabels` adjust it. `customFields` merges. Send `If-Match` (or `expectedVersion`) to avoid lost updates.",
         "parameters": [
@@ -6578,9 +6091,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Delete an issue",
         "description": "Moves the issue to the trash (restorable). `permanent=true` deletes for good (admin only).",
         "parameters": [
@@ -6597,10 +6108,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "required": false,
             "name": "permanent",
@@ -6684,9 +6192,7 @@
     },
     "/issues/{issue}/restore": {
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Restore an issue from the trash",
         "parameters": [
           {
@@ -6746,9 +6252,7 @@
     },
     "/issues/{issue}/move": {
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Move an issue on the board",
         "description": "Optionally change status, and place the issue after `afterId`, before `beforeId`, or at the `top`/`bottom` of the column. The server computes the ordering key.",
         "parameters": [
@@ -6847,9 +6351,7 @@
     },
     "/issues/bulk": {
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Apply one update to many issues",
         "description": "Atomic: all issues update or none do. At most 100 issues.",
         "requestBody": {
@@ -6877,9 +6379,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -6939,9 +6439,7 @@
     },
     "/issues/{issue}/labels": {
       "post": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Add or remove labels",
         "parameters": [
           {
@@ -7011,9 +6509,7 @@
     },
     "/issues/{issue}/children": {
       "get": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Sub-issues",
         "parameters": [
           {
@@ -7042,9 +6538,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -7084,9 +6578,7 @@
     },
     "/issues/{issue}/activity": {
       "get": {
-        "tags": [
-          "Issues"
-        ],
+        "tags": ["Issues"],
         "summary": "Issue history",
         "description": "Events about the issue (changes, comments, links), oldest first. Page with `after=<seq>`.",
         "parameters": [
@@ -7102,10 +6594,7 @@
           },
           {
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "required": false,
@@ -7171,9 +6660,7 @@
     },
     "/issues/{issue}/comments": {
       "get": {
-        "tags": [
-          "Comments"
-        ],
+        "tags": ["Comments"],
         "summary": "List comments (oldest first)",
         "parameters": [
           {
@@ -7189,10 +6676,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ],
+              "enum": ["true", "false"],
               "description": "Deleted comments are included only if the caller can write in the project; otherwise this is ignored."
             },
             "required": false,
@@ -7216,9 +6700,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -7256,9 +6738,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Comments"
-        ],
+        "tags": ["Comments"],
         "summary": "Add a comment",
         "description": "Markdown body. Supports `Idempotency-Key`.",
         "parameters": [
@@ -7339,9 +6819,7 @@
     },
     "/comments/{id}": {
       "patch": {
-        "tags": [
-          "Comments"
-        ],
+        "tags": ["Comments"],
         "summary": "Edit a comment (author or admin)",
         "parameters": [
           {
@@ -7419,9 +6897,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Comments"
-        ],
+        "tags": ["Comments"],
         "summary": "Delete a comment (author or admin)",
         "parameters": [
           {
@@ -7491,9 +6967,7 @@
     },
     "/link-types": {
       "get": {
-        "tags": [
-          "Links"
-        ],
+        "tags": ["Links"],
         "summary": "List link types",
         "responses": {
           "200": {
@@ -7510,9 +6984,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -7542,9 +7014,7 @@
     },
     "/issues/{issue}/links": {
       "get": {
-        "tags": [
-          "Links"
-        ],
+        "tags": ["Links"],
         "summary": "List an issue's links, from its perspective",
         "parameters": [
           {
@@ -7573,9 +7043,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -7613,9 +7081,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Links"
-        ],
+        "tags": ["Links"],
         "summary": "Link to another issue",
         "description": "`{\"type\":\"blocks\",\"target\":\"ENG-7\"}` reads \"this issue blocks ENG-7\". Use `direction: \"inward\"` to reverse.",
         "parameters": [
@@ -7706,9 +7172,7 @@
     },
     "/links/{id}": {
       "delete": {
-        "tags": [
-          "Links"
-        ],
+        "tags": ["Links"],
         "summary": "Remove a link",
         "parameters": [
           {
@@ -7761,9 +7225,7 @@
     },
     "/projects/{project}/views": {
       "get": {
-        "tags": [
-          "Views"
-        ],
+        "tags": ["Views"],
         "summary": "List views (shared + yours)",
         "parameters": [
           {
@@ -7792,9 +7254,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -7832,9 +7292,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Views"
-        ],
+        "tags": ["Views"],
         "summary": "Save a view",
         "parameters": [
           {
@@ -7904,9 +7362,7 @@
     },
     "/views/{id}": {
       "get": {
-        "tags": [
-          "Views"
-        ],
+        "tags": ["Views"],
         "summary": "Get a view",
         "parameters": [
           {
@@ -7964,9 +7420,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Views"
-        ],
+        "tags": ["Views"],
         "summary": "Update a view (name, config, position)",
         "parameters": [
           {
@@ -8034,9 +7488,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Views"
-        ],
+        "tags": ["Views"],
         "summary": "Delete a view",
         "parameters": [
           {
@@ -8106,18 +7558,13 @@
     },
     "/events": {
       "get": {
-        "tags": [
-          "Events"
-        ],
+        "tags": ["Events"],
         "summary": "Read the event log",
         "description": "Events in commit order. Poll with `after=<last seq seen>`; `nextCursor` is the seq to pass next. Ideal for agents that need \"what changed since X\".",
         "parameters": [
           {
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "required": false,
@@ -8211,9 +7658,7 @@
     },
     "/projects/{project}/fields": {
       "get": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "List custom fields",
         "parameters": [
           {
@@ -8229,10 +7674,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "required": false,
             "name": "includeArchived",
@@ -8254,9 +7696,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -8294,9 +7734,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "Create a custom field",
         "description": "Values are set on issues through `customFields: { <key>: value }` and filtered with `cf.<key>=…` / `cf:<key>`.",
         "parameters": [
@@ -8377,9 +7815,7 @@
     },
     "/fields/{id}": {
       "patch": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "Update a custom field (name, description, config, position, archived)",
         "parameters": [
           {
@@ -8447,9 +7883,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "Delete a custom field and all its values (admin; prefer archiving)",
         "parameters": [
           {
@@ -8519,9 +7953,7 @@
     },
     "/fields/{id}/options": {
       "post": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "Add an option to a select / multi_select field",
         "parameters": [
           {
@@ -8601,9 +8033,7 @@
     },
     "/field-options/{id}": {
       "patch": {
-        "tags": [
-          "Custom fields"
-        ],
+        "tags": ["Custom fields"],
         "summary": "Relabel, recolor, reorder or archive an option (values are immutable)",
         "parameters": [
           {
@@ -8673,9 +8103,7 @@
     },
     "/issues/{issue}/attachments": {
       "post": {
-        "tags": [
-          "Attachments"
-        ],
+        "tags": ["Attachments"],
         "summary": "Upload a file to an issue",
         "description": "multipart/form-data with a `file` part (max 25 MB) and optional `commentId`. The media type is detected from the content.",
         "parameters": [
@@ -8705,9 +8133,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "file"
-                ]
+                "required": ["file"]
               }
             }
           }
@@ -8776,9 +8202,7 @@
         }
       },
       "get": {
-        "tags": [
-          "Attachments"
-        ],
+        "tags": ["Attachments"],
         "summary": "List an issue's attachments",
         "parameters": [
           {
@@ -8807,9 +8231,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -8849,9 +8271,7 @@
     },
     "/attachments/{id}": {
       "get": {
-        "tags": [
-          "Attachments"
-        ],
+        "tags": ["Attachments"],
         "summary": "Attachment metadata",
         "parameters": [
           {
@@ -8909,9 +8329,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Attachments"
-        ],
+        "tags": ["Attachments"],
         "summary": "Delete an attachment (uploader or admin)",
         "parameters": [
           {
@@ -8981,9 +8399,7 @@
     },
     "/attachments/{id}/content": {
       "get": {
-        "tags": [
-          "Attachments"
-        ],
+        "tags": ["Attachments"],
         "summary": "Download the file",
         "description": "Raster images are served inline; other types as downloads (`?download=1` forces a download). With S3 storage this redirects (302) to a short-lived presigned URL.",
         "parameters": [
@@ -9000,10 +8416,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "1",
-                "true"
-              ]
+              "enum": ["1", "true"]
             },
             "required": false,
             "name": "download",
@@ -9060,9 +8473,7 @@
     },
     "/webhooks": {
       "get": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "List webhooks",
         "responses": {
           "200": {
@@ -9079,9 +8490,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "data"
-                  ]
+                  "required": ["data"]
                 }
               }
             }
@@ -9119,9 +8528,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Register a webhook",
         "description": "Events matching `eventTypes` (and `project`, if set) are POSTed to `url`, signed per Standard Webhooks. The response is the only time the signing `secret` is shown (besides rotation).",
         "requestBody": {
@@ -9190,9 +8597,7 @@
     },
     "/webhooks/{id}": {
       "get": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Get a webhook",
         "parameters": [
           {
@@ -9260,9 +8665,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Update a webhook",
         "description": "Setting `active: true` on an automatically disabled webhook re-enables it.",
         "parameters": [
@@ -9341,9 +8744,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Delete a webhook and its delivery log",
         "parameters": [
           {
@@ -9413,9 +8814,7 @@
     },
     "/webhooks/{id}/rotate-secret": {
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Replace the signing secret",
         "parameters": [
           {
@@ -9485,9 +8884,7 @@
     },
     "/webhooks/{id}/test": {
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Send a test ping",
         "description": "Sends a signed `webhook.ping` event now and reports the receiver’s answer. Not recorded as a delivery.",
         "parameters": [
@@ -9558,9 +8955,7 @@
     },
     "/webhooks/{id}/deliveries": {
       "get": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "List a webhook’s deliveries (newest first)",
         "parameters": [
           {
@@ -9576,12 +8971,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "pending",
-                "succeeded",
-                "failed",
-                "dead"
-              ]
+              "enum": ["pending", "succeeded", "failed", "dead"]
             },
             "required": false,
             "name": "status",
@@ -9625,17 +9015,11 @@
                       }
                     },
                     "nextCursor": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": ["string", "null"],
                       "description": "Opaque cursor for the next page; null when this is the last page."
                     }
                   },
-                  "required": [
-                    "data",
-                    "nextCursor"
-                  ]
+                  "required": ["data", "nextCursor"]
                 }
               }
             }
@@ -9685,9 +9069,7 @@
     },
     "/webhook-deliveries/{id}": {
       "get": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Get a delivery",
         "parameters": [
           {
@@ -9757,9 +9139,7 @@
     },
     "/webhook-deliveries/{id}/redeliver": {
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Send a delivery again",
         "description": "Queues the delivery immediately, with a fresh set of retries.",
         "parameters": [
@@ -9830,9 +9210,7 @@
     },
     "/events/stream": {
       "get": {
-        "tags": [
-          "Events"
-        ],
+        "tags": ["Events"],
         "summary": "Live event stream (Server-Sent Events)",
         "description": "Streams events as `text/event-stream`: `id` is the event seq, `event` its type, `data` the Event JSON. Reconnect with `Last-Event-ID` (or `?after=<seq>`) to resume without gaps. A `reset` event means the gap was too large to replay: refetch state. Comment lines are heartbeats. The stream ends when the session or identity token it authenticated with expires, or when the issuer says that token's session has ended. Readers below write get `issue.deleted` and `attachment.deleted` as tombstones (ids and the issue key only). An event that ends the viewer's read access to its project arrives without content, and a `?project=` stream on it then ends.",
         "parameters": [
@@ -9848,10 +9226,7 @@
           },
           {
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": ["integer", "null"],
               "minimum": 0,
               "description": "Resume after this seq."
             },
@@ -9879,9 +9254,7 @@
   "webhooks": {
     "event": {
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Tracker event",
         "description": "Every delivery POSTs one event (the same shape as `GET /events`) as JSON. Verify `webhook-signature` (Standard Webhooks: HMAC-SHA256 over `{webhook-id}.{webhook-timestamp}.{body}` with the base64-decoded part of the `whsec_` secret) and reject timestamps older than a few minutes. `webhook-id` is stable across retries of the same delivery — use it to deduplicate. Answer 2xx within 10 seconds; anything else is retried after 1m, 5m, 30m, 2h and 12h.",
         "parameters": [
@@ -9975,9 +9348,7 @@
     },
     "notice": {
       "post": {
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "summary": "Tracker event notice",
         "description": "Sent instead of `event` when the webhook's `payload` is `notice`: only which event happened (its seq, ids, type and time), never what it contains. Read `GET /events` as yourself for the event. Signing, headers, retries and deduplication are as for `event`; the test ping is a notice with `seq` 0 and `type` `webhook.ping`.",
         "parameters": [

@@ -196,6 +196,14 @@ describe(`HTTP API (${testDialect()})`, () => {
       },
     });
     expect(search.body.data.map((i: { key: string }) => i.key)).toEqual(['QRY-1', 'QRY-3']);
+
+    // The cross-project listing takes the same query parameters as a project's.
+    const across = await call('GET', '/issues?q=crash&sort=title&statusCategory=unstarted');
+    expect(across.status).toBe(200);
+    expect(across.body.data.map((i: { key: string }) => i.key)).toEqual(['QRY-1', 'QRY-3']);
+    const paged = await call('GET', '/issues?q=crash&sort=title&limit=1');
+    expect(paged.body.data).toHaveLength(1);
+    expect(paged.body.nextCursor).not.toBeNull();
   });
 
   it('replays idempotent POSTs and rejects key reuse', async () => {

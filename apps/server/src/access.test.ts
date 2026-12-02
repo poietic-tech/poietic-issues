@@ -80,6 +80,27 @@ describe(`anonymous HTTP access (${testDialect()})`, () => {
     expect(admin.status).toBe(401);
   });
 
+  it('lists issues across public projects only for anonymous visitors', async () => {
+    for (const key of ['PUB', 'PRV'])
+      expect(
+        (
+          await asAdmin(`/projects/${key}/issues`, {
+            method: 'POST',
+            body: { title: `Across ${key}` },
+          })
+        ).status,
+      ).toBe(201);
+    const keysOf = async (res: Response) =>
+      ((await res.json()) as { data: { key: string }[] }).data.map((i) => i.key.split('-')[0]);
+    const anonymous = await app.request(`${BASE}/api/v1/issues?q=Across`);
+    expect(anonymous.status).toBe(200);
+    expect(await keysOf(anonymous)).toEqual(['PUB']);
+    expect((await keysOf(await asAdmin('/issues?q=Across&sort=title'))).sort()).toEqual([
+      'PRV',
+      'PUB',
+    ]);
+  });
+
   it('answers 401, not 403, to anonymous reads of admin-only routes, before any lookup', async () => {
     const created = await asAdmin('/webhooks', {
       method: 'POST',

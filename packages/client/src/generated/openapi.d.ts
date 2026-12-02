@@ -4,7416 +4,7531 @@
  */
 
 export interface paths {
-    "/auth/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * How to sign in
-         * @description Public. Tells the web UI whether dev login is available (and the users to pick from).
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Auth configuration */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AuthConfig"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  '/auth/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/auth/dev-login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * How to sign in
+     * @description Public. Tells the web UI whether dev login is available (and the users to pick from).
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Auth configuration */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['AuthConfig'];
+          };
         };
-        get?: never;
-        put?: never;
-        /**
-         * Sign in as any user (development only)
-         * @description Only available when the server runs with `POIETIC_ISSUES_AUTH_MODE=dev`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["DevLoginInput"];
-                };
-            };
-            responses: {
-                /** @description Signed in */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["User"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
     };
-    "/auth/sso": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sign in with single sign-on
-         * @description Exchanges the SSO issuer's cookie (sent automatically by the browser) for a short session (`AuthConfig.sso.sessionSeconds`), replacing any session the request carries; call it again to renew. A first sign-in creates the user; users other than the issuer's admins wait for an admin to reactivate them (`PENDING_APPROVAL`). Browser-only: must be same-origin, or from an origin in `POIETIC_ISSUES_ALLOWED_ORIGINS` (which also get CORS with credentials). With a liveness check configured, a cookie whose issuer session has ended is `UNAUTHENTICATED`. `UNAVAILABLE` means the issuer's signing keys, or its liveness answer, could not be fetched.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Signed in */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["User"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN, PENDING_APPROVAL. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAVAILABLE. */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/dev-login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Sign in as any user (development only)
+     * @description Only available when the server runs with `POIETIC_ISSUES_AUTH_MODE=dev`.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['DevLoginInput'];
         };
-        get?: never;
-        put?: never;
-        /** Sign out */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Done. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
+      };
+      responses: {
+        /** @description Signed in */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['User'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The authenticated user
-         * @description Signed-out visitors get `{ "anonymous": true }` instead of a user.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Current user, or { anonymous: true } */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Me"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/sso': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Sign in with single sign-on
+     * @description Exchanges the SSO issuer's cookie (sent automatically by the browser) for a short session (`AuthConfig.sso.sessionSeconds`), replacing any session the request carries; call it again to renew. A first sign-in creates the user; users other than the issuer's admins wait for an admin to reactivate them (`PENDING_APPROVAL`). Browser-only: must be same-origin, or from an origin in `POIETIC_ISSUES_ALLOWED_ORIGINS` (which also get CORS with credentials). With a liveness check configured, a cookie whose issuer session has ended is `UNAUTHENTICATED`. `UNAVAILABLE` means the issuer's signing keys, or its liveness answer, could not be fetched.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Signed in */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['User'];
+          };
         };
-        /**
-         * List users
-         * @description With an SSO directory configured, a signed-in listing first refreshes users from it, at most every few minutes: names and avatars follow the directory, and members of the approval group who have never signed in are added, so they can be assigned. If the directory is unreachable, the local users are listed as they are.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    includeDeactivated?: "true" | "false";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Users */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["User"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        put?: never;
-        /**
-         * Create a user (human or agent)
-         * @description Admin only. Create an `agent` user per automated worker so its changes are attributed.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateUserInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["User"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: FORBIDDEN, PENDING_APPROVAL. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAVAILABLE. */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/users/{user}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a user */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description User id, handle, `@handle` or `me`. */
-                    user: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description User */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["User"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update a user
-         * @description Users may edit their own name, email and avatar; admins may change anything.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description User id, handle, `@handle` or `me`. */
-                    user: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateUserInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["User"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /** Sign out */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
-        /**
-         * List projects
-         * @description Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    includeArchived?: "true" | "false";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Projects */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["ProjectWithAccess"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create a project
-         * @description Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateProjectInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectWithAccess"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
     };
-    "/projects/{project}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a project
-         * @description Public projects are readable by anyone, private ones by members, holders of a group grant, and admins; others get `NOT_FOUND`.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Project */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectWithAccess"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update a project
-         * @description Name, description and visibility need manage. Archiving (`archived: true`) is admin only. Project keys are immutable.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateProjectInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectWithAccess"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/schema/issue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * The authenticated user
+     * @description Signed-out visitors get `{ "anonymous": true }` instead of a user.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current user, or { anonymous: true } */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Me'];
+          };
         };
-        /**
-         * JSON Schema for creating issues in this project
-         * @description Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can write; none for anonymous readers) and custom fields. Lets agents discover valid values in one call.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description JSON Schema (draft 2020-12) */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["JsonSchema"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/statuses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List workflow statuses (board columns) in order */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Statuses */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Status"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a status */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateStatusInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Status"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/statuses/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * List users
+     * @description With an SSO directory configured, a signed-in listing first refreshes users from it, at most every few minutes: names and avatars follow the directory, and members of the approval group who have never signed in are added, so they can be assigned. If the directory is unreachable, the local users are listed as they are.
+     */
+    get: {
+      parameters: {
+        query?: {
+          includeDeactivated?: 'true' | 'false';
         };
-        get?: never;
-        put?: never;
-        /** Set the order of all statuses */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Users */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['User'][];
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ReorderStatusesInput"];
-                };
-            };
-            responses: {
-                /** @description Reordered */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Status"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/statuses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /**
+     * Create a user (human or agent)
+     * @description Admin only. Create an `agent` user per automated worker so its changes are attributed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateUserInput'];
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete a status
-         * @description If issues use the status, pass `moveIssuesTo` (status id or name) to move them first.
-         */
-        delete: {
-            parameters: {
-                query?: {
-                    moveIssuesTo?: string;
-                };
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Status"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['User'];
+          };
         };
-        options?: never;
-        head?: never;
-        /** Update a status */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateStatusInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Status"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/issue-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the project's issue types in order */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Issue types */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["IssueType"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create an issue type */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateIssueTypeInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssueType"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/users/{user}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/issue-types/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /** Get a user */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description User id, handle, `@handle` or `me`. */
+          user: string;
         };
-        get?: never;
-        put?: never;
-        /** Set the order of all issue types */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ReorderIssueTypesInput"];
-                };
-            };
-            responses: {
-                /** @description Reordered */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["IssueType"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description User */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['User'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issue-types/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a user
+     * @description Users may edit their own name, email and avatar; admins may change anything.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description User id, handle, `@handle` or `me`. */
+          user: string;
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete an issue type
-         * @description Its issues are left with no type, or move to `moveIssuesTo` (another type id or name) when given.
-         */
-        delete: {
-            parameters: {
-                query?: {
-                    moveIssuesTo?: string;
-                };
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssueType"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateUserInput'];
         };
-        options?: never;
-        head?: never;
-        /** Update an issue type */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateIssueTypeInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssueType"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['User'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/labels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List labels */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Labels */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Label"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a label */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateLabelInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Label"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/labels/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * List projects
+     * @description Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each.
+     */
+    get: {
+      parameters: {
+        query?: {
+          includeArchived?: 'true' | 'false';
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a label (removes it from all issues) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Projects */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['ProjectWithAccess'][];
             };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Label"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        options?: never;
-        head?: never;
-        /** Update a label */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateLabelInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Label"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /**
+     * Create a project
+     * @description Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateProjectInput'];
         };
-        /**
-         * List project members
-         * @description Anyone who can read the project can see its members.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Members */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["ProjectMember"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectWithAccess'];
+          };
         };
-        put?: never;
-        /**
-         * Add a project member
-         * @description Needs manage on the project. `CONFLICT` if the user is already a member.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["AddProjectMemberInput"];
-                };
-            };
-            responses: {
-                /** @description Added */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectMember"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/members/{user}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove a project member
-         * @description Needs manage on the project.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                    /** @description User id, handle, `@handle` or `me`. */
-                    user: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /**
-         * Change a member's role
-         * @description Needs manage on the project.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                    /** @description User id, handle, `@handle` or `me`. */
-                    user: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateProjectMemberInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectMember"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/group-grants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * Get a project
+     * @description Public projects are readable by anyone, private ones by members, holders of a group grant, and admins; others get `NOT_FOUND`.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /**
-         * List the groups granted a role on a project
-         * @description Anyone who can read the project can see its group grants. A grant gives every member of an auth.poietic.tech group a role on the project.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Group grants */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["ProjectGroupGrant"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Project */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectWithAccess'];
+          };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/group-grants/{group}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a project
+     * @description Name, description and visibility need manage. Archiving (`archived: true`) is admin only. Project keys are immutable.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        /**
-         * Give a group a role on a project
-         * @description Needs manage on the project. Creates the grant or changes its role; the same role again changes nothing.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                    /** @description Auth group slug (lowercase letters, digits and `-`). */
-                    group: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SetProjectGroupGrantInput"];
-                };
-            };
-            responses: {
-                /** @description The grant */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectGroupGrant"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateProjectInput'];
         };
-        post?: never;
-        /**
-         * Remove a group's role on a project
-         * @description Needs manage on the project. `NOT_FOUND` if the group has no grant.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                    /** @description Auth group slug (lowercase letters, digits and `-`). */
-                    group: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectWithAccess'];
+          };
         };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/repos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Link a GitHub repository to a project
-         * @description Needs manage on the project. `repo` is `owner/name` or a github.com URL. `CONFLICT` if it is already linked.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["AddProjectRepoInput"];
-                };
-            };
-            responses: {
-                /** @description Linked */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectRepo"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects/{project}/schema/issue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/repos/{repo}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * JSON Schema for creating issues in this project
+     * @description Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can write; none for anonymous readers) and custom fields. Lets agents discover valid values in one call.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Unlink a repository from a project
-         * @description Needs manage on the project. Issues that named the repository have it cleared.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                    /** @description Linked repository: its `rpo_` id, or `owner/name` with the slash URL-encoded (`acme%2Fapp`). */
-                    repo: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description JSON Schema (draft 2020-12) */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['JsonSchema'];
+          };
         };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/projects/{project}/issues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List issues in a project */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Status names or ids, comma-separated. */
-                    status?: string;
-                    statusCategory?: string;
-                    /** @description Issue type names or ids, or `none`. */
-                    type?: string;
-                    /** @description Handles or ids; `me`, `none`. */
-                    assignee?: string;
-                    creator?: string;
-                    /** @description Issues having any of these labels. */
-                    label?: string;
-                    priority?: string;
-                    /** @description Parent issue key/id, or `none`. */
-                    parent?: string;
-                    /** @description Text search in key, title and description. */
-                    q?: string;
-                    /** @description JSON-encoded IssueFilter, ANDed with the other parameters. */
-                    filter?: string;
-                    /** @description Comma-separated fields, `-` for descending. */
-                    sort?: string;
-                    /** @description Page size (1–200, default 50). */
-                    limit?: number;
-                    /** @description Opaque cursor from a previous `nextCursor`. */
-                    cursor?: string;
-                    /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
-                    includeDeleted?: "true" | "false";
-                };
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description A page of issues */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssuePage"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create an issue
-         * @description Supports `Idempotency-Key`. New issues go to the top of their status column.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateIssueInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        /** @description Issue version, for If-Match. */
-                        ETag?: string;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: INVALID_RELATION. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/statuses': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/issues/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /** List workflow statuses (board columns) in order */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Search issues with a structured filter
-         * @description Same as listing, with the filter in the body. Omit `project` to search all projects.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Statuses */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Status'][];
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SearchIssuesInput"];
-                };
-            };
-            responses: {
-                /** @description A page of issues */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssuePage"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/{issue}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /** Create a status */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /**
-         * Get an issue
-         * @description Returns trashed issues too (see `deletedAt`) to actors who can write in the project; to anyone else a trashed issue is not found.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Issue */
-                200: {
-                    headers: {
-                        /** @description Issue version, for If-Match. */
-                        ETag?: string;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateStatusInput'];
         };
-        put?: never;
-        post?: never;
-        /**
-         * Delete an issue
-         * @description Moves the issue to the trash (restorable). `permanent=true` deletes for good (admin only).
-         */
-        delete: {
-            parameters: {
-                query?: {
-                    permanent?: "true" | "false";
-                };
-                header?: {
-                    /** @description Expected issue version from a previous ETag (e.g. `"v3"`). Mismatch → 412 VERSION_MISMATCH. */
-                    "if-match"?: string;
-                };
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The deleted issue */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: VERSION_MISMATCH. */
-                412: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Status'];
+          };
         };
-        options?: never;
-        head?: never;
-        /**
-         * Update an issue
-         * @description Partial update; omitted fields are unchanged, `null` clears. `labels` replaces the set; `addLabels` / `removeLabels` adjust it. `customFields` merges. Send `If-Match` (or `expectedVersion`) to avoid lost updates.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Expected issue version from a previous ETag (e.g. `"v3"`). Mismatch → 412 VERSION_MISMATCH. */
-                    "if-match"?: string;
-                };
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateIssueInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        /** @description Issue version, for If-Match. */
-                        ETag?: string;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: VERSION_MISMATCH. */
-                412: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: INVALID_RELATION. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/{issue}/restore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Restore an issue from the trash */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Restored */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/statuses/reorder': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/issues/{issue}/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /** Set the order of all statuses */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Move an issue on the board
-         * @description Optionally change status, and place the issue after `afterId`, before `beforeId`, or at the `top`/`bottom` of the column. The server computes the ordering key.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["MoveIssueInput"];
-                };
-            };
-            responses: {
-                /** @description Moved */
-                200: {
-                    headers: {
-                        /** @description Issue version, for If-Match. */
-                        ETag?: string;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: VERSION_MISMATCH. */
-                412: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['ReorderStatusesInput'];
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
+      responses: {
+        /** @description Reordered */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Status'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apply one update to many issues
-         * @description Atomic: all issues update or none do. At most 100 issues.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["BulkUpdateInput"];
-                };
-            };
-            responses: {
-                /** @description Updated issues */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Issue"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: INVALID_RELATION. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/statuses/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/issues/{issue}/labels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a status
+     * @description If issues use the status, pass `moveIssuesTo` (status id or name) to move them first.
+     */
+    delete: {
+      parameters: {
+        query?: {
+          moveIssuesTo?: string;
         };
-        get?: never;
-        put?: never;
-        /** Add or remove labels */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ChangeLabelsInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Issue"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Status'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/{issue}/children": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    options?: never;
+    head?: never;
+    /** Update a status */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        /** Sub-issues */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Children in manual order */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Issue"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateStatusInput'];
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Status'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/{issue}/activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Issue history
-         * @description Events about the issue (changes, comments, links), oldest first. Page with `after=<seq>`.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    after?: number | null;
-                    /** @description Page size (1–200, default 50). */
-                    limit?: number;
-                };
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Events */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["EventPage"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects/{project}/issue-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/issues/{issue}/comments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /** List the project's issue types in order */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /** List comments (oldest first) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Deleted comments are included only if the caller can write in the project; otherwise this is ignored. */
-                    includeDeleted?: "true" | "false";
-                };
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Issue types */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['IssueType'][];
             };
-            requestBody?: never;
-            responses: {
-                /** @description Comments */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Comment"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        put?: never;
-        /**
-         * Add a comment
-         * @description Markdown body. Supports `Idempotency-Key`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateCommentInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Comment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/comments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /** Create an issue type */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a comment (author or admin) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Comment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateIssueTypeInput'];
         };
-        options?: never;
-        head?: never;
-        /** Edit a comment (author or admin) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateCommentInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Comment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssueType'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/link-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List link types */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Link types */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["LinkType"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/issue-types/reorder': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/issues/{issue}/links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /** Set the order of all issue types */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /** List an issue's links, from its perspective */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Links */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["IssueLink"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['ReorderIssueTypesInput'];
         };
-        put?: never;
-        /**
-         * Link to another issue
-         * @description `{"type":"blocks","target":"ENG-7"}` reads "this issue blocks ENG-7". Use `direction: "inward"` to reverse.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
+      };
+      responses: {
+        /** @description Reordered */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['IssueType'][];
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateLinkInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["IssueLink"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: INVALID_RELATION. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/links/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a link */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Done. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issue-types/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/views": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an issue type
+     * @description Its issues are left with no type, or move to `moveIssuesTo` (another type id or name) when given.
+     */
+    delete: {
+      parameters: {
+        query?: {
+          moveIssuesTo?: string;
         };
-        /** List views (shared + yours) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Views */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["View"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        put?: never;
-        /** Save a view */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateViewInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["View"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssueType'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/views/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    options?: never;
+    head?: never;
+    /** Update an issue type */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        /** Get a view */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description View */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["View"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateIssueTypeInput'];
         };
-        put?: never;
-        post?: never;
-        /** Delete a view */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["View"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssueType'];
+          };
         };
-        options?: never;
-        head?: never;
-        /** Update a view (name, config, position) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateViewInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["View"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read the event log
-         * @description Events in commit order. Poll with `after=<last seq seen>`; `nextCursor` is the seq to pass next. Ideal for agents that need "what changed since X".
-         */
-        get: {
-            parameters: {
-                query?: {
-                    after?: number | null;
-                    limit?: number;
-                    /** @description Project key or id. */
-                    project?: string;
-                    /** @description Issue key or id. */
-                    issue?: string;
-                    /** @description Comma-separated event types: issue.created, issue.updated, issue.deleted, issue.restored, comment.created, comment.updated, comment.deleted, link.created, link.deleted, project.created, project.updated, project.member_added, project.member_changed, project.member_removed, project.group_grant_added, project.group_grant_changed, project.group_grant_removed, project.repo_added, project.repo_removed, status.created, status.updated, status.deleted, issue_type.created, issue_type.updated, issue_type.deleted, label.created, label.updated, label.deleted, user.created, user.updated, field.created, field.updated, field.deleted, attachment.created, attachment.deleted. */
-                    types?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Events */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["EventPage"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects/{project}/labels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/projects/{project}/fields": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /** List labels */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /** List custom fields */
-        get: {
-            parameters: {
-                query?: {
-                    includeArchived?: "true" | "false";
-                };
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Labels */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Label'][];
             };
-            requestBody?: never;
-            responses: {
-                /** @description Fields in display order */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["CustomField"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        put?: never;
-        /**
-         * Create a custom field
-         * @description Values are set on issues through `customFields: { <key>: value }` and filtered with `cf.<key>=…` / `cf:<key>`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Project key (e.g. `ENG`) or id. */
-                    project: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateCustomFieldInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CustomField"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/fields/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /** Create a label */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a custom field and all its values (admin; prefer archiving) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CustomField"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateLabelInput'];
         };
-        options?: never;
-        head?: never;
-        /** Update a custom field (name, description, config, position, archived) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateCustomFieldInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CustomField"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Label'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/fields/{id}/options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add an option to a select / multi_select field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateFieldOptionInput"];
-                };
-            };
-            responses: {
-                /** @description The updated field */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CustomField"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/labels/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/field-options/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a label (removes it from all issues) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Relabel, recolor, reorder or archive an option (values are immutable) */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Resource id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateFieldOptionInput"];
-                };
-            };
-            responses: {
-                /** @description The updated field */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CustomField"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Label'];
+          };
         };
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/issues/{issue}/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    options?: never;
+    head?: never;
+    /** Update a label */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
         };
-        /** List an issue's attachments */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Attachments */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Attachment"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateLabelInput'];
         };
-        put?: never;
-        /**
-         * Upload a file to an issue
-         * @description multipart/form-data with a `file` part (max 25 MB) and optional `commentId`. The media type is detected from the content.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Issue key (e.g. `ENG-42`) or id. */
-                    issue: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        /** Format: binary */
-                        file: string;
-                        commentId?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Uploaded */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Attachment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: CONFLICT. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: PAYLOAD_TOO_LARGE. */
-                413: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Label'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/attachments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Attachment metadata */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Attachment id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Attachment */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Attachment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /** Delete an attachment (uploader or admin) */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Attachment id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Attachment"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects/{project}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/attachments/{id}/content": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * List project members
+     * @description Anyone who can read the project can see its members.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /**
-         * Download the file
-         * @description Raster images are served inline; other types as downloads (`?download=1` forces a download). With S3 storage this redirects (302) to a short-lived presigned URL.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    download?: "1" | "true";
-                };
-                header?: never;
-                path: {
-                    /** @description Attachment id. */
-                    id: string;
-                };
-                cookie?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Members */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['ProjectMember'][];
             };
-            requestBody?: never;
-            responses: {
-                /** @description File content */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/octet-stream": string;
-                    };
-                };
-                /** @description Redirect to object storage */
-                302: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/webhooks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    put?: never;
+    /**
+     * Add a project member
+     * @description Needs manage on the project. `CONFLICT` if the user is already a member.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /** List webhooks */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Webhooks */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Webhook"][];
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AddProjectMemberInput'];
         };
-        put?: never;
-        /**
-         * Register a webhook
-         * @description Events matching `eventTypes` (and `project`, if set) are POSTed to `url`, signed per Standard Webhooks. The response is the only time the signing `secret` is shown (besides rotation).
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateWebhookInput"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["WebhookWithSecret"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+      };
+      responses: {
+        /** @description Added */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectMember'];
+          };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/webhooks/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a webhook */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Webhook */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Webhook"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /** Delete a webhook and its delivery log */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Webhook"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /**
-         * Update a webhook
-         * @description Setting `active: true` on an automatically disabled webhook re-enables it.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateWebhookInput"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Webhook"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        trace?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/members/{user}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/webhooks/{id}/rotate-secret": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove a project member
+     * @description Needs manage on the project.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+          /** @description User id, handle, `@handle` or `me`. */
+          user: string;
         };
-        get?: never;
-        put?: never;
-        /** Replace the signing secret */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Webhook with its new secret */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["WebhookWithSecret"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Removed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/webhooks/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change a member's role
+     * @description Needs manage on the project.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+          /** @description User id, handle, `@handle` or `me`. */
+          user: string;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Send a test ping
-         * @description Sends a signed `webhook.ping` event now and reports the receiver’s answer. Not recorded as a delivery.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description How the receiver answered */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["WebhookTestResult"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateProjectMemberInput'];
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectMember'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/webhooks/{id}/deliveries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List a webhook’s deliveries (newest first) */
-        get: {
-            parameters: {
-                query?: {
-                    status?: "pending" | "succeeded" | "failed" | "dead";
-                    /** @description Page size (1–200, default 50). */
-                    limit?: number;
-                    /** @description Opaque cursor from a previous `nextCursor`. */
-                    cursor?: string;
-                };
-                header?: never;
-                path: {
-                    /** @description Webhook id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deliveries */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["WebhookDelivery"][];
-                            /** @description Opaque cursor for the next page; null when this is the last page. */
-                            nextCursor: string | null;
-                        };
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    trace?: never;
+  };
+  '/projects/{project}/group-grants': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/webhook-deliveries/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    /**
+     * List the groups granted a role on a project
+     * @description Anyone who can read the project can see its group grants. A grant gives every member of an auth.poietic.tech group a role on the project.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
         };
-        /** Get a delivery */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Delivery id. */
-                    id: string;
-                };
-                cookie?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Group grants */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['ProjectGroupGrant'][];
             };
-            requestBody?: never;
-            responses: {
-                /** @description Delivery */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["WebhookDelivery"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+          };
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
-    "/webhook-deliveries/{id}/redeliver": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a delivery again
-         * @description Queues the delivery immediately, with a fresh set of retries.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Delivery id. */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Queued */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["WebhookDelivery"];
-                    };
-                };
-                /** @description Problem details. Codes: VALIDATION_FAILED. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: UNAUTHENTICATED. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: FORBIDDEN. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Problem details. Codes: NOT_FOUND. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/group-grants/{group}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/events/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    /**
+     * Give a group a role on a project
+     * @description Needs manage on the project. Creates the grant or changes its role; the same role again changes nothing.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+          /** @description Auth group slug (lowercase letters, digits and `-`). */
+          group: string;
         };
-        /**
-         * Live event stream (Server-Sent Events)
-         * @description Streams events as `text/event-stream`: `id` is the event seq, `event` its type, `data` the Event JSON. Reconnect with `Last-Event-ID` (or `?after=<seq>`) to resume without gaps. A `reset` event means the gap was too large to replay: refetch state. Comment lines are heartbeats. The stream ends when the session or identity token it authenticated with expires, or when the issuer says that token's session has ended. Readers below write get `issue.deleted` and `attachment.deleted` as tombstones (ids and the issue key only). An event that ends the viewer's read access to its project arrives without content, and a `?project=` stream on it then ends.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Only events of this project (key or id). */
-                    project?: string;
-                    /** @description Resume after this seq. */
-                    after?: number | null;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Event stream */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/event-stream": string;
-                    };
-                };
-            };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['SetProjectGroupGrantInput'];
         };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
+      responses: {
+        /** @description The grant */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectGroupGrant'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
     };
+    post?: never;
+    /**
+     * Remove a group's role on a project
+     * @description Needs manage on the project. `NOT_FOUND` if the group has no grant.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+          /** @description Auth group slug (lowercase letters, digits and `-`). */
+          group: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Removed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/repos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Link a GitHub repository to a project
+     * @description Needs manage on the project. `repo` is `owner/name` or a github.com URL. `CONFLICT` if it is already linked.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AddProjectRepoInput'];
+        };
+      };
+      responses: {
+        /** @description Linked */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ProjectRepo'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/repos/{repo}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Unlink a repository from a project
+     * @description Needs manage on the project. Issues that named the repository have it cleared.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+          /** @description Linked repository: its `rpo_` id, or `owner/name` with the slash URL-encoded (`acme%2Fapp`). */
+          repo: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Removed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/issues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List issues in a project */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Status names or ids, comma-separated. */
+          status?: string;
+          statusCategory?: string;
+          /** @description Issue type names or ids, or `none`. */
+          type?: string;
+          /** @description Handles or ids; `me`, `none`. */
+          assignee?: string;
+          creator?: string;
+          /** @description Issues having any of these labels. */
+          label?: string;
+          priority?: string;
+          /** @description Parent issue key/id, or `none`. */
+          parent?: string;
+          /** @description Text search in key, title and description. */
+          q?: string;
+          /** @description JSON-encoded IssueFilter, ANDed with the other parameters. */
+          filter?: string;
+          /** @description Comma-separated fields, `-` for descending. */
+          sort?: string;
+          /** @description Page size (1–200, default 50). */
+          limit?: number;
+          /** @description Opaque cursor from a previous `nextCursor`. */
+          cursor?: string;
+          /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
+          includeDeleted?: 'true' | 'false';
+        };
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description A page of issues */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssuePage'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Create an issue
+     * @description Supports `Idempotency-Key`. New issues go to the top of their status column.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateIssueInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            /** @description Issue version, for If-Match. */
+            ETag?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: INVALID_RELATION. */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Search issues with a structured filter
+     * @description Same as listing, with the filter in the body. Omit `project` to search all projects.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['SearchIssuesInput'];
+        };
+      };
+      responses: {
+        /** @description A page of issues */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssuePage'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List issues across projects
+     * @description Same as listing a project, over every project the caller can read (signed-out visitors: public projects). Names in filters (statuses, labels, types) match in any readable project.
+     */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Status names or ids, comma-separated. */
+          status?: string;
+          statusCategory?: string;
+          /** @description Issue type names or ids, or `none`. */
+          type?: string;
+          /** @description Handles or ids; `me`, `none`. */
+          assignee?: string;
+          creator?: string;
+          /** @description Issues having any of these labels. */
+          label?: string;
+          priority?: string;
+          /** @description Parent issue key/id, or `none`. */
+          parent?: string;
+          /** @description Text search in key, title and description. */
+          q?: string;
+          /** @description JSON-encoded IssueFilter, ANDed with the other parameters. */
+          filter?: string;
+          /** @description Comma-separated fields, `-` for descending. */
+          sort?: string;
+          /** @description Page size (1–200, default 50). */
+          limit?: number;
+          /** @description Opaque cursor from a previous `nextCursor`. */
+          cursor?: string;
+          /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
+          includeDeleted?: 'true' | 'false';
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description A page of issues */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssuePage'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get an issue
+     * @description Returns trashed issues too (see `deletedAt`) to actors who can write in the project; to anyone else a trashed issue is not found.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Issue */
+        200: {
+          headers: {
+            /** @description Issue version, for If-Match. */
+            ETag?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /**
+     * Delete an issue
+     * @description Moves the issue to the trash (restorable). `permanent=true` deletes for good (admin only).
+     */
+    delete: {
+      parameters: {
+        query?: {
+          permanent?: 'true' | 'false';
+        };
+        header?: {
+          /** @description Expected issue version from a previous ETag (e.g. `"v3"`). Mismatch → 412 VERSION_MISMATCH. */
+          'if-match'?: string;
+        };
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The deleted issue */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: VERSION_MISMATCH. */
+        412: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /**
+     * Update an issue
+     * @description Partial update; omitted fields are unchanged, `null` clears. `labels` replaces the set; `addLabels` / `removeLabels` adjust it. `customFields` merges. Send `If-Match` (or `expectedVersion`) to avoid lost updates.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Expected issue version from a previous ETag (e.g. `"v3"`). Mismatch → 412 VERSION_MISMATCH. */
+          'if-match'?: string;
+        };
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateIssueInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            /** @description Issue version, for If-Match. */
+            ETag?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: VERSION_MISMATCH. */
+        412: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: INVALID_RELATION. */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/issues/{issue}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restore an issue from the trash */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Restored */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move an issue on the board
+     * @description Optionally change status, and place the issue after `afterId`, before `beforeId`, or at the `top`/`bottom` of the column. The server computes the ordering key.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['MoveIssueInput'];
+        };
+      };
+      responses: {
+        /** @description Moved */
+        200: {
+          headers: {
+            /** @description Issue version, for If-Match. */
+            ETag?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: VERSION_MISMATCH. */
+        412: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/bulk': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Apply one update to many issues
+     * @description Atomic: all issues update or none do. At most 100 issues.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BulkUpdateInput'];
+        };
+      };
+      responses: {
+        /** @description Updated issues */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Issue'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: INVALID_RELATION. */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/labels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add or remove labels */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['ChangeLabelsInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Issue'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/children': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sub-issues */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Children in manual order */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Issue'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/activity': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Issue history
+     * @description Events about the issue (changes, comments, links), oldest first. Page with `after=<seq>`.
+     */
+    get: {
+      parameters: {
+        query?: {
+          after?: number | null;
+          /** @description Page size (1–200, default 50). */
+          limit?: number;
+        };
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Events */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['EventPage'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List comments (oldest first) */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Deleted comments are included only if the caller can write in the project; otherwise this is ignored. */
+          includeDeleted?: 'true' | 'false';
+        };
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Comments */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Comment'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Add a comment
+     * @description Markdown body. Supports `Idempotency-Key`.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateCommentInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Comment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/comments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a comment (author or admin) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Comment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Edit a comment (author or admin) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateCommentInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Comment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/link-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List link types */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Link types */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['LinkType'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/issues/{issue}/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List an issue's links, from its perspective */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Links */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['IssueLink'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Link to another issue
+     * @description `{"type":"blocks","target":"ENG-7"}` reads "this issue blocks ENG-7". Use `direction: "inward"` to reverse.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateLinkInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['IssueLink'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: INVALID_RELATION. */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/links/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a link */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/views': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List views (shared + yours) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Views */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['View'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Save a view */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateViewInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['View'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/views/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a view */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description View */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['View'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Delete a view */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['View'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Update a view (name, config, position) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateViewInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['View'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the event log
+     * @description Events in commit order. Poll with `after=<last seq seen>`; `nextCursor` is the seq to pass next. Ideal for agents that need "what changed since X".
+     */
+    get: {
+      parameters: {
+        query?: {
+          after?: number | null;
+          limit?: number;
+          /** @description Project key or id. */
+          project?: string;
+          /** @description Issue key or id. */
+          issue?: string;
+          /** @description Comma-separated event types: issue.created, issue.updated, issue.deleted, issue.restored, comment.created, comment.updated, comment.deleted, link.created, link.deleted, project.created, project.updated, project.member_added, project.member_changed, project.member_removed, project.group_grant_added, project.group_grant_changed, project.group_grant_removed, project.repo_added, project.repo_removed, status.created, status.updated, status.deleted, issue_type.created, issue_type.updated, issue_type.deleted, label.created, label.updated, label.deleted, user.created, user.updated, field.created, field.updated, field.deleted, attachment.created, attachment.deleted. */
+          types?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Events */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['EventPage'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/projects/{project}/fields': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List custom fields */
+    get: {
+      parameters: {
+        query?: {
+          includeArchived?: 'true' | 'false';
+        };
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Fields in display order */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['CustomField'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Create a custom field
+     * @description Values are set on issues through `customFields: { <key>: value }` and filtered with `cf.<key>=…` / `cf:<key>`.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Project key (e.g. `ENG`) or id. */
+          project: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateCustomFieldInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CustomField'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/fields/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a custom field and all its values (admin; prefer archiving) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CustomField'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Update a custom field (name, description, config, position, archived) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateCustomFieldInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CustomField'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/fields/{id}/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an option to a select / multi_select field */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateFieldOptionInput'];
+        };
+      };
+      responses: {
+        /** @description The updated field */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CustomField'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/field-options/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Relabel, recolor, reorder or archive an option (values are immutable) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Resource id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateFieldOptionInput'];
+        };
+      };
+      responses: {
+        /** @description The updated field */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CustomField'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/issues/{issue}/attachments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List an issue's attachments */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Attachments */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Attachment'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Upload a file to an issue
+     * @description multipart/form-data with a `file` part (max 25 MB) and optional `commentId`. The media type is detected from the content.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Issue key (e.g. `ENG-42`) or id. */
+          issue: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'multipart/form-data': {
+            /** Format: binary */
+            file: string;
+            commentId?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Uploaded */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Attachment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: CONFLICT. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: PAYLOAD_TOO_LARGE. */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/attachments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Attachment metadata */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Attachment id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Attachment */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Attachment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Delete an attachment (uploader or admin) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Attachment id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Attachment'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/attachments/{id}/content': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download the file
+     * @description Raster images are served inline; other types as downloads (`?download=1` forces a download). With S3 storage this redirects (302) to a short-lived presigned URL.
+     */
+    get: {
+      parameters: {
+        query?: {
+          download?: '1' | 'true';
+        };
+        header?: never;
+        path: {
+          /** @description Attachment id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description File content */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/octet-stream': string;
+          };
+        };
+        /** @description Redirect to object storage */
+        302: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhooks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List webhooks */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Webhooks */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Webhook'][];
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Register a webhook
+     * @description Events matching `eventTypes` (and `project`, if set) are POSTed to `url`, signed per Standard Webhooks. The response is the only time the signing `secret` is shown (besides rotation).
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateWebhookInput'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['WebhookWithSecret'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhooks/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a webhook */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Webhook */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Webhook'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Delete a webhook and its delivery log */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Webhook'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /**
+     * Update a webhook
+     * @description Setting `active: true` on an automatically disabled webhook re-enables it.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['UpdateWebhookInput'];
+        };
+      };
+      responses: {
+        /** @description Updated */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Webhook'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/webhooks/{id}/rotate-secret': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Replace the signing secret */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Webhook with its new secret */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['WebhookWithSecret'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhooks/{id}/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a test ping
+     * @description Sends a signed `webhook.ping` event now and reports the receiver’s answer. Not recorded as a delivery.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description How the receiver answered */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['WebhookTestResult'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhooks/{id}/deliveries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List a webhook’s deliveries (newest first) */
+    get: {
+      parameters: {
+        query?: {
+          status?: 'pending' | 'succeeded' | 'failed' | 'dead';
+          /** @description Page size (1–200, default 50). */
+          limit?: number;
+          /** @description Opaque cursor from a previous `nextCursor`. */
+          cursor?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Webhook id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deliveries */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['WebhookDelivery'][];
+              /** @description Opaque cursor for the next page; null when this is the last page. */
+              nextCursor: string | null;
+            };
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhook-deliveries/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a delivery */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Delivery id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Delivery */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['WebhookDelivery'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhook-deliveries/{id}/redeliver': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a delivery again
+     * @description Queues the delivery immediately, with a fresh set of retries.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Delivery id. */
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Queued */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['WebhookDelivery'];
+          };
+        };
+        /** @description Problem details. Codes: VALIDATION_FAILED. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: UNAUTHENTICATED. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: FORBIDDEN. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+        /** @description Problem details. Codes: NOT_FOUND. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['Problem'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/events/stream': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Live event stream (Server-Sent Events)
+     * @description Streams events as `text/event-stream`: `id` is the event seq, `event` its type, `data` the Event JSON. Reconnect with `Last-Event-ID` (or `?after=<seq>`) to resume without gaps. A `reset` event means the gap was too large to replay: refetch state. Comment lines are heartbeats. The stream ends when the session or identity token it authenticated with expires, or when the issuer says that token's session has ended. Readers below write get `issue.deleted` and `attachment.deleted` as tombstones (ids and the issue key only). An event that ends the viewer's read access to its project arrives without content, and a `?project=` stream on it then ends.
+     */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Only events of this project (key or id). */
+          project?: string;
+          /** @description Resume after this seq. */
+          after?: number | null;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Event stream */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/event-stream': string;
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export interface webhooks {
-    event: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Tracker event
-         * @description Every delivery POSTs one event (the same shape as `GET /events`) as JSON. Verify `webhook-signature` (Standard Webhooks: HMAC-SHA256 over `{webhook-id}.{webhook-timestamp}.{body}` with the base64-decoded part of the `whsec_` secret) and reject timestamps older than a few minutes. `webhook-id` is stable across retries of the same delivery — use it to deduplicate. Answer 2xx within 10 seconds; anything else is retried after 1m, 5m, 30m, 2h and 12h.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "webhook-id": string;
-                    /** @description Unix seconds. */
-                    "webhook-timestamp": string;
-                    /** @description Space-separated `v1,<base64>` signatures. */
-                    "webhook-signature": string;
-                    "x-poietic-issues-event": string;
-                    "x-poietic-issues-event-seq": string;
-                    /** @description Deprecated: same as `x-poietic-issues-event`. */
-                    "x-tracker-event": string;
-                    /** @description Deprecated: same as `x-poietic-issues-event-seq`. */
-                    "x-tracker-event-seq": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["Event"];
-                };
-            };
-            responses: {
-                /** @description Any 2xx acknowledges the delivery. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  event: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    notice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Tracker event
+     * @description Every delivery POSTs one event (the same shape as `GET /events`) as JSON. Verify `webhook-signature` (Standard Webhooks: HMAC-SHA256 over `{webhook-id}.{webhook-timestamp}.{body}` with the base64-decoded part of the `whsec_` secret) and reject timestamps older than a few minutes. `webhook-id` is stable across retries of the same delivery — use it to deduplicate. Answer 2xx within 10 seconds; anything else is retried after 1m, 5m, 30m, 2h and 12h.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          'webhook-id': string;
+          /** @description Unix seconds. */
+          'webhook-timestamp': string;
+          /** @description Space-separated `v1,<base64>` signatures. */
+          'webhook-signature': string;
+          'x-poietic-issues-event': string;
+          'x-poietic-issues-event-seq': string;
+          /** @description Deprecated: same as `x-poietic-issues-event`. */
+          'x-tracker-event': string;
+          /** @description Deprecated: same as `x-poietic-issues-event-seq`. */
+          'x-tracker-event-seq': string;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Tracker event notice
-         * @description Sent instead of `event` when the webhook's `payload` is `notice`: only which event happened (its seq, ids, type and time), never what it contains. Read `GET /events` as yourself for the event. Signing, headers, retries and deduplication are as for `event`; the test ping is a notice with `seq` 0 and `type` `webhook.ping`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "webhook-id": string;
-                    /** @description Unix seconds. */
-                    "webhook-timestamp": string;
-                    /** @description Space-separated `v1,<base64>` signatures. */
-                    "webhook-signature": string;
-                    "x-poietic-issues-event": string;
-                    "x-poietic-issues-event-seq": string;
-                    /** @description Deprecated: same as `x-poietic-issues-event`. */
-                    "x-tracker-event": string;
-                    /** @description Deprecated: same as `x-poietic-issues-event-seq`. */
-                    "x-tracker-event-seq": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["EventNotice"];
-                };
-            };
-            responses: {
-                /** @description Any 2xx acknowledges the delivery. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['Event'];
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+      };
+      responses: {
+        /** @description Any 2xx acknowledges the delivery. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  notice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tracker event notice
+     * @description Sent instead of `event` when the webhook's `payload` is `notice`: only which event happened (its seq, ids, type and time), never what it contains. Read `GET /events` as yourself for the event. Signing, headers, retries and deduplication are as for `event`; the test ping is a notice with `seq` 0 and `type` `webhook.ping`.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          'webhook-id': string;
+          /** @description Unix seconds. */
+          'webhook-timestamp': string;
+          /** @description Space-separated `v1,<base64>` signatures. */
+          'webhook-signature': string;
+          'x-poietic-issues-event': string;
+          'x-poietic-issues-event-seq': string;
+          /** @description Deprecated: same as `x-poietic-issues-event`. */
+          'x-tracker-event': string;
+          /** @description Deprecated: same as `x-poietic-issues-event-seq`. */
+          'x-tracker-event-seq': string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['EventNotice'];
+        };
+      };
+      responses: {
+        /** @description Any 2xx acknowledges the delivery. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export interface components {
-    schemas: {
-        Event: {
-            /** @description Strictly increasing in commit order (may skip values). Use as a cursor. */
-            seq: number;
-            id: string;
-            /** @enum {string} */
-            type: "issue.created" | "issue.updated" | "issue.deleted" | "issue.restored" | "comment.created" | "comment.updated" | "comment.deleted" | "link.created" | "link.deleted" | "project.created" | "project.updated" | "project.member_added" | "project.member_changed" | "project.member_removed" | "project.group_grant_added" | "project.group_grant_changed" | "project.group_grant_removed" | "project.repo_added" | "project.repo_removed" | "status.created" | "status.updated" | "status.deleted" | "issue_type.created" | "issue_type.updated" | "issue_type.deleted" | "label.created" | "label.updated" | "label.deleted" | "user.created" | "user.updated" | "field.created" | "field.updated" | "field.deleted" | "attachment.created" | "attachment.deleted";
-            actorId: string | null;
-            actor: components["schemas"]["UserSummary"] | null;
-            projectId: string | null;
-            issueId: string | null;
-            /** @description Payload; shape depends on `type`. */
-            data: {
-                [key: string]: unknown;
-            };
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-        };
-        UserSummary: {
-            /** @example usr_01h455vb4pex5vsknk084sn02q */
-            id: string;
-            /** @example ada */
-            handle: string;
-            /** @example Ada Lovelace */
-            name: string;
-            /**
-             * @description Humans and AI agents are both first-class actors; `system` is internal.
-             * @enum {string}
-             */
-            kind: "human" | "agent" | "system";
-            avatarUrl: string | null;
-            /** @description For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed. */
-            owner?: components["schemas"]["UserOwner"] | null;
-        };
-        UserOwner: {
-            /** @example usr_01h455vb4pex5vsknk084sn02q */
-            id: string;
-            /** @example ada */
-            handle: string;
-        };
-        EventNotice: {
-            /** @description Read `GET /events?after=<seq - 1>` for the event. */
-            seq: number;
-            id: string;
-            /** @example issue.updated */
-            type: string;
-            projectId: string | null;
-            issueId: string | null;
-            actorId: string | null;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-        };
-        AuthConfig: {
-            /** @description Whether passwordless dev login is enabled (development only). */
-            devLogin: boolean;
-            /** @description Users to pick from (dev login only). */
-            users?: components["schemas"]["UserSummary"][];
-            /** @description Single sign-on, when configured. */
-            sso: {
-                /** @description Label for the sign-in button. */
-                name: string;
-                /** @description Where to sign in; append `redirect=<this page>`. */
-                loginUrl: string;
-                /** @description Call with credentials before `POST /auth/sso` to renew a lapsed SSO cookie. */
-                refreshUrl: string | null;
-                /** @description How long a session from `POST /auth/sso` lasts. Renew it before then by calling `refreshUrl` and `POST /auth/sso` again; each renewal re-checks the issuer. */
-                sessionSeconds: number;
-            } | null;
-        };
-        User: {
-            /** @example usr_01h455vb4pex5vsknk084sn02q */
-            id: string;
-            /** @example ada */
-            handle: string;
-            /** @example Ada Lovelace */
-            name: string;
-            /**
-             * @description Humans and AI agents are both first-class actors; `system` is internal.
-             * @enum {string}
-             */
-            kind: "human" | "agent" | "system";
-            avatarUrl: string | null;
-            /** @description For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed. */
-            owner?: components["schemas"]["UserOwner"] | null;
-            email: string | null;
-            /** @enum {string} */
-            role: "admin" | "member";
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            deactivatedAt: string | null;
-            /** @description For an agent signed in through SSO, the user it acts for; null otherwise. */
-            ownerId: string | null;
-        };
-        /** @description RFC 9457 problem details with a stable machine-readable `code`. */
-        Problem: {
-            /** @example urn:tracker:error:NOT_FOUND */
-            type: string;
-            title: string;
-            status: number;
-            /** @enum {string} */
-            code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "PENDING_APPROVAL" | "NOT_FOUND" | "CONFLICT" | "IDEMPOTENCY_IN_PROGRESS" | "VERSION_MISMATCH" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "INVALID_RELATION" | "IDEMPOTENCY_KEY_REUSED" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE";
-            detail?: string;
-            errors?: {
-                /**
-                 * @description Dotted path of the offending input field.
-                 * @example title
-                 */
-                path: string;
-                message: string;
-            }[];
-            requestId?: string;
-        };
-        DevLoginInput: {
-            /**
-             * @description User id or handle.
-             * @example ada
-             */
-            user: string;
-        };
-        Me: components["schemas"]["User"] | components["schemas"]["AnonymousMe"];
-        AnonymousMe: {
-            /** @enum {boolean} */
-            anonymous: true;
-        };
-        CreateUserInput: {
-            handle: string;
-            name: string;
-            /** Format: email */
-            email?: string | null;
-            /**
-             * @default human
-             * @enum {string}
-             */
-            kind?: "human" | "agent";
-            /**
-             * @default member
-             * @enum {string}
-             */
-            role?: "admin" | "member";
-            /** Format: uri */
-            avatarUrl?: string | null;
-        };
-        UpdateUserInput: {
-            /** @description Rename the user (admin only). Existing history refers to users by id, so it follows the rename. */
-            handle?: string;
-            name?: string;
-            /** Format: email */
-            email?: string | null;
-            /** @enum {string} */
-            role?: "admin" | "member";
-            /** Format: uri */
-            avatarUrl?: string | null;
-            /** @description Deactivate (true) or reactivate (false) the user. */
-            deactivated?: boolean;
-        };
-        ProjectWithAccess: {
-            id: string;
-            /**
-             * @description Immutable issue-key prefix.
-             * @example ENG
-             */
-            key: string;
-            name: string;
-            description: string;
-            visibility: components["schemas"]["ProjectVisibility"];
-            repos: components["schemas"]["ProjectRepo"][];
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            archivedAt: string | null;
-            /**
-             * @description The caller's access to this project.
-             * @enum {string}
-             */
-            myAccess: "read" | "write" | "manage";
-        };
+  schemas: {
+    Event: {
+      /** @description Strictly increasing in commit order (may skip values). Use as a cursor. */
+      seq: number;
+      id: string;
+      /** @enum {string} */
+      type:
+        | 'issue.created'
+        | 'issue.updated'
+        | 'issue.deleted'
+        | 'issue.restored'
+        | 'comment.created'
+        | 'comment.updated'
+        | 'comment.deleted'
+        | 'link.created'
+        | 'link.deleted'
+        | 'project.created'
+        | 'project.updated'
+        | 'project.member_added'
+        | 'project.member_changed'
+        | 'project.member_removed'
+        | 'project.group_grant_added'
+        | 'project.group_grant_changed'
+        | 'project.group_grant_removed'
+        | 'project.repo_added'
+        | 'project.repo_removed'
+        | 'status.created'
+        | 'status.updated'
+        | 'status.deleted'
+        | 'issue_type.created'
+        | 'issue_type.updated'
+        | 'issue_type.deleted'
+        | 'label.created'
+        | 'label.updated'
+        | 'label.deleted'
+        | 'user.created'
+        | 'user.updated'
+        | 'field.created'
+        | 'field.updated'
+        | 'field.deleted'
+        | 'attachment.created'
+        | 'attachment.deleted';
+      actorId: string | null;
+      actor: components['schemas']['UserSummary'] | null;
+      projectId: string | null;
+      issueId: string | null;
+      /** @description Payload; shape depends on `type`. */
+      data: {
+        [key: string]: unknown;
+      };
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+    };
+    UserSummary: {
+      /** @example usr_01h455vb4pex5vsknk084sn02q */
+      id: string;
+      /** @example ada */
+      handle: string;
+      /** @example Ada Lovelace */
+      name: string;
+      /**
+       * @description Humans and AI agents are both first-class actors; `system` is internal.
+       * @enum {string}
+       */
+      kind: 'human' | 'agent' | 'system';
+      avatarUrl: string | null;
+      /** @description For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed. */
+      owner?: components['schemas']['UserOwner'] | null;
+    };
+    UserOwner: {
+      /** @example usr_01h455vb4pex5vsknk084sn02q */
+      id: string;
+      /** @example ada */
+      handle: string;
+    };
+    EventNotice: {
+      /** @description Read `GET /events?after=<seq - 1>` for the event. */
+      seq: number;
+      id: string;
+      /** @example issue.updated */
+      type: string;
+      projectId: string | null;
+      issueId: string | null;
+      actorId: string | null;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+    };
+    AuthConfig: {
+      /** @description Whether passwordless dev login is enabled (development only). */
+      devLogin: boolean;
+      /** @description Users to pick from (dev login only). */
+      users?: components['schemas']['UserSummary'][];
+      /** @description Single sign-on, when configured. */
+      sso: {
+        /** @description Label for the sign-in button. */
+        name: string;
+        /** @description Where to sign in; append `redirect=<this page>`. */
+        loginUrl: string;
+        /** @description Call with credentials before `POST /auth/sso` to renew a lapsed SSO cookie. */
+        refreshUrl: string | null;
+        /** @description How long a session from `POST /auth/sso` lasts. Renew it before then by calling `refreshUrl` and `POST /auth/sso` again; each renewal re-checks the issuer. */
+        sessionSeconds: number;
+      } | null;
+    };
+    User: {
+      /** @example usr_01h455vb4pex5vsknk084sn02q */
+      id: string;
+      /** @example ada */
+      handle: string;
+      /** @example Ada Lovelace */
+      name: string;
+      /**
+       * @description Humans and AI agents are both first-class actors; `system` is internal.
+       * @enum {string}
+       */
+      kind: 'human' | 'agent' | 'system';
+      avatarUrl: string | null;
+      /** @description For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed. */
+      owner?: components['schemas']['UserOwner'] | null;
+      email: string | null;
+      /** @enum {string} */
+      role: 'admin' | 'member';
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      deactivatedAt: string | null;
+      /** @description For an agent signed in through SSO, the user it acts for; null otherwise. */
+      ownerId: string | null;
+    };
+    /** @description RFC 9457 problem details with a stable machine-readable `code`. */
+    Problem: {
+      /** @example urn:tracker:error:NOT_FOUND */
+      type: string;
+      title: string;
+      status: number;
+      /** @enum {string} */
+      code:
+        | 'VALIDATION_FAILED'
+        | 'UNAUTHENTICATED'
+        | 'FORBIDDEN'
+        | 'PENDING_APPROVAL'
+        | 'NOT_FOUND'
+        | 'CONFLICT'
+        | 'IDEMPOTENCY_IN_PROGRESS'
+        | 'VERSION_MISMATCH'
+        | 'PAYLOAD_TOO_LARGE'
+        | 'UNSUPPORTED_MEDIA_TYPE'
+        | 'INVALID_RELATION'
+        | 'IDEMPOTENCY_KEY_REUSED'
+        | 'RATE_LIMITED'
+        | 'INTERNAL'
+        | 'UNAVAILABLE';
+      detail?: string;
+      errors?: {
         /**
-         * @description `public`: anyone can read, even signed out. `private`: members, holders of a group grant, and admins only.
-         * @enum {string}
+         * @description Dotted path of the offending input field.
+         * @example title
          */
-        ProjectVisibility: "public" | "private";
-        ProjectRepo: {
-            /** @example rpo_01h455vb4pex5vsknk084sn02q */
-            id: string;
-            /** @example acme */
-            owner: string;
-            /** @example app */
-            name: string;
-            /** @example acme/app */
-            fullName: string;
-            /** @example https://github.com/acme/app */
-            url: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-        };
-        CreateProjectInput: {
-            /** @example ENG */
-            key: string;
-            name: string;
-            /** @default  */
-            description?: string;
-            visibility?: components["schemas"]["ProjectVisibility"];
-        };
-        UpdateProjectInput: {
-            name?: string;
-            description?: string;
-            archived?: boolean;
-            visibility?: components["schemas"]["ProjectVisibility"];
-        };
-        JsonSchema: {
-            [key: string]: unknown;
-        };
-        Status: {
-            id: string;
-            projectId: string;
-            /** @example In Progress */
-            name: string;
-            /**
-             * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
-             * @enum {string}
-             */
-            category: "backlog" | "unstarted" | "started" | "completed" | "canceled";
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-            position: number;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
-        CreateStatusInput: {
-            name: string;
-            /**
-             * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
-             * @enum {string}
-             */
-            category: "backlog" | "unstarted" | "started" | "completed" | "canceled";
-            /**
-             * @description Hex color.
-             * @default #8a8f98
-             * @example #5e6ad2
-             */
-            color?: string;
-            /** @description Defaults to last. */
-            position?: number;
-        };
-        ReorderStatusesInput: {
-            /** @description Every status id, in the new order. */
-            ids: string[];
-        };
-        UpdateStatusInput: {
-            name?: string;
-            /**
-             * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
-             * @enum {string}
-             */
-            category?: "backlog" | "unstarted" | "started" | "completed" | "canceled";
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color?: string;
-        };
-        /** @description A kind of issue (feature, bug, task, …). Each project keeps its own list. */
-        IssueType: {
-            id: string;
-            projectId: string;
-            /** @example Bug */
-            name: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-            position: number;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
-        CreateIssueTypeInput: {
-            name: string;
-            /**
-             * @description Hex color.
-             * @default #8a8f98
-             * @example #5e6ad2
-             */
-            color?: string;
-            /** @description Defaults to last. */
-            position?: number;
-        };
-        ReorderIssueTypesInput: {
-            /** @description Every issue type id, in the new order. */
-            ids: string[];
-        };
-        UpdateIssueTypeInput: {
-            name?: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color?: string;
-        };
-        Label: {
-            id: string;
-            projectId: string;
-            /** @example bug */
-            name: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-            description: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
-        CreateLabelInput: {
-            name: string;
-            /**
-             * @description Hex color.
-             * @default #8a8f98
-             * @example #5e6ad2
-             */
-            color?: string;
-            /** @default  */
-            description?: string;
-        };
-        UpdateLabelInput: {
-            name?: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color?: string;
-            description?: string;
-        };
-        ProjectMember: {
-            user: components["schemas"]["UserSummary"];
-            role: components["schemas"]["ProjectRole"];
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
+        path: string;
+        message: string;
+      }[];
+      requestId?: string;
+    };
+    DevLoginInput: {
+      /**
+       * @description User id or handle.
+       * @example ada
+       */
+      user: string;
+    };
+    Me: components['schemas']['User'] | components['schemas']['AnonymousMe'];
+    AnonymousMe: {
+      /** @enum {boolean} */
+      anonymous: true;
+    };
+    CreateUserInput: {
+      handle: string;
+      name: string;
+      /** Format: email */
+      email?: string | null;
+      /**
+       * @default human
+       * @enum {string}
+       */
+      kind?: 'human' | 'agent';
+      /**
+       * @default member
+       * @enum {string}
+       */
+      role?: 'admin' | 'member';
+      /** Format: uri */
+      avatarUrl?: string | null;
+    };
+    UpdateUserInput: {
+      /** @description Rename the user (admin only). Existing history refers to users by id, so it follows the rename. */
+      handle?: string;
+      name?: string;
+      /** Format: email */
+      email?: string | null;
+      /** @enum {string} */
+      role?: 'admin' | 'member';
+      /** Format: uri */
+      avatarUrl?: string | null;
+      /** @description Deactivate (true) or reactivate (false) the user. */
+      deactivated?: boolean;
+    };
+    ProjectWithAccess: {
+      id: string;
+      /**
+       * @description Immutable issue-key prefix.
+       * @example ENG
+       */
+      key: string;
+      name: string;
+      description: string;
+      visibility: components['schemas']['ProjectVisibility'];
+      repos: components['schemas']['ProjectRepo'][];
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      archivedAt: string | null;
+      /**
+       * @description The caller's access to this project.
+       * @enum {string}
+       */
+      myAccess: 'read' | 'write' | 'manage';
+    };
+    /**
+     * @description `public`: anyone can read, even signed out. `private`: members, holders of a group grant, and admins only.
+     * @enum {string}
+     */
+    ProjectVisibility: 'public' | 'private';
+    ProjectRepo: {
+      /** @example rpo_01h455vb4pex5vsknk084sn02q */
+      id: string;
+      /** @example acme */
+      owner: string;
+      /** @example app */
+      name: string;
+      /** @example acme/app */
+      fullName: string;
+      /** @example https://github.com/acme/app */
+      url: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+    };
+    CreateProjectInput: {
+      /** @example ENG */
+      key: string;
+      name: string;
+      /** @default  */
+      description?: string;
+      visibility?: components['schemas']['ProjectVisibility'];
+    };
+    UpdateProjectInput: {
+      name?: string;
+      description?: string;
+      archived?: boolean;
+      visibility?: components['schemas']['ProjectVisibility'];
+    };
+    JsonSchema: {
+      [key: string]: unknown;
+    };
+    Status: {
+      id: string;
+      projectId: string;
+      /** @example In Progress */
+      name: string;
+      /**
+       * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
+       * @enum {string}
+       */
+      category: 'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled';
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+      position: number;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    CreateStatusInput: {
+      name: string;
+      /**
+       * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
+       * @enum {string}
+       */
+      category: 'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled';
+      /**
+       * @description Hex color.
+       * @default #8a8f98
+       * @example #5e6ad2
+       */
+      color?: string;
+      /** @description Defaults to last. */
+      position?: number;
+    };
+    ReorderStatusesInput: {
+      /** @description Every status id, in the new order. */
+      ids: string[];
+    };
+    UpdateStatusInput: {
+      name?: string;
+      /**
+       * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
+       * @enum {string}
+       */
+      category?: 'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled';
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color?: string;
+    };
+    /** @description A kind of issue (feature, bug, task, …). Each project keeps its own list. */
+    IssueType: {
+      id: string;
+      projectId: string;
+      /** @example Bug */
+      name: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+      position: number;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    CreateIssueTypeInput: {
+      name: string;
+      /**
+       * @description Hex color.
+       * @default #8a8f98
+       * @example #5e6ad2
+       */
+      color?: string;
+      /** @description Defaults to last. */
+      position?: number;
+    };
+    ReorderIssueTypesInput: {
+      /** @description Every issue type id, in the new order. */
+      ids: string[];
+    };
+    UpdateIssueTypeInput: {
+      name?: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color?: string;
+    };
+    Label: {
+      id: string;
+      projectId: string;
+      /** @example bug */
+      name: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+      description: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    CreateLabelInput: {
+      name: string;
+      /**
+       * @description Hex color.
+       * @default #8a8f98
+       * @example #5e6ad2
+       */
+      color?: string;
+      /** @default  */
+      description?: string;
+    };
+    UpdateLabelInput: {
+      name?: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color?: string;
+      description?: string;
+    };
+    ProjectMember: {
+      user: components['schemas']['UserSummary'];
+      role: components['schemas']['ProjectRole'];
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    /**
+     * @description `viewer` reads, `editor` also writes, `manager` also manages settings, repos and members.
+     * @enum {string}
+     */
+    ProjectRole: 'viewer' | 'editor' | 'manager';
+    AddProjectMemberInput: {
+      /**
+       * @description User id, handle or `me`.
+       * @example @ada
+       */
+      user: string;
+      role: components['schemas']['ProjectRole'];
+    };
+    UpdateProjectMemberInput: {
+      role: components['schemas']['ProjectRole'];
+    };
+    ProjectGroupGrant: {
+      group: components['schemas']['GroupSlug'];
+      role: components['schemas']['ProjectRole'];
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    /**
+     * @description An auth group slug.
+     * @example team
+     */
+    GroupSlug: string;
+    SetProjectGroupGrantInput: {
+      role: components['schemas']['ProjectRole'];
+    };
+    AddProjectRepoInput: {
+      /**
+       * @description `owner/name` or a github.com URL.
+       * @example acme/app
+       */
+      repo: string;
+    };
+    IssuePage: {
+      data: components['schemas']['Issue'][];
+      /** @description Opaque cursor for the next page; null when this is the last page. */
+      nextCursor: string | null;
+    };
+    Issue: {
+      /** @example iss_01h455vb4pex5vsknk084sn02q */
+      id: string;
+      /**
+       * @description Human key, stable forever.
+       * @example ENG-42
+       */
+      key: string;
+      number: number;
+      projectId: string;
+      title: string;
+      /** @description Markdown. */
+      description: string;
+      statusId: string;
+      status: components['schemas']['StatusSummary'];
+      typeId: string | null;
+      type: components['schemas']['IssueTypeSummary'] | null;
+      /**
+       * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
+       * @example 2
+       */
+      priority: number;
+      assigneeId: string | null;
+      assignee: components['schemas']['UserSummary'] | null;
+      creatorId: string;
+      creator: components['schemas']['UserSummary'];
+      parentId: string | null;
+      parent: components['schemas']['IssueRef'] | null;
+      /**
+       * @description Linked GitHub repository (`owner/name`), one of the project's repos.
+       * @example acme/app
+       */
+      repo: string | null;
+      labelIds: string[];
+      labels: components['schemas']['LabelSummary'][];
+      estimate: number | null;
+      /**
+       * Format: date
+       * @description Calendar date.
+       * @example 2026-12-31
+       */
+      dueDate: string | null;
+      /** @description Opaque ordering key within a status column. */
+      rank: string;
+      /** @description Custom field values keyed by field key. */
+      customFields: {
+        [key: string]: components['schemas']['CustomFieldValue'];
+      };
+      /**
+       * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
+       * @example {
+       *       "github.pr": "https://github.com/acme/app/pull/12"
+       *     }
+       */
+      metadata: {
+        [key: string]: unknown;
+      };
+      commentCount: number;
+      childCount: number;
+      /** @description Incremented on every change. Send as If-Match to avoid lost updates. */
+      version: number;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      startedAt: string | null;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      completedAt: string | null;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      canceledAt: string | null;
+      /**
+       * Format: date-time
+       * @description Set when the issue is in the trash.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      deletedAt: string | null;
+    };
+    StatusSummary: {
+      id: string;
+      /** @example In Progress */
+      name: string;
+      /**
+       * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
+       * @enum {string}
+       */
+      category: 'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled';
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+    };
+    IssueTypeSummary: {
+      id: string;
+      /** @example Bug */
+      name: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+    };
+    IssueRef: {
+      id: string;
+      /** @example ENG-7 */
+      key: string;
+      title: string;
+    };
+    LabelSummary: {
+      id: string;
+      /** @example bug */
+      name: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+    };
+    /** @description Value of a custom field: string (text, url, date YYYY-MM-DD, select option value, user id), number, boolean, or string[] (multi_select option values). */
+    CustomFieldValue: string | number | boolean | string[] | null;
+    SearchIssuesInput: {
+      project?: string;
+      filter?: components['schemas']['IssueFilter'];
+      sort?: components['schemas']['SortSpec'][];
+      limit?: number;
+      cursor?: string | null;
+      /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
+      includeDeleted?: boolean;
+    };
+    /**
+     * @description All conditions must match (AND).
+     * @example {
+     *       "conditions": [
+     *         {
+     *           "field": "status",
+     *           "op": "in",
+     *           "value": [
+     *             "sts_…"
+     *           ]
+     *         },
+     *         {
+     *           "field": "assignee",
+     *           "op": "eq",
+     *           "value": "me"
+     *         }
+     *       ]
+     *     }
+     */
+    IssueFilter: {
+      /** @default [] */
+      conditions?: components['schemas']['FilterCondition'][];
+    };
+    FilterCondition: {
+      /**
+       * @description Field registry key.
+       * @example status
+       */
+      field: string;
+      /** @enum {string} */
+      op: 'eq' | 'neq' | 'in' | 'nin' | 'gt' | 'gte' | 'lt' | 'lte' | 'isNull' | 'contains';
+      /** @description Scalar, array (for in/nin), or boolean (for isNull). */
+      value?: string | number | boolean | null | (string | number | null)[];
+    };
+    SortSpec: {
+      /** @example updatedAt */
+      field: string;
+      /**
+       * @default asc
+       * @enum {string}
+       */
+      dir?: 'asc' | 'desc';
+    };
+    CreateIssueInput: {
+      title: string;
+      /** @default  */
+      description?: string;
+      /**
+       * @description Defaults to the first backlog/unstarted status.
+       * @example In Progress
+       */
+      status?: string;
+      /**
+       * @description Defaults to no type.
+       * @example Bug
+       */
+      type?: string | null;
+      /**
+       * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
+       * @default 0
+       * @example 2
+       */
+      priority?: number;
+      /**
+       * @description User id, handle (with or without @), `me`, or null to unassign.
+       * @example @ada
+       */
+      assignee?: string | null;
+      /**
+       * @description Parent issue key or id, or null.
+       * @example ENG-1
+       */
+      parent?: string | null;
+      /** @description One of the project's repos (`owner/name`, URL or id), or null. */
+      repo?: string | null;
+      /**
+       * @description Label ids or names; replaces the full set.
+       * @default []
+       */
+      labels?: string[];
+      estimate?: number | null;
+      /**
+       * Format: date
+       * @description Calendar date.
+       * @example 2026-12-31
+       */
+      dueDate?: string | null;
+      /**
+       * @description Custom field values by key; null clears a field. Merged with existing values.
+       * @default {}
+       */
+      customFields?: {
+        [key: string]: components['schemas']['CustomFieldValue'];
+      };
+      /**
+       * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
+       * @default {}
+       * @example {
+       *       "github.pr": "https://github.com/acme/app/pull/12"
+       *     }
+       */
+      metadata?: {
+        [key: string]: unknown;
+      };
+    };
+    UpdateIssueInput: {
+      title?: string;
+      description?: string;
+      /**
+       * @description Status id or name (case-insensitive) within the project.
+       * @example In Progress
+       */
+      status?: string;
+      /**
+       * @description One of the project's issue types (id or name, case-insensitive), or null for none.
+       * @example Bug
+       */
+      type?: string | null;
+      /**
+       * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
+       * @example 2
+       */
+      priority?: number;
+      /**
+       * @description User id, handle (with or without @), `me`, or null to unassign.
+       * @example @ada
+       */
+      assignee?: string | null;
+      /**
+       * @description Parent issue key or id, or null.
+       * @example ENG-1
+       */
+      parent?: string | null;
+      /** @description One of the project's repos (`owner/name`, URL or id), or null. */
+      repo?: string | null;
+      /** @description Label ids or names; replaces the full set. */
+      labels?: string[];
+      estimate?: number | null;
+      /**
+       * Format: date
+       * @description Calendar date.
+       * @example 2026-12-31
+       */
+      dueDate?: string | null;
+      /** @description Custom field values by key; null clears a field. Merged with existing values. */
+      customFields?: {
+        [key: string]: components['schemas']['CustomFieldValue'];
+      };
+      /**
+       * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
+       * @example {
+       *       "github.pr": "https://github.com/acme/app/pull/12"
+       *     }
+       */
+      metadata?: {
+        [key: string]: unknown;
+      };
+      /** @description Label ids or names to add. */
+      addLabels?: string[];
+      /** @description Label ids or names to remove. */
+      removeLabels?: string[];
+      /** @description Fail with VERSION_MISMATCH unless the issue is at this version. */
+      expectedVersion?: number;
+    };
+    MoveIssueInput: {
+      /** @description Target status id or name; defaults to the current status. */
+      status?: string;
+      /** @description Place directly after this issue (id or key) in the target column. */
+      afterId?: string | null;
+      /** @description Place directly before this issue (id or key). Omit both to move to the top. */
+      beforeId?: string | null;
+      /**
+       * @description Alternative to afterId/beforeId.
+       * @enum {string}
+       */
+      position?: 'top' | 'bottom';
+      expectedVersion?: number;
+    };
+    BulkUpdateInput: {
+      /** @description Issue keys or ids. */
+      issues: string[];
+      patch: {
+        title?: string;
+        description?: string;
         /**
-         * @description `viewer` reads, `editor` also writes, `manager` also manages settings, repos and members.
-         * @enum {string}
+         * @description Status id or name (case-insensitive) within the project.
+         * @example In Progress
          */
-        ProjectRole: "viewer" | "editor" | "manager";
-        AddProjectMemberInput: {
-            /**
-             * @description User id, handle or `me`.
-             * @example @ada
-             */
-            user: string;
-            role: components["schemas"]["ProjectRole"];
-        };
-        UpdateProjectMemberInput: {
-            role: components["schemas"]["ProjectRole"];
-        };
-        ProjectGroupGrant: {
-            group: components["schemas"]["GroupSlug"];
-            role: components["schemas"]["ProjectRole"];
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
+        status?: string;
         /**
-         * @description An auth group slug.
-         * @example team
+         * @description One of the project's issue types (id or name, case-insensitive), or null for none.
+         * @example Bug
          */
-        GroupSlug: string;
-        SetProjectGroupGrantInput: {
-            role: components["schemas"]["ProjectRole"];
-        };
-        AddProjectRepoInput: {
-            /**
-             * @description `owner/name` or a github.com URL.
-             * @example acme/app
-             */
-            repo: string;
-        };
-        IssuePage: {
-            data: components["schemas"]["Issue"][];
-            /** @description Opaque cursor for the next page; null when this is the last page. */
-            nextCursor: string | null;
-        };
-        Issue: {
-            /** @example iss_01h455vb4pex5vsknk084sn02q */
-            id: string;
-            /**
-             * @description Human key, stable forever.
-             * @example ENG-42
-             */
-            key: string;
-            number: number;
-            projectId: string;
-            title: string;
-            /** @description Markdown. */
-            description: string;
-            statusId: string;
-            status: components["schemas"]["StatusSummary"];
-            typeId: string | null;
-            type: components["schemas"]["IssueTypeSummary"] | null;
-            /**
-             * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
-             * @example 2
-             */
-            priority: number;
-            assigneeId: string | null;
-            assignee: components["schemas"]["UserSummary"] | null;
-            creatorId: string;
-            creator: components["schemas"]["UserSummary"];
-            parentId: string | null;
-            parent: components["schemas"]["IssueRef"] | null;
-            /**
-             * @description Linked GitHub repository (`owner/name`), one of the project's repos.
-             * @example acme/app
-             */
-            repo: string | null;
-            labelIds: string[];
-            labels: components["schemas"]["LabelSummary"][];
-            estimate: number | null;
-            /**
-             * Format: date
-             * @description Calendar date.
-             * @example 2026-12-31
-             */
-            dueDate: string | null;
-            /** @description Opaque ordering key within a status column. */
-            rank: string;
-            /** @description Custom field values keyed by field key. */
-            customFields: {
-                [key: string]: components["schemas"]["CustomFieldValue"];
-            };
-            /**
-             * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
-             * @example {
-             *       "github.pr": "https://github.com/acme/app/pull/12"
-             *     }
-             */
-            metadata: {
-                [key: string]: unknown;
-            };
-            commentCount: number;
-            childCount: number;
-            /** @description Incremented on every change. Send as If-Match to avoid lost updates. */
-            version: number;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            startedAt: string | null;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            completedAt: string | null;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            canceledAt: string | null;
-            /**
-             * Format: date-time
-             * @description Set when the issue is in the trash.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            deletedAt: string | null;
-        };
-        StatusSummary: {
-            id: string;
-            /** @example In Progress */
-            name: string;
-            /**
-             * @description Semantic bucket of a status; drives startedAt/completedAt/canceledAt.
-             * @enum {string}
-             */
-            category: "backlog" | "unstarted" | "started" | "completed" | "canceled";
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-        };
-        IssueTypeSummary: {
-            id: string;
-            /** @example Bug */
-            name: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-        };
-        IssueRef: {
-            id: string;
-            /** @example ENG-7 */
-            key: string;
-            title: string;
-        };
-        LabelSummary: {
-            id: string;
-            /** @example bug */
-            name: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-        };
-        /** @description Value of a custom field: string (text, url, date YYYY-MM-DD, select option value, user id), number, boolean, or string[] (multi_select option values). */
-        CustomFieldValue: string | number | boolean | string[] | null;
-        SearchIssuesInput: {
-            project?: string;
-            filter?: components["schemas"]["IssueFilter"];
-            sort?: components["schemas"]["SortSpec"][];
-            limit?: number;
-            cursor?: string | null;
-            /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
-            includeDeleted?: boolean;
+        type?: string | null;
+        /**
+         * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
+         * @example 2
+         */
+        priority?: number;
+        /**
+         * @description User id, handle (with or without @), `me`, or null to unassign.
+         * @example @ada
+         */
+        assignee?: string | null;
+        /**
+         * @description Parent issue key or id, or null.
+         * @example ENG-1
+         */
+        parent?: string | null;
+        /** @description One of the project's repos (`owner/name`, URL or id), or null. */
+        repo?: string | null;
+        /** @description Label ids or names; replaces the full set. */
+        labels?: string[];
+        estimate?: number | null;
+        /**
+         * Format: date
+         * @description Calendar date.
+         * @example 2026-12-31
+         */
+        dueDate?: string | null;
+        /** @description Custom field values by key; null clears a field. Merged with existing values. */
+        customFields?: {
+          [key: string]: components['schemas']['CustomFieldValue'];
         };
         /**
-         * @description All conditions must match (AND).
+         * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
          * @example {
-         *       "conditions": [
-         *         {
-         *           "field": "status",
-         *           "op": "in",
-         *           "value": [
-         *             "sts_…"
-         *           ]
-         *         },
-         *         {
-         *           "field": "assignee",
-         *           "op": "eq",
-         *           "value": "me"
-         *         }
-         *       ]
+         *       "github.pr": "https://github.com/acme/app/pull/12"
          *     }
          */
-        IssueFilter: {
-            /** @default [] */
-            conditions?: components["schemas"]["FilterCondition"][];
+        metadata?: {
+          [key: string]: unknown;
         };
-        FilterCondition: {
-            /**
-             * @description Field registry key.
-             * @example status
-             */
-            field: string;
-            /** @enum {string} */
-            op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "isNull" | "contains";
-            /** @description Scalar, array (for in/nin), or boolean (for isNull). */
-            value?: string | number | boolean | null | (string | number | null)[];
-        };
-        SortSpec: {
-            /** @example updatedAt */
-            field: string;
-            /**
-             * @default asc
-             * @enum {string}
-             */
-            dir?: "asc" | "desc";
-        };
-        CreateIssueInput: {
-            title: string;
-            /** @default  */
-            description?: string;
-            /**
-             * @description Defaults to the first backlog/unstarted status.
-             * @example In Progress
-             */
-            status?: string;
-            /**
-             * @description Defaults to no type.
-             * @example Bug
-             */
-            type?: string | null;
-            /**
-             * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
-             * @default 0
-             * @example 2
-             */
-            priority?: number;
-            /**
-             * @description User id, handle (with or without @), `me`, or null to unassign.
-             * @example @ada
-             */
-            assignee?: string | null;
-            /**
-             * @description Parent issue key or id, or null.
-             * @example ENG-1
-             */
-            parent?: string | null;
-            /** @description One of the project's repos (`owner/name`, URL or id), or null. */
-            repo?: string | null;
-            /**
-             * @description Label ids or names; replaces the full set.
-             * @default []
-             */
-            labels?: string[];
-            estimate?: number | null;
-            /**
-             * Format: date
-             * @description Calendar date.
-             * @example 2026-12-31
-             */
-            dueDate?: string | null;
-            /**
-             * @description Custom field values by key; null clears a field. Merged with existing values.
-             * @default {}
-             */
-            customFields?: {
-                [key: string]: components["schemas"]["CustomFieldValue"];
-            };
-            /**
-             * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
-             * @default {}
-             * @example {
-             *       "github.pr": "https://github.com/acme/app/pull/12"
-             *     }
-             */
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        UpdateIssueInput: {
-            title?: string;
-            description?: string;
-            /**
-             * @description Status id or name (case-insensitive) within the project.
-             * @example In Progress
-             */
-            status?: string;
-            /**
-             * @description One of the project's issue types (id or name, case-insensitive), or null for none.
-             * @example Bug
-             */
-            type?: string | null;
-            /**
-             * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
-             * @example 2
-             */
-            priority?: number;
-            /**
-             * @description User id, handle (with or without @), `me`, or null to unassign.
-             * @example @ada
-             */
-            assignee?: string | null;
-            /**
-             * @description Parent issue key or id, or null.
-             * @example ENG-1
-             */
-            parent?: string | null;
-            /** @description One of the project's repos (`owner/name`, URL or id), or null. */
-            repo?: string | null;
-            /** @description Label ids or names; replaces the full set. */
-            labels?: string[];
-            estimate?: number | null;
-            /**
-             * Format: date
-             * @description Calendar date.
-             * @example 2026-12-31
-             */
-            dueDate?: string | null;
-            /** @description Custom field values by key; null clears a field. Merged with existing values. */
-            customFields?: {
-                [key: string]: components["schemas"]["CustomFieldValue"];
-            };
-            /**
-             * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
-             * @example {
-             *       "github.pr": "https://github.com/acme/app/pull/12"
-             *     }
-             */
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /** @description Label ids or names to add. */
-            addLabels?: string[];
-            /** @description Label ids or names to remove. */
-            removeLabels?: string[];
-            /** @description Fail with VERSION_MISMATCH unless the issue is at this version. */
-            expectedVersion?: number;
-        };
-        MoveIssueInput: {
-            /** @description Target status id or name; defaults to the current status. */
-            status?: string;
-            /** @description Place directly after this issue (id or key) in the target column. */
-            afterId?: string | null;
-            /** @description Place directly before this issue (id or key). Omit both to move to the top. */
-            beforeId?: string | null;
-            /**
-             * @description Alternative to afterId/beforeId.
-             * @enum {string}
-             */
-            position?: "top" | "bottom";
-            expectedVersion?: number;
-        };
-        BulkUpdateInput: {
-            /** @description Issue keys or ids. */
-            issues: string[];
-            patch: {
-                title?: string;
-                description?: string;
-                /**
-                 * @description Status id or name (case-insensitive) within the project.
-                 * @example In Progress
-                 */
-                status?: string;
-                /**
-                 * @description One of the project's issue types (id or name, case-insensitive), or null for none.
-                 * @example Bug
-                 */
-                type?: string | null;
-                /**
-                 * @description 0 = none, 1 = urgent, 2 = high, 3 = medium, 4 = low.
-                 * @example 2
-                 */
-                priority?: number;
-                /**
-                 * @description User id, handle (with or without @), `me`, or null to unassign.
-                 * @example @ada
-                 */
-                assignee?: string | null;
-                /**
-                 * @description Parent issue key or id, or null.
-                 * @example ENG-1
-                 */
-                parent?: string | null;
-                /** @description One of the project's repos (`owner/name`, URL or id), or null. */
-                repo?: string | null;
-                /** @description Label ids or names; replaces the full set. */
-                labels?: string[];
-                estimate?: number | null;
-                /**
-                 * Format: date
-                 * @description Calendar date.
-                 * @example 2026-12-31
-                 */
-                dueDate?: string | null;
-                /** @description Custom field values by key; null clears a field. Merged with existing values. */
-                customFields?: {
-                    [key: string]: components["schemas"]["CustomFieldValue"];
-                };
-                /**
-                 * @description Free-form JSON for integrations and agents (e.g. branch names, PR URLs, agent session ids). Keys should be namespaced.
-                 * @example {
-                 *       "github.pr": "https://github.com/acme/app/pull/12"
-                 *     }
-                 */
-                metadata?: {
-                    [key: string]: unknown;
-                };
-                /** @description Label ids or names to add. */
-                addLabels?: string[];
-                /** @description Label ids or names to remove. */
-                removeLabels?: string[];
-            };
-        };
-        ChangeLabelsInput: {
-            /** @default [] */
-            add?: string[];
-            /** @default [] */
-            remove?: string[];
-        };
-        EventPage: {
-            data: components["schemas"]["Event"][];
-            /** @description Opaque cursor for the next page; null when this is the last page. */
-            nextCursor: string | null;
-        };
-        Comment: {
-            id: string;
-            issueId: string;
-            authorId: string;
-            author: components["schemas"]["UserSummary"];
-            /** @description Markdown. */
-            body: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            editedAt: string | null;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            deletedAt: string | null;
-        };
-        CreateCommentInput: {
-            body: string;
-        };
-        UpdateCommentInput: {
-            body: string;
-        };
-        LinkType: {
-            id: string;
-            /** @example blocks */
-            key: string;
-            /** @example Blocks */
-            name: string;
-            /** @example blocks */
-            outwardLabel: string;
-            /** @example is blocked by */
-            inwardLabel: string;
-            symmetric: boolean;
-            builtIn: boolean;
-        };
-        IssueLink: {
-            id: string;
-            /**
-             * @description Link type key.
-             * @example blocks
-             */
-            type: string;
-            /**
-             * @description `outward`: this issue is the source ("blocks"); `inward`: it is the target ("is blocked by").
-             * @enum {string}
-             */
-            direction: "outward" | "inward";
-            /**
-             * @description Relation text from this issue's perspective.
-             * @example is blocked by
-             */
-            label: string;
-            /** @description The other issue. */
-            issue: {
-                id: string;
-                /** @example ENG-7 */
-                key: string;
-                title: string;
-                status: components["schemas"]["StatusSummary"];
-            };
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-        };
-        CreateLinkInput: {
-            /**
-             * @description Link type key or id.
-             * @example blocks
-             */
-            type: string;
-            /**
-             * @description The other issue (key or id).
-             * @example ENG-7
-             */
-            target: string;
-            /**
-             * @description `outward`: "this <type> target"; `inward`: "target <type> this".
-             * @default outward
-             * @enum {string}
-             */
-            direction?: "outward" | "inward";
-        };
-        View: {
-            id: string;
-            projectId: string;
-            /** @description Null for views shared with the whole project. */
-            ownerId: string | null;
-            name: string;
-            /** @enum {string} */
-            layout: "list" | "board";
-            config: components["schemas"]["ViewConfig"];
-            position: number;
-            createdAt: string;
-            updatedAt: string;
-        };
-        ViewConfig: {
-            /**
-             * @default 1
-             * @enum {number}
-             */
-            version?: 1;
-            filter?: components["schemas"]["IssueFilter"];
-            /**
-             * @default [
-             *       {
-             *         "field": "rank",
-             *         "dir": "asc"
-             *       }
-             *     ]
-             */
-            sort?: components["schemas"]["SortSpec"][];
-            /**
-             * @default {
-             *       "columns": [],
-             *       "groupBy": null
-             *     }
-             */
-            list?: {
-                /**
-                 * @default [
-                 *       {
-                 *         "field": "key"
-                 *       },
-                 *       {
-                 *         "field": "title"
-                 *       },
-                 *       {
-                 *         "field": "status"
-                 *       },
-                 *       {
-                 *         "field": "priority"
-                 *       },
-                 *       {
-                 *         "field": "assignee"
-                 *       },
-                 *       {
-                 *         "field": "labels"
-                 *       },
-                 *       {
-                 *         "field": "updatedAt"
-                 *       }
-                 *     ]
-                 */
-                columns?: {
-                    field: string;
-                    width?: number;
-                }[];
-                /**
-                 * @description Groupable field key, or null.
-                 * @default null
-                 */
-                groupBy?: string | null;
-            };
-            /**
-             * @default {
-             *       "groupBy": "status",
-             *       "cardFields": [],
-             *       "showEmptyGroups": true
-             *     }
-             */
-            board?: {
-                /**
-                 * @description Groupable field key for columns.
-                 * @default status
-                 */
-                groupBy?: string;
-                /**
-                 * @description Field registry keys shown on cards, in order.
-                 * @default [
-                 *       "key",
-                 *       "priority",
-                 *       "assignee",
-                 *       "labels"
-                 *     ]
-                 */
-                cardFields?: string[];
-                /** @default true */
-                showEmptyGroups?: boolean;
-            };
-            /**
-             * @default comfortable
-             * @enum {string}
-             */
-            density?: "compact" | "comfortable";
-        };
-        CreateViewInput: {
-            name: string;
-            /** @enum {string} */
-            layout: "list" | "board";
-            config?: components["schemas"]["ViewConfig"];
-            /**
-             * @description Share with the project instead of keeping it personal.
-             * @default false
-             */
-            shared?: boolean;
-        };
-        UpdateViewInput: {
-            name?: string;
-            config?: components["schemas"]["ViewConfig"];
-            position?: number;
-        };
-        CustomField: {
-            id: string;
-            projectId: string;
-            /**
-             * @description Immutable key: `issue.customFields[key]`, filters use `cf:<key>`.
-             * @example severity
-             */
-            key: string;
-            /** @example Severity */
-            name: string;
-            description: string;
-            /**
-             * @description text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id
-             * @enum {string}
-             */
-            type: "text" | "number" | "date" | "boolean" | "select" | "multi_select" | "user" | "url";
-            /** @description Display hints, e.g. `{ "unit": "pts" }`. */
-            config: {
-                [key: string]: unknown;
-            };
-            position: number;
-            /** @description Choices for select and multi_select fields. */
-            options: components["schemas"]["CustomFieldOption"][];
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            archivedAt: string | null;
-        };
-        CustomFieldOption: {
-            id: string;
-            /**
-             * @description Stable value used in the API, filters and the CLI.
-             * @example high
-             */
-            value: string;
-            /** @example High */
-            label: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color: string;
-            position: number;
-            /**
-             * Format: date-time
-             * @description Archived options can no longer be chosen.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            archivedAt: string | null;
-        };
-        CreateCustomFieldInput: {
-            /** @example severity */
-            key: string;
-            name: string;
-            /** @default  */
-            description?: string;
-            /**
-             * @description text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id
-             * @enum {string}
-             */
-            type: "text" | "number" | "date" | "boolean" | "select" | "multi_select" | "user" | "url";
-            /** @default {} */
-            config?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description For select and multi_select.
-             * @default []
-             */
-            options?: components["schemas"]["CreateFieldOptionInput"][];
-        };
-        CreateFieldOptionInput: {
-            value: string;
-            /** @description Defaults to the value. */
-            label?: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color?: string;
-        };
-        UpdateCustomFieldInput: {
-            name?: string;
-            description?: string;
-            config?: {
-                [key: string]: unknown;
-            };
-            position?: number;
-            /** @description Archived fields are hidden and their values ignored (not deleted). */
-            archived?: boolean;
-        };
-        UpdateFieldOptionInput: {
-            label?: string;
-            /**
-             * @description Hex color.
-             * @example #5e6ad2
-             */
-            color?: string;
-            position?: number;
-            archived?: boolean;
-        };
-        Attachment: {
-            id: string;
-            issueId: string;
-            commentId: string | null;
-            uploader: components["schemas"]["UserSummary"];
-            /** @example screenshot.png */
-            filename: string;
-            /**
-             * @description Detected media type.
-             * @example image/png
-             */
-            contentType: string;
-            /** @description Bytes. */
-            size: number;
-            sha256: string;
-            /** @description Download URL (relative to the server). Images are served inline; other files as downloads. */
-            url: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            deletedAt: string | null;
-        };
-        Webhook: {
-            id: string;
-            url: string;
-            description: string;
-            /** @description Event types, `<noun>.*` or `*`. */
-            eventTypes: string[];
-            /** @description Only events from this project; null for all projects. */
-            projectId: string | null;
-            active: boolean;
-            /**
-             * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
-             * @enum {string}
-             */
-            payload: "full" | "notice";
-            /** @description Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it. */
-            failureCount: number;
-            /**
-             * Format: date-time
-             * @description Set when the webhook was disabled automatically after repeated failures.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            disabledAt: string | null;
-            createdBy: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-        };
-        WebhookWithSecret: {
-            id: string;
-            url: string;
-            description: string;
-            /** @description Event types, `<noun>.*` or `*`. */
-            eventTypes: string[];
-            /** @description Only events from this project; null for all projects. */
-            projectId: string | null;
-            active: boolean;
-            /**
-             * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
-             * @enum {string}
-             */
-            payload: "full" | "notice";
-            /** @description Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it. */
-            failureCount: number;
-            /**
-             * Format: date-time
-             * @description Set when the webhook was disabled automatically after repeated failures.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            disabledAt: string | null;
-            createdBy: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * @description Signing secret (`whsec_…`). Returned only when the webhook is created or its secret rotated.
-             * @example whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw
-             */
-            secret: string;
-        };
-        CreateWebhookInput: {
-            /**
-             * Format: uri
-             * @example https://example.com/hooks/tracker
-             */
-            url: string;
-            /** @default  */
-            description?: string;
-            /**
-             * @default [
-             *       "*"
-             *     ]
-             */
-            eventTypes?: string[];
-            /**
-             * @description Project key or id to scope the webhook to.
-             * @example ENG
-             */
-            project?: string;
-            /** @default true */
-            active?: boolean;
-            /**
-             * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
-             * @default full
-             * @enum {string}
-             */
-            payload?: "full" | "notice";
-            /** @description Signing secret to use instead of a generated one, for receivers that issue their own (such as the bridge): `whsec_` and standard base64 of 16–64 bytes. */
-            secret?: string;
-        };
-        UpdateWebhookInput: {
-            /**
-             * Format: uri
-             * @example https://example.com/hooks/tracker
-             */
-            url?: string;
-            description?: string;
-            eventTypes?: string[];
-            /** @description null removes the scope. */
-            project?: string | null;
-            active?: boolean;
-            /**
-             * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
-             * @enum {string}
-             */
-            payload?: "full" | "notice";
-        };
-        WebhookTestResult: {
-            ok: boolean;
-            statusCode: number | null;
-            error: string | null;
-            response: string | null;
-            durationMs: number;
-        };
-        WebhookDelivery: {
-            /** @description Also sent as the `webhook-id` header on every attempt. */
-            id: string;
-            webhookId: string;
-            eventSeq: number;
-            eventId: string | null;
-            eventType: string | null;
-            /**
-             * @description `pending` (not yet attempted), `failed` (will retry at `nextAttemptAt`), `succeeded`, or `dead` (retries exhausted).
-             * @enum {string}
-             */
-            status: "pending" | "succeeded" | "failed" | "dead";
-            attempts: number;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            nextAttemptAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            lastAttemptAt: string | null;
-            lastStatusCode: number | null;
-            lastError: string | null;
-            /** @description Start of the last response body (up to 2 KB). */
-            lastResponse: string | null;
-            lastDurationMs: number | null;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            updatedAt: string;
-            /**
-             * Format: date-time
-             * @description ISO-8601 UTC timestamp.
-             * @example 2026-09-26T13:49:00.123Z
-             */
-            completedAt: string | null;
-        };
+        /** @description Label ids or names to add. */
+        addLabels?: string[];
+        /** @description Label ids or names to remove. */
+        removeLabels?: string[];
+      };
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    ChangeLabelsInput: {
+      /** @default [] */
+      add?: string[];
+      /** @default [] */
+      remove?: string[];
+    };
+    EventPage: {
+      data: components['schemas']['Event'][];
+      /** @description Opaque cursor for the next page; null when this is the last page. */
+      nextCursor: string | null;
+    };
+    Comment: {
+      id: string;
+      issueId: string;
+      authorId: string;
+      author: components['schemas']['UserSummary'];
+      /** @description Markdown. */
+      body: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      editedAt: string | null;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      deletedAt: string | null;
+    };
+    CreateCommentInput: {
+      body: string;
+    };
+    UpdateCommentInput: {
+      body: string;
+    };
+    LinkType: {
+      id: string;
+      /** @example blocks */
+      key: string;
+      /** @example Blocks */
+      name: string;
+      /** @example blocks */
+      outwardLabel: string;
+      /** @example is blocked by */
+      inwardLabel: string;
+      symmetric: boolean;
+      builtIn: boolean;
+    };
+    IssueLink: {
+      id: string;
+      /**
+       * @description Link type key.
+       * @example blocks
+       */
+      type: string;
+      /**
+       * @description `outward`: this issue is the source ("blocks"); `inward`: it is the target ("is blocked by").
+       * @enum {string}
+       */
+      direction: 'outward' | 'inward';
+      /**
+       * @description Relation text from this issue's perspective.
+       * @example is blocked by
+       */
+      label: string;
+      /** @description The other issue. */
+      issue: {
+        id: string;
+        /** @example ENG-7 */
+        key: string;
+        title: string;
+        status: components['schemas']['StatusSummary'];
+      };
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+    };
+    CreateLinkInput: {
+      /**
+       * @description Link type key or id.
+       * @example blocks
+       */
+      type: string;
+      /**
+       * @description The other issue (key or id).
+       * @example ENG-7
+       */
+      target: string;
+      /**
+       * @description `outward`: "this <type> target"; `inward`: "target <type> this".
+       * @default outward
+       * @enum {string}
+       */
+      direction?: 'outward' | 'inward';
+    };
+    View: {
+      id: string;
+      projectId: string;
+      /** @description Null for views shared with the whole project. */
+      ownerId: string | null;
+      name: string;
+      /** @enum {string} */
+      layout: 'list' | 'board';
+      config: components['schemas']['ViewConfig'];
+      position: number;
+      createdAt: string;
+      updatedAt: string;
+    };
+    ViewConfig: {
+      /**
+       * @default 1
+       * @enum {number}
+       */
+      version?: 1;
+      filter?: components['schemas']['IssueFilter'];
+      /**
+       * @default [
+       *       {
+       *         "field": "rank",
+       *         "dir": "asc"
+       *       }
+       *     ]
+       */
+      sort?: components['schemas']['SortSpec'][];
+      /**
+       * @default {
+       *       "columns": [],
+       *       "groupBy": null
+       *     }
+       */
+      list?: {
+        /**
+         * @default [
+         *       {
+         *         "field": "key"
+         *       },
+         *       {
+         *         "field": "title"
+         *       },
+         *       {
+         *         "field": "status"
+         *       },
+         *       {
+         *         "field": "priority"
+         *       },
+         *       {
+         *         "field": "assignee"
+         *       },
+         *       {
+         *         "field": "labels"
+         *       },
+         *       {
+         *         "field": "updatedAt"
+         *       }
+         *     ]
+         */
+        columns?: {
+          field: string;
+          width?: number;
+        }[];
+        /**
+         * @description Groupable field key, or null.
+         * @default null
+         */
+        groupBy?: string | null;
+      };
+      /**
+       * @default {
+       *       "groupBy": "status",
+       *       "cardFields": [],
+       *       "showEmptyGroups": true
+       *     }
+       */
+      board?: {
+        /**
+         * @description Groupable field key for columns.
+         * @default status
+         */
+        groupBy?: string;
+        /**
+         * @description Field registry keys shown on cards, in order.
+         * @default [
+         *       "key",
+         *       "priority",
+         *       "assignee",
+         *       "labels"
+         *     ]
+         */
+        cardFields?: string[];
+        /** @default true */
+        showEmptyGroups?: boolean;
+      };
+      /**
+       * @default comfortable
+       * @enum {string}
+       */
+      density?: 'compact' | 'comfortable';
+    };
+    CreateViewInput: {
+      name: string;
+      /** @enum {string} */
+      layout: 'list' | 'board';
+      config?: components['schemas']['ViewConfig'];
+      /**
+       * @description Share with the project instead of keeping it personal.
+       * @default false
+       */
+      shared?: boolean;
+    };
+    UpdateViewInput: {
+      name?: string;
+      config?: components['schemas']['ViewConfig'];
+      position?: number;
+    };
+    CustomField: {
+      id: string;
+      projectId: string;
+      /**
+       * @description Immutable key: `issue.customFields[key]`, filters use `cf:<key>`.
+       * @example severity
+       */
+      key: string;
+      /** @example Severity */
+      name: string;
+      description: string;
+      /**
+       * @description text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id
+       * @enum {string}
+       */
+      type: 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multi_select' | 'user' | 'url';
+      /** @description Display hints, e.g. `{ "unit": "pts" }`. */
+      config: {
+        [key: string]: unknown;
+      };
+      position: number;
+      /** @description Choices for select and multi_select fields. */
+      options: components['schemas']['CustomFieldOption'][];
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      archivedAt: string | null;
+    };
+    CustomFieldOption: {
+      id: string;
+      /**
+       * @description Stable value used in the API, filters and the CLI.
+       * @example high
+       */
+      value: string;
+      /** @example High */
+      label: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color: string;
+      position: number;
+      /**
+       * Format: date-time
+       * @description Archived options can no longer be chosen.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      archivedAt: string | null;
+    };
+    CreateCustomFieldInput: {
+      /** @example severity */
+      key: string;
+      name: string;
+      /** @default  */
+      description?: string;
+      /**
+       * @description text/url: string · number · date: YYYY-MM-DD · boolean · select: one option value · multi_select: option values · user: user id
+       * @enum {string}
+       */
+      type: 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multi_select' | 'user' | 'url';
+      /** @default {} */
+      config?: {
+        [key: string]: unknown;
+      };
+      /**
+       * @description For select and multi_select.
+       * @default []
+       */
+      options?: components['schemas']['CreateFieldOptionInput'][];
+    };
+    CreateFieldOptionInput: {
+      value: string;
+      /** @description Defaults to the value. */
+      label?: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color?: string;
+    };
+    UpdateCustomFieldInput: {
+      name?: string;
+      description?: string;
+      config?: {
+        [key: string]: unknown;
+      };
+      position?: number;
+      /** @description Archived fields are hidden and their values ignored (not deleted). */
+      archived?: boolean;
+    };
+    UpdateFieldOptionInput: {
+      label?: string;
+      /**
+       * @description Hex color.
+       * @example #5e6ad2
+       */
+      color?: string;
+      position?: number;
+      archived?: boolean;
+    };
+    Attachment: {
+      id: string;
+      issueId: string;
+      commentId: string | null;
+      uploader: components['schemas']['UserSummary'];
+      /** @example screenshot.png */
+      filename: string;
+      /**
+       * @description Detected media type.
+       * @example image/png
+       */
+      contentType: string;
+      /** @description Bytes. */
+      size: number;
+      sha256: string;
+      /** @description Download URL (relative to the server). Images are served inline; other files as downloads. */
+      url: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      deletedAt: string | null;
+    };
+    Webhook: {
+      id: string;
+      url: string;
+      description: string;
+      /** @description Event types, `<noun>.*` or `*`. */
+      eventTypes: string[];
+      /** @description Only events from this project; null for all projects. */
+      projectId: string | null;
+      active: boolean;
+      /**
+       * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
+       * @enum {string}
+       */
+      payload: 'full' | 'notice';
+      /** @description Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it. */
+      failureCount: number;
+      /**
+       * Format: date-time
+       * @description Set when the webhook was disabled automatically after repeated failures.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      disabledAt: string | null;
+      createdBy: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+    };
+    WebhookWithSecret: {
+      id: string;
+      url: string;
+      description: string;
+      /** @description Event types, `<noun>.*` or `*`. */
+      eventTypes: string[];
+      /** @description Only events from this project; null for all projects. */
+      projectId: string | null;
+      active: boolean;
+      /**
+       * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
+       * @enum {string}
+       */
+      payload: 'full' | 'notice';
+      /** @description Consecutive deliveries that exhausted their retries. The webhook is disabled at 5; re-activating resets it. */
+      failureCount: number;
+      /**
+       * Format: date-time
+       * @description Set when the webhook was disabled automatically after repeated failures.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      disabledAt: string | null;
+      createdBy: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * @description Signing secret (`whsec_…`). Returned only when the webhook is created or its secret rotated.
+       * @example whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw
+       */
+      secret: string;
+    };
+    CreateWebhookInput: {
+      /**
+       * Format: uri
+       * @example https://example.com/hooks/tracker
+       */
+      url: string;
+      /** @default  */
+      description?: string;
+      /**
+       * @default [
+       *       "*"
+       *     ]
+       */
+      eventTypes?: string[];
+      /**
+       * @description Project key or id to scope the webhook to.
+       * @example ENG
+       */
+      project?: string;
+      /** @default true */
+      active?: boolean;
+      /**
+       * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
+       * @default full
+       * @enum {string}
+       */
+      payload?: 'full' | 'notice';
+      /** @description Signing secret to use instead of a generated one, for receivers that issue their own (such as the bridge): `whsec_` and standard base64 of 16–64 bytes. */
+      secret?: string;
+    };
+    UpdateWebhookInput: {
+      /**
+       * Format: uri
+       * @example https://example.com/hooks/tracker
+       */
+      url?: string;
+      description?: string;
+      eventTypes?: string[];
+      /** @description null removes the scope. */
+      project?: string | null;
+      active?: boolean;
+      /**
+       * @description `full` sends the event as in `GET /events`; `notice` sends only its seq, ids, type and time.
+       * @enum {string}
+       */
+      payload?: 'full' | 'notice';
+    };
+    WebhookTestResult: {
+      ok: boolean;
+      statusCode: number | null;
+      error: string | null;
+      response: string | null;
+      durationMs: number;
+    };
+    WebhookDelivery: {
+      /** @description Also sent as the `webhook-id` header on every attempt. */
+      id: string;
+      webhookId: string;
+      eventSeq: number;
+      eventId: string | null;
+      eventType: string | null;
+      /**
+       * @description `pending` (not yet attempted), `failed` (will retry at `nextAttemptAt`), `succeeded`, or `dead` (retries exhausted).
+       * @enum {string}
+       */
+      status: 'pending' | 'succeeded' | 'failed' | 'dead';
+      attempts: number;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      nextAttemptAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      lastAttemptAt: string | null;
+      lastStatusCode: number | null;
+      lastError: string | null;
+      /** @description Start of the last response body (up to 2 KB). */
+      lastResponse: string | null;
+      lastDurationMs: number | null;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      updatedAt: string;
+      /**
+       * Format: date-time
+       * @description ISO-8601 UTC timestamp.
+       * @example 2026-09-26T13:49:00.123Z
+       */
+      completedAt: string | null;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type Event = components['schemas']['Event'];
 export type UserSummary = components['schemas']['UserSummary'];
