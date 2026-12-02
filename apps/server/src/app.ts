@@ -14,6 +14,7 @@ import {
 import { authenticate, changeReason, requestId, requireActor } from './middleware/auth.ts';
 import { cors } from './middleware/cors.ts';
 import { idempotency } from './middleware/idempotency.ts';
+import { retryOnUnknownHandle } from './middleware/unknown-handle.ts';
 import { silentLogger } from './logger.ts';
 import { sql } from '@poietic-tech/issues-db';
 import { problem, problemFromError } from './problem.ts';
@@ -104,6 +105,15 @@ function buildApi(resolved: ResolvedDeps): TrackerApp {
     return requireActor(c, next);
   });
   api.use('*', idempotency(resolved));
+
+  // A handle renamed on the issuer moments ago is retried once after a directory refresh (ADR 0038). Every route
+  // registered below, extensions included, goes through this.
+  const directory = resolved.auth.mode === 'standard' ? resolved.auth.sso?.directory : undefined;
+  if (directory) {
+    const register = api.openapi.bind(api);
+    api.openapi = ((route, handler, hook) =>
+      register(route, retryOnUnknownHandle(handler, directory), hook)) as typeof api.openapi;
+  }
 
   registerAuthRoutes(api, resolved);
   registerUserRoutes(api, resolved);

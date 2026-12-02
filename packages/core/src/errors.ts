@@ -8,18 +8,34 @@ import type { z } from 'zod';
 export class DomainError extends Error {
   readonly code: ErrorCode;
   readonly errors: FieldError[] | undefined;
+  /**
+   * The user handle this failure turned on, when it was one that matched nobody. Handles are the issuer's and the
+   * local copy can lag a rename, so the server may refresh it from the directory and try once more (ADR 0038).
+   */
+  unknownHandle: string | undefined;
 
   constructor(code: ErrorCode, message: string, errors?: FieldError[]) {
     super(message);
     this.name = 'DomainError';
     this.code = code;
     this.errors = errors;
+    this.unknownHandle = undefined;
   }
 
   get status(): number {
     return ERROR_CODES[this.code].status;
   }
 }
+
+/** Marks `error` as turning on a handle that matched no user (ADR 0038). */
+export function withUnknownHandle(error: DomainError, handle: string): DomainError {
+  error.unknownHandle = handle;
+  return error;
+}
+
+/** The handle that matched no user, when `error` turned on one (ADR 0038). */
+export const unknownHandleOf = (error: unknown): string | undefined =>
+  error instanceof DomainError ? error.unknownHandle : undefined;
 
 export const notFound = (what: string, ref: string) =>
   new DomainError('NOT_FOUND', `${what} "${ref}" not found`);

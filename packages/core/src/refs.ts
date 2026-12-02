@@ -2,7 +2,7 @@ import type { Kysely, Database, Selectable } from '@poietic-tech/issues-db';
 import { isIdOf, parseIssueKey } from '@poietic-tech/issues-schema';
 import { type AccessLevel, atLeast, projectLevel, requireLevel } from './access.ts';
 import type { ServiceContext } from './context.ts';
-import { notFound, validationError } from './errors.ts';
+import { notFound, validationError, withUnknownHandle } from './errors.ts';
 
 type Exec = Kysely<Database>;
 type Need = Exclude<AccessLevel, 'none'>;
@@ -109,12 +109,23 @@ export async function findUser(
     return q.where('id', '=', ctx.actor.id).executeTakeFirst();
   if (isIdOf('user', trimmed) || trimmed === 'usr_system')
     return q.where('id', '=', trimmed).executeTakeFirst();
-  return q.where('handle', '=', trimmed.replace(/^@/, '').toLowerCase()).executeTakeFirst();
+  return q.where('handle', '=', userHandleRef(trimmed)!).executeTakeFirst();
+}
+
+/** The handle a user reference names (`ada`, `@Ada` → `ada`), or null for `me` and ids. */
+export function userHandleRef(ref: string): string | null {
+  const trimmed = ref.trim();
+  if (trimmed === 'me' || trimmed === '@me' || trimmed === 'usr_system' || isIdOf('user', trimmed))
+    return null;
+  return trimmed.replace(/^@/, '').toLowerCase();
 }
 
 export async function getUserRow(ctx: Pick<ServiceContext, 'actor'>, db: Exec, ref: string) {
   const row = await findUser(ctx, db, ref);
-  if (!row) throw notFound('User', ref);
+  if (!row) {
+    const handle = userHandleRef(ref);
+    throw handle ? withUnknownHandle(notFound('User', ref), handle) : notFound('User', ref);
+  }
   return row;
 }
 

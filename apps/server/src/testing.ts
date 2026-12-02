@@ -40,7 +40,7 @@ export function testSso(t: TestContext): {
             } satisfies SsoClaims),
     },
     liveness: { isLive: async () => true },
-    directory: { refresh: async () => {} },
+    directory: { refresh: async () => {}, refreshForUnknownHandle: async () => false },
   };
   return {
     options,
