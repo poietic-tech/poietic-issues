@@ -26,6 +26,9 @@ export const canWrite = (access: Access | undefined) =>
 export const canManage = (access: Access | undefined) =>
   access !== undefined && issuesPolicy.atLeast(access, 'manage');
 
+/** The project slot of a cross-project list's query key. */
+export const ALL_PROJECTS = '*';
+
 /** Query keys. Issues are cached by key (`ENG-42`), lists by project + query. */
 export const keys = {
   me: ['me'] as const,
@@ -42,6 +45,8 @@ export const keys = {
   fields: (key: string) => ['fields', key] as const,
   issueLists: (project: string) => ['issues', project] as const,
   issueList: (project: string, query: IssueListQuery) => ['issues', project, query] as const,
+  /** A list over every readable project (the global view): `*` is never a project key. */
+  allIssueList: (query: IssueListQuery) => ['issues', ALL_PROJECTS, query] as const,
   issue: (key: string) => ['issue', key] as const,
   comments: (key: string) => ['comments', key] as const,
   links: (key: string) => ['links', key] as const,
@@ -51,6 +56,17 @@ export const keys = {
   webhooks: ['webhooks'] as const,
   deliveries: (id: string) => ['webhooks', id, 'deliveries'] as const,
 };
+
+/**
+ * Every cached list an issue of this project can be in: the project's own lists and the cross-project lists.
+ * Live events and edits update both.
+ */
+export function issueListsOf(project: string) {
+  return {
+    predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
+      queryKey[0] === 'issues' && (queryKey[1] === project || queryKey[1] === ALL_PROJECTS),
+  };
+}
 
 export interface IssueListQuery {
   filter: IssueFilter;
@@ -98,16 +114,23 @@ export const fetchers = {
         api.GET('/projects/{project}/issues', {
           params: {
             path: { project },
-            query: {
-              limit: 200,
-              ...(query.filter.conditions.length > 0 && { filter: JSON.stringify(query.filter) }),
-              ...(query.sort.length > 0 && {
-                sort: query.sort.map((s) => `${s.dir === 'desc' ? '-' : ''}${s.field}`).join(','),
-              }),
-              ...(query.includeDeleted && { includeDeleted: 'true' as const }),
-              ...(cursor && { cursor }),
-            },
+            query: { ...listParams(query), ...(cursor && { cursor }) },
           },
+        }),
+      );
+      all.push(...page.data);
+      cursor = page.nextCursor;
+    } while (cursor && all.length < 5000);
+    return all;
+  },
+  /** Every issue matching a query across all readable projects (the global view); `GET`, so signed-out visitors may call it. */
+  allIssues: async (query: IssueListQuery): Promise<Issue[]> => {
+    const all: Issue[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: { data: Issue[]; nextCursor: string | null } = await call(
+        api.GET('/issues', {
+          params: { query: { ...listParams(query), ...(cursor && { cursor }) } },
         }),
       );
       all.push(...page.data);
@@ -137,3 +160,15 @@ export const fetchers = {
       )
     ).data,
 };
+
+/** Query parameters of an issue listing (one page of up to 200). */
+function listParams(query: IssueListQuery) {
+  return {
+    limit: 200,
+    ...(query.filter.conditions.length > 0 && { filter: JSON.stringify(query.filter) }),
+    ...(query.sort.length > 0 && {
+      sort: query.sort.map((s) => `${s.dir === 'desc' ? '-' : ''}${s.field}`).join(','),
+    }),
+    ...(query.includeDeleted && { includeDeleted: 'true' as const }),
+  };
+}

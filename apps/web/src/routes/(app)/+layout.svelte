@@ -7,7 +7,7 @@
   import { openCommand, openCreateIssue, ui } from '$lib/ui.svelte.ts';
   import { PRIORITY_LABELS } from '$lib/format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues } from '$lib/issues.ts';
-  import { navigate, signInPath } from '$lib/nav.ts';
+  import { current, navigate, signInPath } from '$lib/nav.ts';
   import { invalidate } from '$lib/refresh.ts';
   import {
     attemptSso,
@@ -267,7 +267,9 @@
           onclick={() => (ui.sidebarOpen = true)}><Menu size={18} /></button
         >
         <span class="truncate text-sm font-medium"
-          >{projects.data?.find((p) => p.key === currentProject)?.name ?? 'Issues'}</span
+          >{current().path === '/issues'
+            ? 'All issues'
+            : (projects.data?.find((p) => p.key === currentProject)?.name ?? 'Issues')}</span
         >
         {#if !isSignedIn(me.data)}
           <button
