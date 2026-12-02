@@ -18,6 +18,7 @@ export default tseslint.config(
       'apps/web/playwright-report/',
       'apps/web/build-demo/',
       '**/.demo-routes/',
+      '.claude/worktrees/', // other agent sessions' checkouts
     ],
   },
   js.configs.recommended,
