@@ -1,9 +1,24 @@
 <script lang="ts">
   import { FieldRegistry } from '@poietic-tech/issues-schema';
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Plus from '@lucide/svelte/icons/plus';
   import { MediaQuery } from 'svelte/reactivity';
+  import type { SortSpec } from '@poietic-tech/issues-schema';
   import type { Issue } from '../api.ts';
+  import {
+    clampColumnWidth,
+    COLUMN_MAX,
+    COLUMN_MIN,
+    COLUMN_STEP,
+    columnSortDir,
+    isSortableColumn,
+    loadColumnWidths,
+    nextColumnSort,
+    saveColumnWidths,
+  } from '../columns.ts';
   import { groupIssues } from '../grouping.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import { openCreateIssue } from '../ui.svelte.ts';
@@ -15,19 +30,22 @@
 
   /**
    * Issue list with configurable columns (field registry keys) and optional grouping. Every row and the
-   * header share one CSS grid template, so columns line up regardless of their content.
+   * header share one CSS grid template, so columns line up regardless of their content. With `onsort`, clicking
+   * a header the server can sort by sorts by it; every column but the title is resized by its header's right edge.
    */
   let {
     issues,
     config,
     project,
     onopen,
+    onsort,
     active,
   }: {
     issues: Issue[];
     config: ViewConfig;
     project: ProjectData;
     onopen: (key: string) => void;
+    onsort?: (sort: SortSpec[]) => void;
     active?: string;
   } = $props();
 
@@ -66,12 +84,17 @@
       .filter((f) => !(f === 'status' && config.list.groupBy === 'status')),
   );
   const columns = $derived(narrow.current ? allColumns.filter((f) => PHONE.has(f)) : allColumns);
+  // Dragged widths (px) override the defaults on wider screens, where the header shows.
+  let widths = $state(loadColumnWidths());
+  let resizing = $state<string | null>(null);
+  const width = (field: string) =>
+    !narrow.current && widths[field] ? `${widths[field]}px` : (WIDTH[field] ?? '7rem');
   const template = $derived(
     [
       narrow.current ? null : '1rem',
-      narrow.current ? '1.5rem' : showKey ? WIDTH.key : null,
+      narrow.current ? '1.5rem' : showKey ? width('key') : null,
       'minmax(0, 1fr)',
-      ...columns.map((f) => WIDTH[f] ?? '7rem'),
+      ...columns.map(width),
     ]
       .filter(Boolean)
       .join(' '),
@@ -84,6 +107,53 @@
     setOrder(groups.filter((g) => !collapsed[g.id]).flatMap((g) => g.issues.map((i) => i.key)));
   });
   const selecting = $derived(selection.selected.length > 0);
+
+  function setWidth(field: string, next: number | undefined, save = false) {
+    const clamped = next === undefined ? undefined : clampColumnWidth(next);
+    const { [field]: _old, ...rest } = widths;
+    widths = clamped === undefined ? rest : { ...rest, [field]: clamped };
+    if (save) saveColumnWidths(widths);
+  }
+  function startResize(e: PointerEvent, field: string) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget as HTMLElement;
+    const cell = handle.parentElement;
+    if (!cell) return;
+    handle.setPointerCapture(e.pointerId);
+    // Relative to where the drag began, so grabbing anywhere on the handle doesn't make the column jump.
+    const startWidth = cell.getBoundingClientRect().width;
+    const startX = e.clientX;
+    resizing = field;
+    const move = (ev: PointerEvent) => setWidth(field, startWidth + ev.clientX - startX);
+    const end = () => {
+      resizing = null;
+      saveColumnWidths(widths);
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+  function resizeByKey(e: KeyboardEvent, field: string) {
+    const cell = (e.currentTarget as HTMLElement).parentElement;
+    const now = widths[field] ?? cell?.getBoundingClientRect().width ?? COLUMN_MIN;
+    const next =
+      e.key === 'ArrowRight'
+        ? now + COLUMN_STEP
+        : e.key === 'ArrowLeft'
+          ? now - COLUMN_STEP
+          : e.key === 'Home'
+            ? COLUMN_MIN
+            : e.key === 'End'
+              ? COLUMN_MAX
+              : null;
+    if (next === null) return;
+    e.preventDefault();
+    setWidth(field, next, true);
+  }
 
   /**
    * A click anywhere on a row opens it, unless it landed on one of the row's own controls.
@@ -100,20 +170,70 @@
   }
 </script>
 
-<div class="min-h-0 flex-1 overflow-y-auto" data-testid="issue-list">
+{#snippet header(field: string, label: string)}
+  {@const icon = ICON.has(field)}
+  {@const dir = columnSortDir(config.sort, field)}
+  <div class="relative flex min-w-0 items-center" data-testid="column-header" data-column={field}>
+    {#if onsort && isSortableColumn(field)}
+      <button
+        class="group/sort flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left hover:text-fg {dir
+          ? 'text-fg'
+          : ''}"
+        title="Sort by {label}"
+        aria-label="{label}{dir ? `, sorted ${dir === 'asc' ? 'ascending' : 'descending'}` : ''}"
+        data-sort={dir ?? undefined}
+        onclick={() => onsort(nextColumnSort(config.sort, field))}
+      >
+        {#if !icon}<span class="truncate">{label}</span>{/if}
+        {#if dir === 'asc'}<ArrowUp size={12} class="shrink-0" />{:else if dir === 'desc'}<ArrowDown
+            size={12}
+            class="shrink-0"
+          />{:else}<ArrowUpDown
+            size={12}
+            class="shrink-0 opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100"
+          />{/if}
+      </button>
+    {:else if icon}<span class="sr-only">{label}</span>{:else}<span class="truncate">{label}</span
+      >{/if}
+    {#if field !== 'title'}
+      <!-- A focusable separator is the ARIA window-splitter pattern, which Svelte's a11y rules don't know. -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize {label} column"
+        aria-valuenow={widths[field]}
+        aria-valuemin={COLUMN_MIN}
+        aria-valuemax={COLUMN_MAX}
+        tabindex="0"
+        title="Drag to resize; double-click to reset"
+        class="absolute -inset-y-1.5 -right-2.5 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-transparent after:transition-colors hover:after:bg-accent focus-visible:after:bg-accent data-[resizing]:after:bg-accent"
+        data-resizing={resizing === field || undefined}
+        data-testid="column-resize"
+        onpointerdown={(e) => startResize(e, field)}
+        onkeydown={(e) => resizeByKey(e, field)}
+        ondblclick={() => setWidth(field, undefined, true)}
+      ></div>
+    {/if}
+  </div>
+{/snippet}
+
+<div
+  class="min-h-0 flex-1 overflow-y-auto"
+  class:select-none={resizing}
+  class:cursor-col-resize={resizing}
+  data-testid="issue-list"
+>
   <div
     class="sticky top-0 z-20 grid items-center gap-3 border-b border-border bg-bg px-4 py-1.5 text-xs text-fg-subtle max-sm:hidden"
     style:grid-template-columns={template}
     data-testid="list-header"
   >
     <span></span>
-    {#if showKey}<span>ID</span>{/if}
-    <span>Title</span>
+    {#if showKey}{@render header('key', 'ID')}{/if}
+    {@render header('title', 'Title')}
     {#each columns as field (field)}
-      {@const label = registry.get(field)?.label ?? field}
-      {#if ICON.has(field)}<span class="sr-only">{label}</span>{:else}<span class="truncate"
-          >{label}</span
-        >{/if}
+      {@render header(field, registry.get(field)?.label ?? field)}
     {/each}
   </div>
 
