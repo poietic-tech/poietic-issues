@@ -38,14 +38,15 @@ test('creates an issue with a type from the create dialog', async ({ page }) => 
   await page.keyboard.press('c');
   const dialog = page.getByTestId('create-issue-dialog');
   await dialog.getByTestId('create-title').fill('Typed from the dialog');
+  await expect(dialog.getByTestId('create-type')).toContainText('Task'); // the default
   await dialog.getByTestId('create-type').click();
-  await page.getByRole('option', { name: 'Task' }).click();
-  await expect(dialog.getByTestId('create-type')).toContainText('Task');
+  await page.getByRole('option', { name: 'Bug' }).click();
+  await expect(dialog.getByTestId('create-type')).toContainText('Bug');
   await dialog.getByTestId('create-submit').click();
   await expect(dialog).toBeHidden();
   const created = page.getByTestId('issue-row').filter({ hasText: 'Typed from the dialog' });
   await created.click();
-  await expect(page.getByTestId('type-picker').first()).toContainText('Task');
+  await expect(page.getByTestId('type-picker').first()).toContainText('Bug');
 });
 
 test('adds, renames and deletes an issue type in project settings', async ({ page }) => {
