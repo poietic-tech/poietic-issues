@@ -19,7 +19,8 @@ export { inputSchema };
 /**
  * JSON Schema (draft 2020-12) for creating and updating issues in a project, with the project's live values
  * filled in as enums: status names, issue type names, label names, linked repos, assignable user handles and custom field
- * definitions. Designed for agents: one call tells them every valid value.
+ * definitions. Designed for agents: one call tells them every valid value. The project's default issue type
+ * (ADR 0040) is `x-default-type`, a name or null, and when set also the `default` of the create schema's `type`.
  *
  * Assignable users are those who can write the project (its editors and managers, plus admins); `me` is offered
  * only when the caller can write too. Anonymous callers get no user handles at all (ADR 0021: signed-out visitors
@@ -42,7 +43,7 @@ export async function issueInputJsonSchema(
       .execute(),
     db
       .selectFrom('issue_types')
-      .select('name')
+      .select(['id', 'name'])
       .where('project_id', '=', project.id)
       .orderBy('position')
       .execute(),
@@ -94,6 +95,8 @@ export async function issueInputJsonSchema(
     reposOf(db, [project.id]).then((m) => m.get(project.id) ?? []),
   ]);
   const handles = users.map((u) => u.handle);
+  // What a create that leaves out `type` gets (ADR 0040). The foreign key keeps it one of the project's types.
+  const defaultType = types.find((t) => t.id === project.default_type_id)?.name ?? null;
 
   const customFieldProperties: Record<string, Record<string, unknown>> = {};
   for (const f of fields) {
@@ -132,11 +135,16 @@ export async function issueInputJsonSchema(
     };
   }
 
-  const enrich = (schema: JsonSchema): JsonSchema => {
+  const enrich = (schema: JsonSchema, mode: 'create' | 'update'): JsonSchema => {
     const props = schema.properties ?? {};
     if (props.status) props.status = { ...props.status, enum: statuses.map((s) => s.name) };
     if (props.type)
-      props.type = { ...props.type, anyOf: [{ enum: types.map((t) => t.name) }, { type: 'null' }] };
+      props.type = {
+        ...props.type,
+        anyOf: [{ enum: types.map((t) => t.name) }, { type: 'null' }],
+        // Leaving `type` out of an update keeps the issue's type, so only create has a default.
+        ...(mode === 'create' && defaultType !== null && { default: defaultType }),
+      };
     const labelEnum = { type: 'string', enum: labels.map((l) => l.name) };
     for (const key of ['labels', 'addLabels', 'removeLabels']) {
       if (props[key]) props[key] = { ...props[key], items: labelEnum };
@@ -165,7 +173,8 @@ export async function issueInputJsonSchema(
     title: `Issue input for project ${project.key}`,
     'x-project': { id: project.id, key: project.key, name: project.name },
     'x-statuses': statuses,
-    create: enrich(inputSchema(CreateIssueInputSchema)),
-    update: enrich(inputSchema(UpdateIssueInputSchema)),
+    'x-default-type': defaultType,
+    create: enrich(inputSchema(CreateIssueInputSchema), 'create'),
+    update: enrich(inputSchema(UpdateIssueInputSchema), 'update'),
   };
 }

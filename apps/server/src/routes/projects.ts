@@ -68,12 +68,13 @@ export function registerProjectRoutes(app: TrackerApp) {
       tags,
       summary: 'Create a project',
       description:
-        'Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. ' +
-        '`visibility` defaults to `private`.',
+        'Admin only. Creates the default workflow (Backlog → Canceled), the issue types Feature, Bug and Task, ' +
+        'and shared list and board views. `visibility` defaults to `private`. `defaultType` names one of the ' +
+        'starting types as the default for new issues; an unknown name is a 404.',
       request: { body: jsonBody(CreateProjectInputSchema) },
       responses: {
         201: json(ProjectWithAccessSchema, 'Created'),
-        ...errorResponses('FORBIDDEN', 'CONFLICT'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) => c.json(await createProject(c.get('ctx'), c.req.valid('json')), 201),
@@ -122,9 +123,11 @@ export function registerProjectRoutes(app: TrackerApp) {
       tags,
       summary: 'JSON Schema for creating issues in this project',
       description:
-        'Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, ' +
-        'assignable user handles (editors, managers and admins; `me` only for callers who can write; none for ' +
-        'anonymous readers) and custom fields. Lets agents discover valid values in one call.',
+        'Input JSON Schema for issue create/update with live enums: status names, issue type names, label names, ' +
+        'linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can ' +
+        "write; none for anonymous readers) and custom fields. The project's default issue type is " +
+        '`x-default-type` (a name, or null) and, when set, the `default` of `create.properties.type`. Lets ' +
+        'agents discover valid values in one call.',
       request: { params: projectParam },
       responses: {
         200: json(

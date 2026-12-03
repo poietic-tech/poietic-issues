@@ -52,6 +52,8 @@ poietic-tech issues commands        # all commands/options/exit codes, as JSON w
 poietic-tech issues project schema  # valid statuses, issue types, labels, repos, assignable users, custom fields
 ```
 
+`project schema` also names the project's default issue type: `x-default-type` is its name, or null when the project has none, and when set it is the `default` of `create.properties.type`. An issue created without `--type` gets it; `--type none` still means no type.
+
 ## Recipes
 
 ```sh

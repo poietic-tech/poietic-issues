@@ -888,6 +888,13 @@
           "description": "public: anyone can read; private (default): members, holders of a group grant, and admins",
           "required": false,
           "takesValue": true
+        },
+        {
+          "flags": "--default-type <type>",
+          "name": "defaultType",
+          "description": "issue type new issues get when none is given: Feature, Bug or Task (default none)",
+          "required": false,
+          "takesValue": true
         }
       ]
     },

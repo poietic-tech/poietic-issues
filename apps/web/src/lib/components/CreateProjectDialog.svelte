@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DEFAULT_ISSUE_TYPES } from '@poietic-tech/issues-schema';
   import { btn, input } from '../styles.ts';
   import { useQueryClient } from '@tanstack/svelte-query';
   import { Dialog } from 'bits-ui';
@@ -8,6 +9,7 @@
   import { keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
   import { ui } from '../ui.svelte.ts';
+  import Select from './Select.svelte';
 
   /** Creates a project. The key prefixes every issue ID (ENG-42), so it is fixed once chosen. */
   const qc = useQueryClient();
@@ -15,6 +17,8 @@
   let key = $state('');
   let keyEdited = $state(false);
   let description = $state('');
+  /** One of the types every project starts with, or '' for none (ADR 0040). */
+  let defaultType = $state('');
   let error = $state('');
   let busy = $state(false);
 
@@ -50,7 +54,12 @@
     try {
       const project = await call(
         api.POST('/projects', {
-          body: { key, name: name.trim(), description: description.trim() },
+          body: {
+            key,
+            name: name.trim(),
+            description: description.trim(),
+            ...(defaultType && { defaultType }),
+          },
         }),
       );
       await qc.invalidateQueries({ queryKey: keys.projects });
@@ -119,6 +128,25 @@
             >
             <textarea class="{input} w-full resize-y" rows="2" bind:value={description}></textarea>
           </label>
+          <div>
+            <span class="mb-1 block text-xs font-medium text-fg-muted"
+              >Default issue type <span class="font-normal text-fg-subtle">(optional)</span></span
+            >
+            <Select
+              value={defaultType}
+              items={[
+                { value: '', label: 'No default' },
+                ...DEFAULT_ISSUE_TYPES.map((t) => ({ value: t.name, label: t.name })),
+              ]}
+              onchange={(value) => (defaultType = value)}
+              label="Default issue type"
+              testid="project-default-type"
+              class="w-full"
+            />
+            <span class="mt-1 block text-xs text-fg-subtle"
+              >New issues get this type unless they pick another. Types can be changed in settings.</span
+            >
+          </div>
           {#if error}<p class="text-sm text-danger" role="alert">{error}</p>{/if}
         </div>
         <div class="flex justify-end gap-2 border-t border-border px-4 py-3">

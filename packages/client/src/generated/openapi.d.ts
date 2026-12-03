@@ -609,7 +609,7 @@ export interface paths {
         put?: never;
         /**
          * Create a project
-         * @description Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.
+         * @description Admin only. Creates the default workflow (Backlog → Canceled), the issue types Feature, Bug and Task, and shared list and board views. `visibility` defaults to `private`. `defaultType` names one of the starting types as the default for new issues; an unknown name is a 404.
          */
         post: {
             parameters: {
@@ -653,6 +653,15 @@ export interface paths {
                 };
                 /** @description Problem details. Codes: FORBIDDEN. */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Problem details. Codes: NOT_FOUND. */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -821,7 +830,7 @@ export interface paths {
         };
         /**
          * JSON Schema for creating issues in this project
-         * @description Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can write; none for anonymous readers) and custom fields. Lets agents discover valid values in one call.
+         * @description Input JSON Schema for issue create/update with live enums: status names, issue type names, label names, linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can write; none for anonymous readers) and custom fields. The project's default issue type is `x-default-type` (a name, or null) and, when set, the `default` of `create.properties.type`. Lets agents discover valid values in one call.
          */
         get: {
             parameters: {
@@ -6301,6 +6310,11 @@ export interface components {
             /** @default  */
             description?: string;
             visibility?: components["schemas"]["ProjectVisibility"];
+            /**
+             * @description The default issue type for new issues: one of the types every project starts with (`Feature`, `Bug`, `Task`; name, case-insensitive), or null or omitted for none. Change it later with PATCH.
+             * @example Task
+             */
+            defaultType?: string | null;
         };
         UpdateProjectInput: {
             name?: string;

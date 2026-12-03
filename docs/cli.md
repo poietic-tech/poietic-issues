@@ -121,13 +121,13 @@ Since `@poietic-tech/issues` 0.3.0, `project members list` prints `KIND MEMBER R
 
 ## Discovery
 
-| Command                                                                           | What it gives                                                                                                                    |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `poietic-tech issues commands`                                                    | Every command, argument, option, exit code, error code and environment variable, as JSON, whatever the format                    |
-| `poietic-tech issues project schema`                                              | JSON Schema for issue create/update in the current project, with live enums: statuses, issue types, labels, users, custom fields |
-| `poietic-tech issues schema <name>`                                               | JSON Schema of resources and inputs (`issue`, `issue-create`, `issue-filter`, `view-config`, …)                                  |
-| `poietic-tech issues api GET /issues/ENG-1`                                       | Any endpoint, raw (like `gh api`)                                                                                                |
-| `poietic-tech issues event list --after <seq>` / `poietic-tech issues event tail` | What changed since a point in time (NDJSON with `tail`)                                                                          |
+| Command                                                                           | What it gives                                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `poietic-tech issues commands`                                                    | Every command, argument, option, exit code, error code and environment variable, as JSON, whatever the format                                                                   |
+| `poietic-tech issues project schema`                                              | JSON Schema for issue create/update in the current project, with live enums: statuses, issue types, labels, users, custom fields, and the default issue type (`x-default-type`) |
+| `poietic-tech issues schema <name>`                                               | JSON Schema of resources and inputs (`issue`, `issue-create`, `issue-filter`, `view-config`, …)                                                                                 |
+| `poietic-tech issues api GET /issues/ENG-1`                                       | Any endpoint, raw (like `gh api`)                                                                                                                                               |
+| `poietic-tech issues event list --after <seq>` / `poietic-tech issues event tail` | What changed since a point in time (NDJSON with `tail`)                                                                                                                         |
 
 ## Administration: the operator tool
 

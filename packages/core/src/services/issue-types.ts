@@ -2,6 +2,7 @@ import { type Tx, withWriteTx } from '@poietic-tech/issues-db';
 import {
   type CreateIssueTypeInput,
   CreateIssueTypeInputSchema,
+  DEFAULT_ISSUE_TYPES,
   type IssueType,
   type UpdateIssueTypeInput,
   UpdateIssueTypeInputSchema,
@@ -13,12 +14,8 @@ import { toIssueType, toProject } from '../mappers.ts';
 import { getIssueTypeRow, getProjectRow, requireProjectId } from '../refs.ts';
 import { reposOf } from './repos.ts';
 
-/** The types every new project starts with (ADR 0035). They are fully editable afterwards. */
-export const DEFAULT_ISSUE_TYPES: ReadonlyArray<{ name: string; color: string }> = [
-  { name: 'Feature', color: '#5e6ad2' },
-  { name: 'Bug', color: '#eb5757' },
-  { name: 'Task', color: '#95a2b3' },
-];
+/** Defined in the schema package so the web app's create-project dialog can offer them (ADR 0040). */
+export { DEFAULT_ISSUE_TYPES };
 
 /** A project's issue types, in their display order. */
 export async function listIssueTypes(
@@ -46,18 +43,22 @@ async function typeRowById(db: Tx, id: string) {
   return row;
 }
 
-/** Inserts the default types into a new project, recording `issue_type.created` for each. */
+/**
+ * Inserts the default types into a new project, recording `issue_type.created` for each. `presetIds` gives
+ * some of them (by name) an id chosen in advance, so the project can name its default type before it exists.
+ */
 export async function createDefaultIssueTypes(
   tx: Tx,
   ctx: ServiceContext,
   projectId: string,
+  presetIds: ReadonlyMap<string, string> = new Map(),
 ): Promise<void> {
   const now = nowIso(ctx);
   for (const [position, t] of DEFAULT_ISSUE_TYPES.entries()) {
     const row = await tx
       .insertInto('issue_types')
       .values({
-        id: ctx.ids('issueType'),
+        id: presetIds.get(t.name) ?? ctx.ids('issueType'),
         project_id: projectId,
         name: t.name,
         color: t.color,
