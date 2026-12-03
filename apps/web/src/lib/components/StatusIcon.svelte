@@ -1,6 +1,15 @@
 <script lang="ts">
-  /** Status glyph by category: dashed (backlog), empty (unstarted), half (started), check (completed), cross (canceled). */
-  let { category, color, size = 14 }: { category: string; color: string; size?: number } = $props();
+  /**
+   * Status glyph by category: dashed (backlog), empty (unstarted), half (started), check (completed), cross
+   * (canceled). With `label` (`Status: In progress`) the icon is an image with that name and hover text; without, it
+   * is decorative (text beside it says the value).
+   */
+  let {
+    category,
+    color,
+    size = 14,
+    label,
+  }: { category: string; color: string; size?: number; label?: string } = $props();
 </script>
 
 <svg
@@ -8,10 +17,13 @@
   height={size}
   viewBox="0 0 14 14"
   fill="none"
-  aria-hidden="true"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
   class="shrink-0"
   style:color
 >
+  {#if label}<title>{label}</title>{/if}
   {#if category === 'backlog'}
     <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" />
   {:else if category === 'unstarted'}

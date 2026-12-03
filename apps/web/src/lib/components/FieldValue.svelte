@@ -6,6 +6,7 @@
   import { isOverdue, relativeTime, repoUrl, shortDate } from '../format.ts';
   import { issueTip } from '../project-directory.svelte.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import AssigneePicker from './AssigneePicker.svelte';
   import CustomFieldValue from './CustomFieldValue.svelte';
   import Avatar from './Avatar.svelte';
@@ -33,6 +34,8 @@
     /** Keep multi-value fields (labels) on one line, clipping extras (list cells). */
     nowrap?: boolean;
   } = $props();
+
+  const DATE_FIELDS = { createdAt: 'Created', updatedAt: 'Updated', completedAt: 'Completed' };
 </script>
 
 {#if field === 'key'}
@@ -58,7 +61,12 @@
   <AssigneePicker {issue} users={project.users} showLabel={!compact} readonly={!project.canWrite} />
 {:else if field === 'creator'}
   <span class="inline-flex items-center gap-1.5 text-xs text-fg-muted"
-    ><Avatar user={issue.creator} size={16} />{#if !compact}{issue.creator.name}{/if}</span
+    ><Avatar
+      user={issue.creator}
+      size={16}
+      field="Creator"
+      decorative={!compact}
+    />{#if !compact}{issue.creator.name}{/if}</span
   >
 {:else if field === 'labels'}
   {#if issue.labels.length}<span
@@ -77,7 +85,7 @@
 {:else if field === 'estimate'}
   {#if issue.estimate !== null}<span
       class="rounded border border-border px-1 text-xs text-fg-muted"
-      title="Estimate">{issue.estimate}</span
+      title={fieldTooltip('Estimate', issue.estimate)}>{issue.estimate}</span
     >{/if}
 {:else if field === 'dueDate'}
   {#if issue.dueDate}
@@ -88,16 +96,23 @@
       )
         ? 'text-danger'
         : 'text-fg-muted'}"
-      title="Due date"><CalendarDays size={12} />{shortDate(issue.dueDate)}</span
+      title={fieldTooltip('Due date', shortDate(issue.dueDate))}
+      ><CalendarDays size={12} /><span class="sr-only">Due date:</span>{shortDate(
+        issue.dueDate,
+      )}</span
     >
   {/if}
 {:else if field === 'commentCount'}
-  {#if issue.commentCount}<span class="inline-flex items-center gap-1 text-xs text-fg-muted"
-      ><MessageSquare size={12} />{issue.commentCount}</span
+  {#if issue.commentCount}<span
+      class="inline-flex items-center gap-1 text-xs text-fg-muted"
+      title={fieldTooltip('Comments', issue.commentCount)}
+      ><MessageSquare size={12} /><span class="sr-only">Comments:</span>{issue.commentCount}</span
     >{/if}
 {:else if field === 'childCount'}
-  {#if issue.childCount}<span class="inline-flex items-center gap-1 text-xs text-fg-muted"
-      ><GitBranch size={12} />{issue.childCount}</span
+  {#if issue.childCount}<span
+      class="inline-flex items-center gap-1 text-xs text-fg-muted"
+      title={fieldTooltip('Sub-issues', issue.childCount)}
+      ><GitBranch size={12} /><span class="sr-only">Sub-issues:</span>{issue.childCount}</span
     >{/if}
 {:else if field === 'parent'}
   {#if issue.parent}<span
@@ -105,8 +120,9 @@
       title={issueTip(issue.parent.key, issue.parent.title)}>↳ {issue.parent.key}</span
     >{/if}
 {:else if field === 'createdAt' || field === 'updatedAt' || field === 'completedAt'}
-  {#if issue[field]}<span class="text-xs whitespace-nowrap text-fg-subtle" title={issue[field]}
-      >{relativeTime(issue[field]!)}</span
+  {#if issue[field]}<span
+      class="text-xs whitespace-nowrap text-fg-subtle"
+      title={fieldTooltip(DATE_FIELDS[field], issue[field]!)}>{relativeTime(issue[field]!)}</span
     >{/if}
 {:else if field.startsWith('cf:')}
   {@const cf = project.customFields.find((f) => f.key === field.slice(3))}

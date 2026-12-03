@@ -18,10 +18,16 @@ issue is about. Each place that wanted hover text wrote its own, or none.
   title. `$lib/project-directory.svelte.ts` holds the viewer's projects by key, filled by the app layout from the
   projects query, and exposes `projectTip(key)` and `issueTip(key, title?)`. Every place that renders a key uses
   them.
+- **A value shown as an icon names its field and value**: `Priority: High`, `Assignee: Ada Lovelace (@ada)`,
+  `Status: In progress`, `Type: Bug`, formatted by `fieldTooltip`. Pickers take it as `title`, which is also added
+  to their trigger's accessible name (`Change priority (Priority: High)`). An icon with no text beside it is an
+  image named the same (`label` on `PriorityIcon` and `StatusIcon`, `field` on `Avatar`); one with its value
+  written beside it stays decorative.
 
 ## Consequences
 
 - A new place that shows a key calls `projectTip` or `issueTip`, rather than writing its own text.
+- A new value icon passes its field and value through `fieldTooltip`.
 - A project the viewer cannot see (or before the projects load) shows the bare key as its name.
 - Native tooltips cannot be styled and appear after the browser's delay; a styled tooltip would replace the
   helpers' output target, not their text.

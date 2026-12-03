@@ -3,6 +3,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import type { CustomField, Issue, User } from '../api.ts';
   import { findPerson, shortDate, unknownUserLabel } from '../format.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import Avatar from './Avatar.svelte';
 
   /** Read-only rendering of one custom field value (cards, list cells). Unset values render nothing. */
@@ -15,11 +16,23 @@
   const person = $derived(
     field.type === 'user' ? findPerson(value, users, [issue.assignee, issue.creator]) : undefined,
   );
-  const title = $derived(
-    field.type === 'user' && !person ? `${field.name}: ${String(value)}` : field.name,
-  );
   const option = (v: unknown) => field.options.find((o) => o.value === v);
   const unit = $derived(typeof field.config.unit === 'string' ? ` ${field.config.unit}` : '');
+  /** Hover text: the field and its value (`Team: Platform`); an unknown person shows their id. */
+  const title = $derived.by(() => {
+    if (field.type === 'select' || field.type === 'multi_select')
+      return fieldTooltip(
+        field.name,
+        (Array.isArray(value) ? value : [value])
+          .map((v) => option(v)?.label ?? String(v))
+          .join(', '),
+      );
+    if (field.type === 'user') return fieldTooltip(field.name, person?.name ?? String(value));
+    if (field.type === 'boolean') return fieldTooltip(field.name, value ? 'Yes' : 'No');
+    if (field.type === 'date') return fieldTooltip(field.name, shortDate(String(value)));
+    if (field.type === 'number') return fieldTooltip(field.name, `${String(value)}${unit}`);
+    return fieldTooltip(field.name, String(value));
+  });
 </script>
 
 {#if value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0)}

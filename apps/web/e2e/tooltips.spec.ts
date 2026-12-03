@@ -1,5 +1,5 @@
 import type { APIRequestContext } from '@playwright/test';
-import { expect, row, test } from './fixtures.ts';
+import { apiCreateIssue, expect, openList, row, test } from './fixtures.ts';
 
 const origin = `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}`;
 /** Unique per run, so retries and repeats don't collide with data made earlier. */
@@ -62,4 +62,44 @@ test('project and issue keys show the project and the issue on hover', async ({ 
     'title',
     `Tooltip project\n${marker} child`,
   );
+});
+
+test('value icons name their field and value on hover', async ({ page }) => {
+  const urgent = await apiCreateIssue(page.request, {
+    title: 'Hover the icons',
+    priority: 1,
+    assignee: 'ada',
+    estimate: 3,
+  });
+  const plain = await apiCreateIssue(page.request, { title: 'Nothing set', priority: 0 });
+
+  // List rows: icon-only pickers say what they show, and carry it in their accessible name.
+  await openList(page);
+  const r = row(page, urgent);
+  await expect(r.getByTestId('priority-picker')).toHaveAttribute('title', 'Priority: Urgent');
+  await expect(r.getByTestId('priority-picker')).toHaveAccessibleName(
+    'Change priority (Priority: Urgent)',
+  );
+  await expect(r.getByTestId('assignee-picker')).toHaveAttribute('title', /^Assignee: .*\(@ada\)/);
+  const p = row(page, plain);
+  await expect(p.getByTestId('priority-picker')).toHaveAttribute('title', 'Priority: None');
+  await expect(p.getByTestId('assignee-picker')).toHaveAttribute('title', 'Assignee: Unassigned');
+
+  // Board cards show the same.
+  await page.goto('/p/ENG/board');
+  const card = page.locator(`[data-testid="issue-card"][data-key="${urgent}"]`);
+  await expect(card.getByTestId('priority-picker')).toHaveAttribute('title', 'Priority: Urgent');
+
+  // The issue's properties, where each value is also written out.
+  await page.goto(`/i/${urgent}`);
+  const props = page.getByTestId('issue-properties');
+  await expect(props.getByTestId('status-picker')).toHaveAttribute('title', /^Status: \S/);
+  await expect(props.getByTestId('assignee-picker')).toHaveAttribute('title', /^Assignee: /);
+
+  // Read-only rows (the global view) too: the icon itself is named for assistive tech.
+  await page.goto('/issues');
+  await page.getByTestId('search').fill('Hover the icons');
+  const g = row(page, urgent);
+  await expect(g.getByTestId('priority-picker')).toHaveAttribute('title', 'Priority: Urgent');
+  await expect(g.getByRole('img', { name: 'Priority: Urgent' })).toBeVisible();
 });
