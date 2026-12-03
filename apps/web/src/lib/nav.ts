@@ -1,4 +1,4 @@
-import { goto, pushState } from '$app/navigation';
+import { goto, pushState, replaceState } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
 
@@ -47,4 +47,23 @@ export function shareUrl(path: string): string {
 /** Shallow routing: a history entry with page state but the same app URL (e.g. the issue peek panel). */
 export function pushPageState(state: App.PageState): void {
   pushState(HASH ? page.url.hash || '#/' : '', state);
+}
+
+/** Replaces the current history entry's page state, keeping the same app URL. */
+export function replacePageState(state: App.PageState): void {
+  replaceState(HASH ? page.url.hash || '#/' : '', state);
+}
+
+/**
+ * Shows an issue in the peek panel. The panel gets one history entry however many issues it shows in turn, so
+ * Back, or the panel's close button, closes it rather than stepping through the issues it showed.
+ */
+export function openPeek(key: string): void {
+  if (page.state.peek) replacePageState({ ...page.state, peek: key });
+  else pushPageState({ ...page.state, peek: key });
+}
+
+/** Closes the peek panel by leaving its history entry. */
+export function closePeek(): void {
+  if (page.state.peek) history.back();
 }

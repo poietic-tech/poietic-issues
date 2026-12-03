@@ -1,7 +1,7 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
   import { page } from '$app/state';
-  import { current, href, navigate, pushPageState, signInPath } from '$lib/nav.ts';
+  import { closePeek, current, href, navigate, openPeek, signInPath } from '$lib/nav.ts';
   import { createQuery } from '@tanstack/svelte-query';
   import type { View } from '../api.ts';
   import { useProjectData } from '../project-data.svelte.ts';
@@ -96,10 +96,7 @@
     clearSelection();
   });
   function open(key: string) {
-    pushPageState({ peek: key });
-  }
-  function closePeek() {
-    history.back();
+    openPeek(key);
   }
 
   // The peek panel's width (sm and up): dragged by its left border or moved with the arrow keys, remembered per browser.

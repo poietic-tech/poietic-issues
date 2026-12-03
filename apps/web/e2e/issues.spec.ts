@@ -365,3 +365,45 @@ test("new issues default to the project's repository, medium priority and the Ta
   });
   expect(cleared).toMatchObject({ priority: 0, repo: null, type: null });
 });
+
+test('the peek panel closes in one step after showing several issues', async ({ page }) => {
+  const tag = `Peek close ${Date.now()}`;
+  const first = await apiCreateIssue(page.request, { title: `${tag} first` });
+  const second = await apiCreateIssue(page.request, { title: `${tag} second` });
+  const panel = page.getByTestId('peek-panel');
+  const title = panel.getByTestId('issue-title');
+
+  for (const path of ['/p/ENG', `/issues?q=${encodeURIComponent(tag)}`]) {
+    await page.goto(path);
+    if (path === '/p/ENG') {
+      // The search reaches the URL after a debounce, and that navigation resets page state: let it land first.
+      await page.getByTestId('search').fill(tag);
+      await expect(page).toHaveURL(/[?&]v=/);
+    }
+    await expect(page.getByTestId('issue-count')).toHaveText('2 issues');
+    await row(page, first)
+      .getByRole('button', { name: `${tag} first` })
+      .click();
+    await expect(title).toHaveValue(`${tag} first`);
+    await row(page, second)
+      .getByRole('button', { name: `${tag} second` })
+      .click();
+    await expect(title).toHaveValue(`${tag} second`);
+
+    // The close button closes the panel, not step back to the issue it showed before.
+    await panel.getByRole('button', { name: 'Close' }).first().click();
+    await expect(panel).toBeHidden();
+    await expect(row(page, first)).toBeVisible();
+
+    // So does Back, after switching issues.
+    await row(page, first)
+      .getByRole('button', { name: `${tag} first` })
+      .click();
+    await row(page, second)
+      .getByRole('button', { name: `${tag} second` })
+      .click();
+    await expect(title).toHaveValue(`${tag} second`);
+    await page.goBack();
+    await expect(panel).toBeHidden();
+  }
+});
