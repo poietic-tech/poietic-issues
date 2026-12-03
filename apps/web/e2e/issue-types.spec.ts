@@ -66,3 +66,34 @@ test('adds, renames and deletes an issue type in project settings', async ({ pag
   await page.getByTestId('confirm-ok').click();
   await expect(section.getByLabel('Type name', { exact: true })).toHaveCount(3);
 });
+
+test("sets a project's default type in settings, and the create dialog starts with it", async ({
+  page,
+}) => {
+  await page.goto('/p/ENG/settings');
+  const picker = page.getByTestId('settings-types').getByTestId('settings-default-type');
+  await expect(picker).toContainText('No default');
+  await picker.click();
+  await page.getByRole('option', { name: 'Bug' }).click();
+  await expect(page.getByText('Default type saved')).toBeVisible();
+  await expect(picker).toContainText('Bug');
+
+  try {
+    await openList(page);
+    await page.keyboard.press('c');
+    const dialog = page.getByTestId('create-issue-dialog');
+    await expect(dialog.getByTestId('create-type')).toContainText('Bug');
+    await dialog.getByTestId('create-title').fill('Defaulted from settings');
+    await dialog.getByTestId('create-submit').click();
+    await expect(dialog).toBeHidden();
+    await page.getByTestId('issue-row').filter({ hasText: 'Defaulted from settings' }).click();
+    await expect(page.getByTestId('type-picker').first()).toContainText('Bug');
+  } finally {
+    // Other tests expect the seeded project's dialog to start with Task.
+    const res = await page.request.patch('/api/v1/projects/ENG', {
+      data: { defaultType: null },
+      headers: { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` },
+    });
+    expect(res.ok()).toBe(true);
+  }
+});

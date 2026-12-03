@@ -366,6 +366,7 @@ Edit a project
 | `-n, --name <name>` | name |
 | `--description <text>` | description |
 | `--visibility <visibility>` | public: anyone can read; private: members, holders of a group grant, and admins |
+| `--default-type <type>` | issue type new issues get when none is given (name or id), or none |
 | `--archive` | archive the project (admin) |
 | `--unarchive` | unarchive the project (admin) |
 

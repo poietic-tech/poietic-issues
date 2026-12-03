@@ -16,7 +16,7 @@ properties, the CLI's tables or a future GitHub mapping in the same way as statu
   position), rename and recolor, reorder and delete, with `issue_type.created/updated/deleted` events. Editors manage
   it, like statuses and labels.
 - **Optional on issues.** `issues.type_id` is nullable, and an issue has no type until one is set. There is no
-  default on create. Issues expose `typeId` and `type: { id, name, color } | null`, and take `type` (id or name, or
+  default on create (a project can now set one: ADR 0040). Issues expose `typeId` and `type: { id, name, color } | null`, and take `type` (id or name, or
   null) on create and update. A change is recorded in `issue.updated` as `type: { from, to }`.
 - **Defaults.** New projects start with Feature, Bug and Task. Migration 0011 seeds the same three into every
   existing project, leaving existing issues without a type.

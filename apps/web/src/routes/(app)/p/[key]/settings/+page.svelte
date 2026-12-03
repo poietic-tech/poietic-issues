@@ -272,7 +272,11 @@
         </form>
       </section>
 
-      <IssueTypesSettings projectKey={key} types={project.issueTypes} />
+      <IssueTypesSettings
+        projectKey={key}
+        types={project.issueTypes}
+        defaultTypeId={project.defaultTypeId}
+      />
 
       <section data-testid="settings-labels">
         <h2 class="mb-3 font-medium">Labels</h2>

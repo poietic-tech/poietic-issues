@@ -6243,6 +6243,11 @@ export interface components {
             visibility: components["schemas"]["ProjectVisibility"];
             repos: components["schemas"]["ProjectRepo"][];
             /**
+             * @description The issue type a new issue gets when its creator gives none, or null for no type. Cleared when the type is deleted.
+             * @example typ_01h455vb4pex5vsknk084sn02q
+             */
+            defaultTypeId: string | null;
+            /**
              * Format: date-time
              * @description ISO-8601 UTC timestamp.
              * @example 2026-09-26T13:49:00.123Z
@@ -6302,6 +6307,11 @@ export interface components {
             description?: string;
             archived?: boolean;
             visibility?: components["schemas"]["ProjectVisibility"];
+            /**
+             * @description The default issue type for new issues: one of the project's types (id or name, case-insensitive), or null for none.
+             * @example Task
+             */
+            defaultType?: string | null;
         };
         JsonSchema: {
             [key: string]: unknown;
@@ -6731,7 +6741,7 @@ export interface components {
              */
             status?: string;
             /**
-             * @description Defaults to no type.
+             * @description Defaults to the project's default type (`defaultTypeId`), or no type when it has none. Null for no type.
              * @example Bug
              */
             type?: string | null;

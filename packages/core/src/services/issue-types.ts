@@ -9,8 +9,9 @@ import {
 import { nowIso, type ServiceContext } from '../context.ts';
 import { conflict, isUniqueViolation, notFound, parseInput, validationError } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
-import { toIssueType } from '../mappers.ts';
+import { toIssueType, toProject } from '../mappers.ts';
 import { getIssueTypeRow, getProjectRow, requireProjectId } from '../refs.ts';
+import { reposOf } from './repos.ts';
 
 /** The types every new project starts with (ADR 0035). They are fully editable afterwards. */
 export const DEFAULT_ISSUE_TYPES: ReadonlyArray<{ name: string; color: string }> = [
@@ -183,6 +184,7 @@ export async function deleteIssueType(
       }))
       .where('type_id', '=', row.id)
       .execute();
+    await moveProjectDefault(tx, ctx, row.project_id, row.id, targetId);
     await tx.deleteFrom('issue_types').where('id', '=', row.id).execute();
     await compactPositions(tx, row.project_id);
     const issueType = toIssueType(row);
@@ -191,6 +193,39 @@ export async function deleteIssueType(
       data: { issueType },
     });
     return issueType;
+  });
+}
+
+/**
+ * When the deleted type was the project's default, the default follows its issues: to `targetId`, or to none
+ * (ADR 0040). Done here rather than left to the foreign key's `set null`, so it is recorded as `project.updated`.
+ */
+async function moveProjectDefault(
+  tx: Tx,
+  ctx: ServiceContext,
+  projectId: string,
+  deletedId: string,
+  targetId: string | null,
+): Promise<void> {
+  const project = await tx
+    .selectFrom('projects')
+    .selectAll()
+    .where('id', '=', projectId)
+    .executeTakeFirstOrThrow();
+  if (project.default_type_id !== deletedId) return;
+  const updated = await tx
+    .updateTable('projects')
+    .set({ default_type_id: targetId, updated_at: nowIso(ctx) })
+    .where('id', '=', projectId)
+    .returningAll()
+    .executeTakeFirstOrThrow();
+  const repos = (await reposOf(tx, [projectId])).get(projectId) ?? [];
+  await recordEvent(tx, ctx, 'project.updated', {
+    projectId,
+    data: {
+      project: toProject(updated, repos),
+      changes: { defaultTypeId: { from: deletedId, to: targetId } },
+    },
   });
 }
 

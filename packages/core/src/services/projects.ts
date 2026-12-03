@@ -22,7 +22,7 @@ import { conflict, isUniqueViolation, parseInput } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toProject, toStatus } from '../mappers.ts';
 import { requireAdmin } from '../permissions.ts';
-import { getProjectRow } from '../refs.ts';
+import { getIssueTypeRow, getProjectRow } from '../refs.ts';
 import { createDefaultIssueTypes } from './issue-types.ts';
 import { reposOf } from './repos.ts';
 
@@ -102,6 +102,7 @@ export async function createProject(
           created_at: now,
           updated_at: now,
           archived_at: null,
+          default_type_id: null,
         })
         .returningAll()
         .executeTakeFirstOrThrow();
@@ -168,7 +169,14 @@ export async function updateProject(
   return withWriteTx(ctx.db, async (tx) => {
     const needsManage =
       patch.name !== undefined || patch.description !== undefined || patch.visibility !== undefined;
+    // The default type is part of managing the project's types, which editors do (ADR 0040).
     const row = await getProjectRow(ctx, tx, ref, needsManage ? 'manage' : 'write');
+    const defaultTypeId =
+      patch.defaultType === undefined
+        ? undefined
+        : patch.defaultType === null
+          ? null
+          : (await getIssueTypeRow(tx, row.id, patch.defaultType)).id;
     const repos = (await reposOf(tx, [row.id])).get(row.id) ?? [];
     const before = toProject(row, repos);
     const now = nowIso(ctx);
@@ -181,13 +189,20 @@ export async function updateProject(
         ...(patch.archived !== undefined && {
           archived_at: patch.archived ? (row.archived_at ?? now) : null,
         }),
+        ...(defaultTypeId !== undefined && { default_type_id: defaultTypeId }),
         updated_at: now,
       })
       .where('id', '=', row.id)
       .returningAll()
       .executeTakeFirstOrThrow();
     const project = toProject(updated, repos);
-    const changes = diff(before, project, ['name', 'description', 'visibility', 'archivedAt']);
+    const changes = diff(before, project, [
+      'name',
+      'description',
+      'visibility',
+      'archivedAt',
+      'defaultTypeId',
+    ]);
     if (Object.keys(changes).length > 0)
       await recordEvent(tx, ctx, 'project.updated', {
         projectId: project.id,

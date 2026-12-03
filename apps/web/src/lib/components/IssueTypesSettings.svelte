@@ -7,13 +7,23 @@
   import { btn, input } from '../styles.ts';
   import { toast } from '../toast.svelte.ts';
   import ColorInput from './ColorInput.svelte';
+  import Select from './Select.svelte';
   import SortableList from './SortableList.svelte';
 
-  /** Settings section for a project's issue types (ADR 0035): rename, recolor, reorder, add and delete. */
-  let { projectKey, types }: { projectKey: string; types: IssueType[] } = $props();
+  /**
+   * Settings section for a project's issue types (ADR 0036): rename, recolor, reorder, add and delete, and the
+   * project's default type (ADR 0040).
+   */
+  let {
+    projectKey,
+    types,
+    defaultTypeId,
+  }: { projectKey: string; types: IssueType[]; defaultTypeId: string | null } = $props();
   const qc = useQueryClient();
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: keys.issueTypes(projectKey) });
+    // Deleting the default type clears or moves the project's default.
+    void qc.invalidateQueries({ queryKey: keys.project(projectKey) });
     void qc.invalidateQueries({ queryKey: keys.issueLists(projectKey) });
     void qc.invalidateQueries({ queryKey: ['issue'] });
   };
@@ -59,6 +69,24 @@
         call(api.DELETE('/issue-types/{id}', { params: { path: { id: t.id }, query: {} } })),
         `Deleted “${t.name}”`,
       );
+  }
+
+  async function setDefault(value: string) {
+    try {
+      await call(
+        api.PATCH('/projects/{project}', {
+          params: { path: { project: projectKey } },
+          body: { defaultType: value || null },
+        }),
+      );
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: keys.project(projectKey) }),
+        qc.invalidateQueries({ queryKey: keys.projects }),
+      ]);
+      toast('Default type saved', 'success');
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    }
   }
 
   let draft = $state({ name: '', color: '#8a8f98' });
@@ -121,4 +149,22 @@
     />
     <button class={btn.primary} disabled={!draft.name.trim()}>Add type</button>
   </form>
+  <div class="mt-4">
+    <span class="mb-1 block text-xs font-medium text-fg-muted">Default type</span>
+    <Select
+      value={defaultTypeId && types.some((t) => t.id === defaultTypeId) ? defaultTypeId : ''}
+      items={[
+        { value: '', label: 'No default', hint: 'new issues start as Task, if there is one' },
+        ...types.map((t) => ({ value: t.id, label: t.name })),
+      ]}
+      onchange={setDefault}
+      label="Default type"
+      testid="settings-default-type"
+      class="w-64"
+    />
+    <p class="mt-1 text-xs text-fg-muted">
+      The type new issues start with. Issues created through the API or CLI without a type get it
+      too.
+    </p>
+  </div>
 </section>

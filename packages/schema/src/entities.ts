@@ -154,6 +154,11 @@ export const ProjectSchema = z
     description: z.string(),
     visibility: ProjectVisibilitySchema,
     repos: z.array(ProjectRepoSchema),
+    defaultTypeId: z.string().nullable().meta({
+      description:
+        'The issue type a new issue gets when its creator gives none, or null for no type. Cleared when the type is deleted.',
+      example: 'typ_01h455vb4pex5vsknk084sn02q',
+    }),
     createdAt: TimestampSchema,
     updatedAt: TimestampSchema,
     archivedAt: TimestampSchema.nullable(),
@@ -182,6 +187,11 @@ export const UpdateProjectInputSchema = z
     description: z.string().max(10_000),
     archived: z.boolean(),
     visibility: ProjectVisibilitySchema,
+    defaultType: z.string().nullable().meta({
+      description:
+        "The default issue type for new issues: one of the project's types (id or name, case-insensitive), or null for none.",
+      example: 'Task',
+    }),
   })
   .partial()
   .meta({ id: 'UpdateProjectInput' });
@@ -474,7 +484,10 @@ export const CreateIssueInputSchema = z
     status: issueWritable.status
       .optional()
       .meta({ description: 'Defaults to the first backlog/unstarted status.' }),
-    type: issueWritable.type.optional().meta({ description: 'Defaults to no type.' }),
+    type: issueWritable.type.optional().meta({
+      description:
+        "Defaults to the project's default type (`defaultTypeId`), or no type when it has none. Null for no type.",
+    }),
     assignee: issueWritable.assignee.optional(),
     parent: issueWritable.parent.optional(),
     repo: issueWritable.repo.optional(),
