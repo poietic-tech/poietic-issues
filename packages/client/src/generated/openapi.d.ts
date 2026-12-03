@@ -2741,6 +2741,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List issues across projects
+         * @description Same as listing a project, over every project the caller can read (signed-out visitors: public projects). Names in filters (statuses, labels, types) match in any readable project.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Status names or ids, comma-separated. */
+                    status?: string;
+                    statusCategory?: string;
+                    /** @description Issue type names or ids, or `none`. */
+                    type?: string;
+                    /** @description Handles or ids; `me`, `none`. */
+                    assignee?: string;
+                    creator?: string;
+                    /** @description Issues having any of these labels. */
+                    label?: string;
+                    priority?: string;
+                    /** @description Parent issue key/id, or `none`. */
+                    parent?: string;
+                    /** @description Text search in key, title and description. */
+                    q?: string;
+                    /** @description JSON-encoded IssueFilter, ANDed with the other parameters. */
+                    filter?: string;
+                    /** @description Comma-separated fields, `-` for descending. */
+                    sort?: string;
+                    /** @description Page size (1–200, default 50). */
+                    limit?: number;
+                    /** @description Opaque cursor from a previous `nextCursor`. */
+                    cursor?: string;
+                    /** @description Trashed issues are included only for projects the caller can write in; for other projects this is ignored. */
+                    includeDeleted?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of issues */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IssuePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/issues/{issue}": {
         parameters: {
             query?: never;

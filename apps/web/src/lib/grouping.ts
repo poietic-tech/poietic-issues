@@ -171,6 +171,12 @@ export function groupIssues(
         .sort((a, b) => a.localeCompare(b))
         .map((n) => group(n, { kind: 'plain', label: n }, (i) => i.repo === n)),
     ];
+  } else if (groupBy === 'project') {
+    // Cross-project lists (the global view): one group per project key, alphabetically.
+    const projectOf = (i: Issue) => i.key.split('-')[0]!;
+    groups = [...new Set(issues.map(projectOf))]
+      .sort((a, b) => a.localeCompare(b))
+      .map((k) => group(k, { kind: 'plain', label: k }, (i) => projectOf(i) === k));
   } else if (groupBy.startsWith('cf:')) {
     groups = customFieldGroups(issues, groupBy.slice(3), project);
   } else {

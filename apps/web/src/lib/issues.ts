@@ -8,7 +8,7 @@ import {
   type UpdateIssueInput,
 } from './api.ts';
 import { createEditQueue } from './issue-edits.ts';
-import { keys } from './queries.ts';
+import { issueListsOf, keys } from './queries.ts';
 import { toast } from './toast.svelte.ts';
 
 export const projectKeyOf = (issueKey: string) => issueKey.split('-')[0]!;
@@ -16,9 +16,7 @@ export const projectKeyOf = (issueKey: string) => issueKey.split('-')[0]!;
 /** Writes an issue snapshot into the detail cache and every cached list that contains it. */
 export function upsertIssue(qc: QueryClient, issue: Issue) {
   qc.setQueryData(keys.issue(issue.key), issue);
-  for (const [key, list] of qc.getQueriesData<Issue[]>({
-    queryKey: keys.issueLists(projectKeyOf(issue.key)),
-  })) {
+  for (const [key, list] of qc.getQueriesData<Issue[]>(issueListsOf(projectKeyOf(issue.key)))) {
     if (list?.some((i) => i.id === issue.id))
       qc.setQueryData(
         key,
@@ -36,7 +34,7 @@ export function upsertIssue(qc: QueryClient, issue: Issue) {
 
 function snapshot(qc: QueryClient, issue: Issue) {
   const detail = qc.getQueryData<Issue>(keys.issue(issue.key));
-  const lists = qc.getQueriesData<Issue[]>({ queryKey: keys.issueLists(projectKeyOf(issue.key)) });
+  const lists = qc.getQueriesData<Issue[]>(issueListsOf(projectKeyOf(issue.key)));
   return () => {
     qc.setQueryData(keys.issue(issue.key), detail);
     for (const [key, data] of lists) qc.setQueryData(key, data);
@@ -45,7 +43,7 @@ function snapshot(qc: QueryClient, issue: Issue) {
 
 function afterChange(qc: QueryClient, issue: Issue) {
   void qc.invalidateQueries({ queryKey: keys.activity(issue.key) });
-  void qc.invalidateQueries({ queryKey: keys.issueLists(projectKeyOf(issue.key)) });
+  void qc.invalidateQueries(issueListsOf(projectKeyOf(issue.key)));
   if (issue.parent) void qc.invalidateQueries({ queryKey: keys.children(issue.parent.key) });
 }
 

@@ -6387,6 +6387,177 @@
         }
       }
     },
+    "/issues": {
+      "get": {
+        "tags": [
+          "Issues"
+        ],
+        "summary": "List issues across projects",
+        "description": "Same as listing a project, over every project the caller can read (signed-out visitors: public projects). Names in filters (statuses, labels, types) match in any readable project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Status names or ids, comma-separated.",
+              "example": "Todo,In Progress"
+            },
+            "required": false,
+            "description": "Status names or ids, comma-separated.",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "started"
+            },
+            "required": false,
+            "name": "statusCategory",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Issue type names or ids, or `none`.",
+              "example": "Bug,Task"
+            },
+            "required": false,
+            "description": "Issue type names or ids, or `none`.",
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Handles or ids; `me`, `none`.",
+              "example": "me,none"
+            },
+            "required": false,
+            "description": "Handles or ids; `me`, `none`.",
+            "name": "assignee",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "creator",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Issues having any of these labels.",
+              "example": "bug"
+            },
+            "required": false,
+            "description": "Issues having any of these labels.",
+            "name": "label",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "1,2"
+            },
+            "required": false,
+            "name": "priority",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Parent issue key/id, or `none`.",
+              "example": "ENG-1"
+            },
+            "required": false,
+            "description": "Parent issue key/id, or `none`.",
+            "name": "parent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Text search in key, title and description."
+            },
+            "required": false,
+            "description": "Text search in key, title and description.",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "JSON-encoded IssueFilter, ANDed with the other parameters."
+            },
+            "required": false,
+            "description": "JSON-encoded IssueFilter, ANDed with the other parameters.",
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated fields, `-` for descending.",
+              "example": "-updatedAt"
+            },
+            "required": false,
+            "description": "Comma-separated fields, `-` for descending.",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Page size (1–200, default 50)."
+            },
+            "required": false,
+            "description": "Page size (1–200, default 50).",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous `nextCursor`."
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Trashed issues are included only for projects the caller can write in; for other projects this is ignored."
+            },
+            "required": false,
+            "description": "Trashed issues are included only for projects the caller can write in; for other projects this is ignored.",
+            "name": "includeDeleted",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/issues/{issue}": {
       "get": {
         "tags": [

@@ -2,6 +2,7 @@
   import { asset } from '$app/paths';
   import { useQueryClient } from '@tanstack/svelte-query';
   import KanbanSquare from '@lucide/svelte/icons/square-kanban';
+  import Layers from '@lucide/svelte/icons/layers';
   import List from '@lucide/svelte/icons/list';
   import LogIn from '@lucide/svelte/icons/log-in';
   import LogOut from '@lucide/svelte/icons/log-out';
@@ -37,6 +38,8 @@
   const logout = () => signOut(qc);
 
   const path = $derived(current().path);
+  /** The global view belongs to no project: none is shown as current. */
+  const global = $derived(path === '/issues');
   const wide = new MediaQuery('min-width: 768px');
   const isAdmin = $derived(isAdminMe(me));
   const access = $derived(projects.find((p) => p.key === currentProject)?.myAccess);
@@ -90,6 +93,9 @@
   {/if}
 
   <div class="flex-1 overflow-y-auto px-2">
+    <a href={href('/issues')} class={link(path === '/issues')} data-testid="nav-all-issues"
+      ><Layers size={14} /> All issues</a
+    >
     <div class="flex items-center px-2 pt-2 pb-1">
       <p class="text-xs font-medium text-fg-subtle">Projects</p>
       {#if isAdmin}
@@ -104,14 +110,18 @@
     </div>
     {#each projects as p (p.id)}
       <div class="mb-1">
-        <a href={href(`/p/${p.key}`)} class={link(false)} class:!text-fg={p.key === currentProject}>
+        <a
+          href={href(`/p/${p.key}`)}
+          class={link(false)}
+          class:!text-fg={p.key === currentProject && !global}
+        >
           <span
             class="inline-flex size-5 items-center justify-center rounded bg-bg-muted font-mono text-[10px] font-semibold"
             >{p.key.slice(0, 3)}</span
           >
           <span class="truncate">{p.name}</span>
         </a>
-        {#if p.key === currentProject}
+        {#if p.key === currentProject && !global}
           <div class="ml-4 border-l border-border pl-2">
             <a href={href(`/p/${p.key}`)} class={link(path === `/p/${p.key}`)}
               ><List size={14} /> Issues</a

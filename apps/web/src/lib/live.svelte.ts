@@ -9,7 +9,7 @@ import {
 import { type Issue, ownRequestIds, type TrackerEvent } from './api.ts';
 import { projectKeyOf } from './issues.ts';
 import { invalidate } from './refresh.ts';
-import { type IssueListQuery, isSignedIn, keys, type Me } from './queries.ts';
+import { type IssueListQuery, isSignedIn, issueListsOf, keys, type Me } from './queries.ts';
 
 /** Connection state, shown in the UI. */
 export const live = $state({ connected: false });
@@ -28,9 +28,7 @@ export function applyIssueSnapshot(
   registry = new FieldRegistry(),
 ) {
   qc.setQueryData(keys.issue(issue.key), issue);
-  for (const [key, list] of qc.getQueriesData<Issue[]>({
-    queryKey: keys.issueLists(projectKeyOf(issue.key)),
-  })) {
+  for (const [key, list] of qc.getQueriesData<Issue[]>(issueListsOf(projectKeyOf(issue.key)))) {
     if (!list) continue;
     const query = key[2] as IssueListQuery | undefined;
     if (!query) continue;
@@ -50,9 +48,7 @@ export function applyIssueSnapshot(
  * a snapshot to apply: a reader's tombstone, or a permanent delete.
  */
 export function removeIssue(qc: QueryClient, issue: IssueRef) {
-  for (const [key, list] of qc.getQueriesData<Issue[]>({
-    queryKey: keys.issueLists(projectKeyOf(issue.key)),
-  })) {
+  for (const [key, list] of qc.getQueriesData<Issue[]>(issueListsOf(projectKeyOf(issue.key)))) {
     if (list?.some((i) => i.id === issue.id))
       qc.setQueryData(
         key,

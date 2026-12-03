@@ -53,6 +53,7 @@ Lists return `{ "data": [...], "nextCursor": "…" | null }`. Pass `cursor=<next
 
 - **Operators:** `eq neq in nin gt gte lt lte isNull contains`. `none` / `null` in a list means "empty".
 - **Structured search:** `POST /issues/search` takes `{ project?, filter, sort, limit, cursor }`. Omit `project` to search every project.
+- **Across projects:** `GET /issues` takes the same parameters as a project's listing, over every project you can read (signed out: public projects).
 - **Filter semantics:** conditions are ANDed. `in` gives OR within a field. Labels and multi-selects use "has" semantics.
 - **Sortable fields:** `rank` (board order), `priority` (urgent first, none last), `createdAt`, `updatedAt`, `dueDate` and `estimate` (nulls last), `title`, `key`.
 
