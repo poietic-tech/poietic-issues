@@ -926,6 +926,13 @@
           "takesValue": true
         },
         {
+          "flags": "--default-type <type>",
+          "name": "defaultType",
+          "description": "issue type new issues get when none is given (name or id), or none",
+          "required": false,
+          "takesValue": true
+        },
+        {
           "flags": "--archive",
           "name": "archive",
           "description": "archive the project (admin)",

@@ -621,6 +621,14 @@
               "$ref": "#/components/schemas/ProjectRepo"
             }
           },
+          "defaultTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The issue type a new issue gets when its creator gives none, or null for no type. Cleared when the type is deleted.",
+            "example": "typ_01h455vb4pex5vsknk084sn02q"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -659,6 +667,7 @@
           "description",
           "visibility",
           "repos",
+          "defaultTypeId",
           "createdAt",
           "updatedAt",
           "archivedAt",
@@ -755,6 +764,14 @@
           },
           "visibility": {
             "$ref": "#/components/schemas/ProjectVisibility"
+          },
+          "defaultType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The default issue type for new issues: one of the project's types (id or name, case-insensitive), or null for none.",
+            "example": "Task"
           }
         }
       },
@@ -1771,7 +1788,7 @@
               "string",
               "null"
             ],
-            "description": "Defaults to no type.",
+            "description": "Defaults to the project's default type (`defaultTypeId`), or no type when it has none. Null for no type.",
             "example": "Bug"
           },
           "priority": {

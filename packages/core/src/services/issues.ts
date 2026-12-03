@@ -348,7 +348,13 @@ export async function createIssue(
     const status = data.status
       ? await getStatusRow(tx, project.id, data.status)
       : await defaultStatus(tx, project.id);
-    const typeId = data.type ? (await getIssueTypeRow(tx, project.id, data.type)).id : null;
+    // An omitted type is the project's default (ADR 0040); an explicit null is no type.
+    const typeId =
+      data.type === undefined
+        ? project.default_type_id
+        : data.type
+          ? (await getIssueTypeRow(tx, project.id, data.type)).id
+          : null;
     const assigneeId = await resolveAssignee(ctx, tx, data.assignee ?? null);
     const parentId = await resolveParent(ctx, tx, { projectId: project.id }, data.parent ?? null);
     const repoId = await resolveRepoId(tx, project.id, data.repo ?? null);

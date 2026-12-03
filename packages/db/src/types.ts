@@ -60,6 +60,8 @@ export interface ProjectsTable {
   created_at: Timestamp;
   updated_at: Timestamp;
   archived_at: Timestamp | null;
+  /** The issue type new issues get when none is given; null for none (ADR 0040). */
+  default_type_id: string | null;
 }
 
 export interface ProjectMembersTable {

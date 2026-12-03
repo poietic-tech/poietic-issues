@@ -56,6 +56,7 @@ export function toProject(r: Row<'projects'>, repos: ProjectRepo[] = []): Projec
     description: r.description,
     visibility: r.visibility,
     repos,
+    defaultTypeId: r.default_type_id,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     archivedAt: r.archived_at,

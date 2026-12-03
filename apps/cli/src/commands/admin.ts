@@ -1,7 +1,7 @@
 import type { ApiClient, Schemas } from '@poietic-tech/issues-client';
 import type { Command } from 'commander';
 import { CliError, usage } from '../errors.ts';
-import { readJsonArg } from '../tree/args.ts';
+import { nullable, readJsonArg } from '../tree/args.ts';
 import type { CommandRuntime, Tree } from '../tree/runtime.ts';
 import { registerMembers, registerRepo, visibilityOption } from './members.ts';
 
@@ -148,12 +148,17 @@ export function registerProject(parent: Command, tree: Tree): Command {
         'public: anyone can read; private: members, holders of a group grant, and admins',
       ),
     )
+    .option(
+      '--default-type <type>',
+      'issue type new issues get when none is given (name or id), or none',
+    )
     .option('--archive', 'archive the project (admin)')
     .option('--unarchive', 'unarchive the project (admin)')
     .action(
       act(async (rt, [ref], o) => {
         const api = await rt.api();
         const body: Schemas['UpdateProjectInput'] = pick(o, ['name', 'description', 'visibility']);
+        if (o.defaultType !== undefined) body.defaultType = nullable(String(o.defaultType));
         if (o.archive) body.archived = true;
         if (o.unarchive) body.archived = false;
         rt.out.item(

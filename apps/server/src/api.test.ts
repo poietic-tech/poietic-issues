@@ -116,6 +116,28 @@ describe(`HTTP API (${testDialect()})`, () => {
     expect((await call('GET', '/users/me', { token: memberToken })).body.handle).toBe('member');
   });
 
+  it("sets a project's default issue type and applies it to new issues", async () => {
+    expect(
+      (await call('POST', '/projects', { body: { key: 'DFT', name: 'Default' } })).status,
+    ).toBe(201);
+    expect((await call('GET', '/projects/DFT')).body.defaultTypeId).toBeNull();
+    const patched = await call('PATCH', '/projects/DFT', { body: { defaultType: 'bug' } });
+    expect(patched.status).toBe(200);
+    const types = (await call('GET', '/projects/DFT/issue-types')).body.data as {
+      id: string;
+      name: string;
+    }[];
+    expect(patched.body.defaultTypeId).toBe(types.find((x) => x.name === 'Bug')!.id);
+    const created = await call('POST', '/projects/DFT/issues', { body: { title: 'typed' } });
+    expect(created.body.type).toMatchObject({ name: 'Bug' });
+    const none = await call('POST', '/projects/DFT/issues', { body: { title: 'x', type: null } });
+    expect(none.body.type).toBeNull();
+    const bad = await call('PATCH', '/projects/DFT', { body: { defaultType: 'Epic' } });
+    expect(bad.status).toBe(404);
+    const cleared = await call('PATCH', '/projects/DFT', { body: { defaultType: null } });
+    expect(cleared.body.defaultTypeId).toBeNull();
+  });
+
   it('validates input with field-level errors', async () => {
     const res = await call('POST', '/projects/API/issues', { body: { title: '', priority: 9 } });
     expect(res.status).toBe(400);

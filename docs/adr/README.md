@@ -43,3 +43,4 @@ Short records of decisions that constrain future work. Copy `0000-template.md`, 
 | [0037](0037-attachments-in-artifacts.md)                 | Attachments can be stored in artifacts.poietic.tech                    | Accepted                                  |
 | [0038](0038-unknown-handle-refreshes-the-directory.md)   | An unknown handle refreshes the directory once                         | Accepted                                  |
 | [0039](0039-global-issue-view.md)                        | A global view lists issues across projects                             | Accepted                                  |
+| [0040](0040-project-default-issue-type.md)               | A project can set a default issue type                                 | Accepted                                  |

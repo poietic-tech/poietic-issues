@@ -12,6 +12,7 @@ import { migration0008 } from './migrations/0008_webhook_payload.ts';
 import { migration0009 } from './migrations/0009_session_groups.ts';
 import { migration0010 } from './migrations/0010_project_group_grants.ts';
 import { migration0011 } from './migrations/0011_issue_types.ts';
+import { migration0012 } from './migrations/0012_project_default_type.ts';
 
 /**
  * All migrations, in order. Migrations are registered in code (not discovered from the filesystem)
@@ -30,6 +31,7 @@ function allMigrations(dialect: Dialect): Record<string, Migration> {
     '0009_session_groups': migration0009(dialect),
     '0010_project_group_grants': migration0010(dialect),
     '0011_issue_types': migration0011(dialect),
+    '0012_project_default_type': migration0012(dialect),
   };
 }
 
