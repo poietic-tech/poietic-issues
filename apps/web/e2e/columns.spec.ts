@@ -47,28 +47,35 @@ test('resizes a column by dragging or with the keyboard, and remembers it', asyn
   const handle = page.getByRole('separator', { name: 'Resize Labels column' });
   const start = (await cell.boundingBox())!;
 
-  // Drag the right edge 60px to the right: the column, and every row's cell, grows by as much.
+  // Labels sits right of the flexible title, so its handle is on its left edge. Drag it 60px left: the
+  // column, and every row's cell, grows by as much, and the divider stays under the pointer.
   const grip = (await handle.boundingBox())!;
+  expect(grip.x + grip.width / 2).toBeLessThan(start.x);
   const y = grip.y + grip.height / 2;
   await page.mouse.move(grip.x + grip.width / 2, y);
   await page.mouse.down();
-  await page.mouse.move(grip.x + grip.width / 2 + 60, y, { steps: 5 });
+  await page.mouse.move(grip.x + grip.width / 2 - 60, y, { steps: 5 });
   await page.mouse.up();
   const dragged = Math.round(start.width + 60);
   await expect.poll(async () => Math.round((await cell.boundingBox())!.width)).toBe(dragged);
+  expect(Math.round((await handle.boundingBox())!.x)).toBe(Math.round(grip.x - 60));
+  expect(Math.round((await cell.boundingBox())!.x + (await cell.boundingBox())!.width)).toBe(
+    Math.round(start.x + start.width),
+  );
   await expect(handle).toHaveAttribute('aria-valuenow', String(dragged));
   const rowCell = page.getByTestId('issue-row').first().locator('[data-field="labels"]');
   expect(Math.round((await rowCell.boundingBox())!.width)).toBe(dragged);
   // A drag doesn't sort.
   await expect(page).not.toHaveURL(/[?&]v=/);
 
-  // The keyboard resizes too, never below the minimum, and the width survives a reload.
+  // The keyboard moves the divider too (right narrows this column), never below the minimum, and the
+  // width survives a reload.
   await handle.focus();
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowRight');
   await expect(handle).toHaveAttribute('aria-valuenow', String(dragged - 16));
   await page.keyboard.press('Home');
   await expect(handle).toHaveAttribute('aria-valuenow', '32');
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
   await expect(handle).toHaveAttribute('aria-valuenow', '48');
   await page.reload();
   await expect.poll(async () => Math.round((await cell.boundingBox())!.width)).toBe(48);

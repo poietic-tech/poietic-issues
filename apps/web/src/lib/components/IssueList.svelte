@@ -33,7 +33,9 @@
   /**
    * Issue list with configurable columns (field registry keys) and optional grouping. Every row and the
    * header share one CSS grid template, so columns line up regardless of their content. With `onsort`, clicking
-   * a header the server can sort by sorts by it; every column but the title is resized by its header's right edge.
+   * a header the server can sort by sorts by it; every column but the title is resized by its header's edge next to
+   * the title. The title takes up the slack, so a column right of it widens leftward: its handle sits on its left edge
+   * and moves with the pointer.
    */
   let {
     issues,
@@ -116,6 +118,8 @@
     widths = clamped === undefined ? rest : { ...rest, [field]: clamped };
     if (save) saveColumnWidths(widths);
   }
+  /** Columns after the flexible title grow leftward, so their handle is on the left and dragging left widens them. */
+  const growsLeft = (field: string) => field !== 'key';
   function startResize(e: PointerEvent, field: string) {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -127,7 +131,8 @@
     const startWidth = cell.getBoundingClientRect().width;
     const startX = e.clientX;
     resizing = field;
-    const move = (ev: PointerEvent) => setWidth(field, startWidth + ev.clientX - startX);
+    const sign = growsLeft(field) ? -1 : 1;
+    const move = (ev: PointerEvent) => setWidth(field, startWidth + sign * (ev.clientX - startX));
     const end = () => {
       resizing = null;
       saveColumnWidths(widths);
@@ -142,10 +147,13 @@
   function resizeByKey(e: KeyboardEvent, field: string) {
     const cell = (e.currentTarget as HTMLElement).parentElement;
     const now = widths[field] ?? cell?.getBoundingClientRect().width ?? COLUMN_MIN;
+    // The arrows move the divider, so they mirror for a handle on the left edge.
+    const wider = growsLeft(field) ? 'ArrowLeft' : 'ArrowRight';
+    const narrower = growsLeft(field) ? 'ArrowRight' : 'ArrowLeft';
     const next =
-      e.key === 'ArrowRight'
+      e.key === wider
         ? now + COLUMN_STEP
-        : e.key === 'ArrowLeft'
+        : e.key === narrower
           ? now - COLUMN_STEP
           : e.key === 'Home'
             ? COLUMN_MIN
@@ -218,7 +226,9 @@
         aria-valuemax={COLUMN_MAX}
         tabindex="0"
         title="Drag to resize; double-click to reset"
-        class="absolute -inset-y-1.5 -right-2.5 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-fg-subtle/40 after:transition-colors hover:after:w-0.5 hover:after:bg-accent focus-visible:after:bg-accent data-[resizing]:after:bg-accent"
+        class="absolute -inset-y-1.5 {growsLeft(field)
+          ? '-left-2.5'
+          : '-right-2.5'} z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-fg-subtle/40 after:transition-colors hover:after:w-0.5 hover:after:bg-accent focus-visible:after:bg-accent data-[resizing]:after:bg-accent"
         data-resizing={resizing === field || undefined}
         data-testid="column-resize"
         onpointerdown={(e) => startResize(e, field)}
