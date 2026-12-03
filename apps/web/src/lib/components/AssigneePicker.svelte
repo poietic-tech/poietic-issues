@@ -3,6 +3,7 @@
   import { useQueryClient } from '@tanstack/svelte-query';
   import type { Issue, User } from '../api.ts';
   import { editIssue } from '../issues.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import Avatar from './Avatar.svelte';
   import Picker from './Picker.svelte';
 
@@ -13,6 +14,17 @@
     readonly = false,
   }: { issue: Issue; users: User[]; showLabel?: boolean; readonly?: boolean } = $props();
   const qc = useQueryClient();
+  const tip = $derived(
+    fieldTooltip(
+      'Assignee',
+      issue.assignee
+        ? formatActor({
+            ...issue.assignee,
+            name: `${issue.assignee.name} (@${issue.assignee.handle})`,
+          })
+        : 'Unassigned',
+    ),
+  );
   const NONE = '__none__';
   const items = $derived([
     { value: NONE, label: 'No assignee', user: null },
@@ -50,11 +62,12 @@
   selected={[issue.assigneeId ?? NONE]}
   onselect={select}
   triggerLabel="Change assignee"
+  title={tip}
   testid="assignee-picker"
   {readonly}
 >
   {#snippet trigger()}
-    <Avatar user={issue.assignee} />
+    <Avatar user={issue.assignee} field="Assignee" decorative={showLabel} />
     {#if showLabel}<span class="truncate {issue.assignee ? '' : 'text-fg-subtle'}"
         >{issue.assignee ? formatActor(issue.assignee) : 'Unassigned'}</span
       >{/if}

@@ -3,6 +3,8 @@
   import Plus from '@lucide/svelte/icons/plus';
   import type { Issue } from '../api.ts';
   import { projectKeyOf } from '../issues.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import { fetchers, keys } from '../queries.ts';
   import { openCreateIssue } from '../ui.svelte.ts';
   import StatusIcon from './StatusIcon.svelte';
@@ -57,8 +59,14 @@
             class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-bg-hover"
             onclick={() => onopen(child.key)}
           >
-            <StatusIcon category={child.status.category} color={child.status.color} />
-            <span class="font-mono text-xs text-fg-subtle">{child.key}</span>
+            <StatusIcon
+              category={child.status.category}
+              color={child.status.color}
+              label={fieldTooltip('Status', child.status.name)}
+            />
+            <span class="font-mono text-xs text-fg-subtle" title={issueTip(child.key, child.title)}
+              >{child.key}</span
+            >
             <span class="truncate">{child.title}</span>
           </button>
         </li>

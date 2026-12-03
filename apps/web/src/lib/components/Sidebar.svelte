@@ -15,6 +15,7 @@
   import type { Project } from '../api.ts';
   import { live } from '../live.svelte.ts';
   import { current, href } from '../nav.ts';
+  import { projectTip } from '../project-directory.svelte.ts';
   import { canWrite, isAdmin as isAdminMe, isSignedIn, type Me } from '../queries.ts';
   import { signOut } from '../session.ts';
   import { applyTheme } from '../theme.ts';
@@ -113,6 +114,7 @@
         <a
           href={href(`/p/${p.key}`)}
           class={link(false)}
+          title={projectTip(p.key)}
           class:!text-fg={p.key === currentProject && !global}
         >
           <span

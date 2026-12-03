@@ -8,6 +8,7 @@
   import { PRIORITY_LABELS } from '$lib/format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues } from '$lib/issues.ts';
   import { current, navigate, signInPath } from '$lib/nav.ts';
+  import { setProjectDirectory } from '$lib/project-directory.svelte.ts';
   import { invalidate } from '$lib/refresh.ts';
   import {
     attemptSso,
@@ -34,6 +35,9 @@
   const projects = createQuery(() => ({ queryKey: keys.projects, queryFn: fetchers.projects }));
 
   const qc = useQueryClient();
+
+  // Project and issue keys anywhere in the app show the project's name (and description) on hover.
+  $effect(() => setProjectDirectory(projects.data ?? []));
 
   // A signed-out visitor may still be signed in to the SSO issuer: make one silent attempt per browser session
   // (never after signing out), as the login page's automatic attempt does. The page waits for it, so a private

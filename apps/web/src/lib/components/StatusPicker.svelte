@@ -2,6 +2,7 @@
   import { useQueryClient } from '@tanstack/svelte-query';
   import type { Issue, Status } from '../api.ts';
   import { editIssue } from '../issues.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import Picker from './Picker.svelte';
   import StatusIcon from './StatusIcon.svelte';
 
@@ -12,6 +13,7 @@
     readonly = false,
   }: { issue: Issue; statuses: Status[]; showLabel?: boolean; readonly?: boolean } = $props();
   const qc = useQueryClient();
+  const tip = $derived(fieldTooltip('Status', issue.status.name));
   const items = $derived(statuses.map((s) => ({ value: s.id, label: s.name, status: s })));
 
   function select(id: string) {
@@ -34,11 +36,16 @@
   selected={[issue.statusId]}
   onselect={select}
   triggerLabel="Change status"
+  title={tip}
   testid="status-picker"
   {readonly}
 >
   {#snippet trigger()}
-    <StatusIcon category={issue.status.category} color={issue.status.color} />
+    <StatusIcon
+      category={issue.status.category}
+      color={issue.status.color}
+      label={showLabel ? undefined : tip}
+    />
     {#if showLabel}<span class="truncate">{issue.status.name}</span>{/if}
   {/snippet}
   {#snippet item(it)}

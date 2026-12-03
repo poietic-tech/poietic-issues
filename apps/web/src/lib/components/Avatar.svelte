@@ -2,10 +2,18 @@
   import Bot from '@lucide/svelte/icons/bot';
   import CircleDashed from '@lucide/svelte/icons/circle-dashed';
   import { formatActor } from '@poietic-tech/issues-schema';
+  import { fieldTooltip } from '../tooltips.ts';
 
+  /**
+   * A person's picture or initials; hover shows who it is. With `field` (`Assignee`) the hover text names the field
+   * (`Assignee: Ada Lovelace (@ada)`, `Assignee: Unassigned`) and, unless `decorative` (the name is shown beside it),
+   * the avatar is an image with that name.
+   */
   let {
     user,
     size = 18,
+    field,
+    decorative = false,
   }: {
     user: {
       name: string;
@@ -15,6 +23,8 @@
       owner?: { handle: string } | null;
     } | null;
     size?: number;
+    field?: string;
+    decorative?: boolean;
   } = $props();
 
   const palette = [
@@ -35,9 +45,12 @@
       : '',
   );
   /** `Opal bot (@opal-bot) · agent · owned by @opal`. */
-  const title = $derived(
+  const who = $derived(
     user ? formatActor({ ...user, name: `${user.name} (@${user.handle})` }) : 'Unassigned',
   );
+  const title = $derived(field ? fieldTooltip(field, who) : who);
+  /** Named for assistive tech only when it carries a field's value that nothing beside it states. */
+  const named = $derived(!!field && !decorative);
   const initials = $derived(
     user
       ? user.name
@@ -51,12 +64,16 @@
 </script>
 
 {#if !user}
-  <span class="inline-flex shrink-0 text-fg-subtle" title="Unassigned"><CircleDashed {size} /></span
+  <span
+    class="inline-flex shrink-0 text-fg-subtle"
+    {title}
+    role={named ? 'img' : undefined}
+    aria-label={named ? title : undefined}><CircleDashed {size} /></span
   >
 {:else if user.avatarUrl}
   <img
     src={user.avatarUrl}
-    alt={user.name}
+    alt={named ? title : user.name}
     {title}
     class="shrink-0 rounded-full object-cover"
     style:width="{size}px"
@@ -70,6 +87,8 @@
     style:background={color}
     style:font-size="{Math.round(size * 0.45)}px"
     {title}
+    role={named ? 'img' : undefined}
+    aria-label={named ? title : undefined}
   >
     {#if user.kind === 'agent'}<Bot size={Math.round(size * 0.65)} />{:else}{initials}{/if}
   </span>

@@ -77,9 +77,9 @@
   {/snippet}
   {#snippet creator()}
     <span class="inline-flex items-center gap-1.5 px-1.5 text-fg-muted"
-      ><Avatar user={issue.creator} size={16} />{formatActor(issue.creator)} · {relativeTime(
-        issue.createdAt,
-      )}</span
+      ><Avatar user={issue.creator} size={16} field="Creator" decorative />{formatActor(
+        issue.creator,
+      )} · {relativeTime(issue.createdAt)}</span
     >
   {/snippet}
   {@render row('Status', status)}

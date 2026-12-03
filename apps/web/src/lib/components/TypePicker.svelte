@@ -2,6 +2,7 @@
   import { useQueryClient } from '@tanstack/svelte-query';
   import type { Issue, IssueType } from '../api.ts';
   import { editIssue } from '../issues.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import Picker from './Picker.svelte';
   import TypeBadge from './TypeBadge.svelte';
 
@@ -12,6 +13,7 @@
     readonly = false,
   }: { issue: Issue; types: IssueType[]; readonly?: boolean } = $props();
   const qc = useQueryClient();
+  const tip = $derived(fieldTooltip('Type', issue.type?.name ?? 'None'));
   const NONE = '__none__';
   const items = $derived([
     { value: NONE, label: 'No type', color: 'transparent' },
@@ -45,6 +47,7 @@
     selected={[issue.typeId ?? NONE]}
     onselect={select}
     triggerLabel="Change type"
+    title={tip}
     testid="type-picker"
   >
     {#snippet trigger()}

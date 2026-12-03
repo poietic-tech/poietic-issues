@@ -8,6 +8,8 @@
   import { bulkUpdate, cachedIssues, deleteIssues, projectKeyOf, toggleLabel } from '../issues.ts';
   import { navigate, shareUrl, signInPath } from '../nav.ts';
   import { useProjectData } from '../project-data.svelte.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import { canWrite, fetchers, isAdmin as isAdminMe, isSignedIn, keys } from '../queries.ts';
   import { signOut } from '../session.ts';
   import { clearSelection } from '../selection.svelte.ts';
@@ -261,8 +263,15 @@
                       keywords={[issue.key, issue.title]}
                       onSelect={() => openIssue(issue.key)}
                     >
-                      <StatusIcon category={issue.status.category} color={issue.status.color} />
-                      <span class="font-mono text-xs text-fg-subtle">{issue.key}</span>
+                      <StatusIcon
+                        category={issue.status.category}
+                        color={issue.status.color}
+                        label={fieldTooltip('Status', issue.status.name)}
+                      />
+                      <span
+                        class="font-mono text-xs text-fg-subtle"
+                        title={issueTip(issue.key, issue.title)}>{issue.key}</span
+                      >
                       <span class="truncate">{issue.title}</span>
                     </Command.Item>
                   {/each}

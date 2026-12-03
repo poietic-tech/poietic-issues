@@ -13,7 +13,8 @@
 
   /**
    * Searchable single/multi-select popover (keyboard friendly). The trigger is supplied by the caller;
-   * `item` renders an option (defaults to its label). `readonly` shows just the trigger's content, as text.
+   * `item` renders an option (defaults to its label). `readonly` shows just the trigger's content, as text. `title`
+   * (the field and its value) is the trigger's hover text and completes its accessible name.
    */
   let {
     items,
@@ -25,6 +26,7 @@
     item,
     triggerClass = '',
     triggerLabel,
+    title,
     testid,
     readonly = false,
   }: {
@@ -37,6 +39,8 @@
     item?: Snippet<[T]>;
     triggerClass?: string;
     triggerLabel: string;
+    /** Hover text for the trigger: the field and its value (`Priority: High`). */
+    title?: string;
     testid?: string;
     readonly?: boolean;
   } = $props();
@@ -47,6 +51,7 @@
 {#if readonly}
   <span
     class="inline-flex min-w-0 items-center gap-1.5 px-1.5 py-1 {triggerClass}"
+    {title}
     data-testid={testid}
     data-readonly="true">{@render trigger()}</span
   >
@@ -54,7 +59,8 @@
   <Popover.Root bind:open>
     <Popover.Trigger
       class="inline-flex min-w-0 items-center gap-1.5 rounded px-1.5 py-1 text-left hover:bg-bg-hover {triggerClass}"
-      aria-label={triggerLabel}
+      aria-label={title ? `${triggerLabel} (${title})` : triggerLabel}
+      {title}
       data-testid={testid}
     >
       {@render trigger()}
