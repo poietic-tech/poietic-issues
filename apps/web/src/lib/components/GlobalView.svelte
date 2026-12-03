@@ -17,7 +17,7 @@
     type GlobalViewState,
     type NegatableFilter,
   } from '../global-view.ts';
-  import { current, navigate, pushPageState } from '../nav.ts';
+  import { closePeek, current, navigate, openPeek } from '../nav.ts';
   import { loadPeekWidth, PEEK_GUTTER, PEEK_MIN } from '../peek-width.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import { fetchers, isSignedIn, keys } from '../queries.ts';
@@ -128,7 +128,7 @@
   // Shortcuts and the command menu open issues in the peek panel here too.
   const peek = $derived(page.state.peek);
   function open(key: string) {
-    pushPageState({ peek: key });
+    openPeek(key);
   }
   $effect(() => {
     ui.opener = open;
@@ -298,7 +298,7 @@
         data-testid="peek-panel"
       >
         {#key peek}
-          <IssueDetail issueKey={peek} onopen={open} onclose={() => history.back()} panel />
+          <IssueDetail issueKey={peek} onopen={open} onclose={closePeek} panel />
         {/key}
       </aside>
     {/if}
