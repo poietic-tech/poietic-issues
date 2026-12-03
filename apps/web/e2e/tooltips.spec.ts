@@ -103,3 +103,72 @@ test('value icons name their field and value on hover', async ({ page }) => {
   await expect(g.getByTestId('priority-picker')).toHaveAttribute('title', 'Priority: Urgent');
   await expect(g.getByRole('img', { name: 'Priority: Urgent' })).toBeVisible();
 });
+
+test('the create dialog names its project and the values it will set', async ({ page }) => {
+  const key = unique('TD');
+  await post(page.request, '/projects', {
+    key,
+    name: 'Bladderwrack',
+    description: 'Where new issues start.',
+  });
+  const tip = 'Bladderwrack\nWhere new issues start.';
+
+  await page.goto(`/p/${key}`);
+  await page.getByTestId('empty-list').getByRole('button', { name: 'New issue' }).click();
+  const dialog = page.getByTestId('create-issue-dialog');
+  const chip = dialog.getByTestId('create-project');
+  await expect(chip).toHaveAttribute('title', tip);
+  await expect(chip).toHaveAccessibleName(`Project (${tip})`);
+  await expect(dialog.getByTestId('create-status')).toHaveAttribute('title', /^Status: \S/);
+  await expect(dialog.getByTestId('create-priority')).toHaveAttribute('title', 'Priority: Medium');
+  await expect(dialog.getByTestId('create-priority')).toHaveAccessibleName(
+    'Priority (Priority: Medium)',
+  );
+  await expect(dialog.getByTestId('create-assignee')).toHaveAttribute(
+    'title',
+    'Assignee: Unassigned',
+  );
+
+  // Picked values follow.
+  await dialog.getByTestId('create-priority').click();
+  await page.getByRole('option', { name: 'Urgent' }).click();
+  await expect(dialog.getByTestId('create-priority')).toHaveAttribute('title', 'Priority: Urgent');
+  await dialog.getByTestId('create-assignee').click();
+  await page.getByRole('option', { name: /Ada/ }).click();
+  await expect(dialog.getByTestId('create-assignee')).toHaveAttribute(
+    'title',
+    /^Assignee: .*\(@ada\)/,
+  );
+
+  // The project picker's keys say which project they are.
+  await chip.click();
+  await expect(
+    page.getByRole('option', { name: /Bladderwrack/ }).getByText(key, { exact: true }),
+  ).toHaveAttribute('title', tip);
+});
+
+test('settings pages name project keys and status icons', async ({ page }) => {
+  const key = unique('TS');
+  await post(page.request, '/projects', {
+    key,
+    name: 'Quillwort',
+    description: 'Hooks and workflow.',
+  });
+
+  // The workflow's status glyphs say which category they show.
+  await page.goto(`/p/${key}/settings`);
+  await expect(
+    page.getByTestId('settings-statuses').getByTestId('status-category-icon').first(),
+  ).toHaveAttribute('title', /^Category: (Backlog|Unstarted|Started|Completed|Canceled)$/);
+
+  // A webhook scoped to the project shows its key, named on hover.
+  await post(page.request, '/webhooks', {
+    url: 'http://127.0.0.1:9/tooltips-e2e',
+    eventTypes: ['comment.created'],
+    project: key,
+  });
+  await page.goto('/settings/webhooks');
+  await expect(
+    page.getByTestId('webhook-project').filter({ hasText: key }).first(),
+  ).toHaveAttribute('title', 'Quillwort\nHooks and workflow.');
+});

@@ -10,6 +10,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { api, call, errorMessage, type Webhook } from '$lib/api.ts';
   import { relativeTime } from '$lib/format.ts';
+  import { projectTip } from '$lib/project-directory.svelte.ts';
   import { fetchers, keys } from '$lib/queries.ts';
   import { toast } from '$lib/toast.svelte.ts';
   import { confirmAction } from '$lib/confirm.svelte.ts';
@@ -228,7 +229,11 @@
             <div class="min-w-0 flex-1">
               <p class="truncate font-mono text-xs">{hook.url}</p>
               <p class="truncate text-xs text-fg-subtle">
-                {hook.eventTypes.join(', ')} · {projectKey(hook.projectId)}
+                {hook.eventTypes.join(', ')} ·
+                {#if hook.projectId}<span
+                    title={projectTip(projectKey(hook.projectId))}
+                    data-testid="webhook-project">{projectKey(hook.projectId)}</span
+                  >{:else}All projects{/if}
                 {#if hook.description}· {hook.description}{/if}
                 {#if hook.disabledAt}<span class="text-danger">
                     · disabled {relativeTime(hook.disabledAt)} after repeated failures</span
