@@ -123,9 +123,11 @@ export function registerProjectRoutes(app: TrackerApp) {
       tags,
       summary: 'JSON Schema for creating issues in this project',
       description:
-        'Input JSON Schema for issue create/update with live enums: status names, label names, linked repos, ' +
-        'assignable user handles (editors, managers and admins; `me` only for callers who can write; none for ' +
-        'anonymous readers) and custom fields. Lets agents discover valid values in one call.',
+        'Input JSON Schema for issue create/update with live enums: status names, issue type names, label names, ' +
+        'linked repos, assignable user handles (editors, managers and admins; `me` only for callers who can ' +
+        "write; none for anonymous readers) and custom fields. The project's default issue type is " +
+        '`x-default-type` (a name, or null) and, when set, the `default` of `create.properties.type`. Lets ' +
+        'agents discover valid values in one call.',
       request: { params: projectParam },
       responses: {
         200: json(

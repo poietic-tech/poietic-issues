@@ -211,7 +211,7 @@ describe(`tracker CLI (${testDialect()})`, () => {
     expect((await cli(['type', 'edit', 'Nope', '-n', 'x'])).code).not.toBe(0);
   });
 
-  it('creates a project with a default type', async () => {
+  it('creates a project with a default type, which the live schema advertises', async () => {
     const made = await cli([
       'project',
       'create',
@@ -229,6 +229,9 @@ describe(`tracker CLI (${testDialect()})`, () => {
       name: string;
     }>;
     expect(made.json().defaultTypeId).toBe(types.find((x) => x.name === 'Bug')!.id);
+    const live = JSON.parse((await cli(['project', 'schema', 'CDT'])).stdout);
+    expect(live['x-default-type']).toBe('Bug');
+    expect(live.create.properties.type.default).toBe('Bug');
     const bad = await cli([
       'project',
       'create',

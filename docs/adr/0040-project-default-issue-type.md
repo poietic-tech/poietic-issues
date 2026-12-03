@@ -26,6 +26,9 @@ first, and an API client that leaves the type out should get the same answer as 
   type. With no default, nothing changes: the API leaves the type empty.
 - **Deleting the default type** moves the default along with the issues: to `moveIssuesTo` when given, otherwise
   to none. The service does this itself (and records `project.updated`); the foreign key's `set null` is a backstop.
+- **Agents see it in `GET /projects/{project}/schema/issue`** (`project schema` in the CLI): `x-default-type` is
+  the type's name or null, and when set it is the `default` of `create.properties.type`. `update` has none, since
+  leaving `type` out of an update keeps the issue's type.
 - **The web create dialog** starts with the project's default type. With none, it keeps its old guess, the type named
   "Task", so projects that never set a default see no change. The default is chosen in the Issue types section of the
   project settings.

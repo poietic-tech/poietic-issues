@@ -5,6 +5,7 @@ import { listEvents } from './events.ts';
 import { createIssueType, deleteIssueType, listIssueTypes } from './issue-types.ts';
 import { createIssue } from './issues.ts';
 import { createProject, getProject, updateProject } from './projects.ts';
+import { issueInputJsonSchema } from './schema.ts';
 
 let t: TestContext;
 beforeAll(async () => {
@@ -120,5 +121,25 @@ describe(`default issue type (${testDialect()})`, () => {
       createProject(t.ctx, { key: 'DFX', name: 'Bad', defaultType: await typeId('Task') }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(getProject(t.ctx, 'DFX')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  type IssueSchema = {
+    'x-default-type': string | null;
+    create: { properties: { type: Record<string, unknown> } };
+    update: { properties: { type: Record<string, unknown> } };
+  };
+
+  it('is advertised in the issue input schema for agents', async () => {
+    await createProject(t.ctx, { key: 'DFS', name: 'Schema' });
+    const none = (await issueInputJsonSchema(t.ctx, 'DFS')) as unknown as IssueSchema;
+    expect(none['x-default-type']).toBeNull();
+    expect(none.create.properties.type).not.toHaveProperty('default');
+
+    await updateProject(t.ctx, 'DFS', { defaultType: 'feature' });
+    const set = (await issueInputJsonSchema(t.ctx, 'DFS')) as unknown as IssueSchema;
+    expect(set['x-default-type']).toBe('Feature');
+    expect(set.create.properties.type.default).toBe('Feature');
+    // Leaving `type` out of an update keeps the issue's type.
+    expect(set.update.properties.type).not.toHaveProperty('default');
   });
 });

@@ -201,6 +201,6 @@ They emit `project.group_grant_added`, `_changed` and `_removed` ([events.md](ev
 
 ## Discovery for agents
 
-`GET /projects/{project}/schema/issue` returns JSON Schemas for create and update with live enums: status names, label names, linked repos (`owner/name`), assignable user handles and custom fields. One call tells an agent every valid value.
+`GET /projects/{project}/schema/issue` returns JSON Schemas for create and update with live enums: status names, issue type names, label names, linked repos (`owner/name`), assignable user handles and custom fields. One call tells an agent every valid value. `x-default-type` is the name of the project's default issue type, or null; when set, it is also the `default` of `create.properties.type` (an update that leaves `type` out keeps the issue's type, so `update` has no default).
 
 The endpoint needs only read access, so it lists only the users who can be assigned: the project's editors and managers, plus admins. A user who can write only through a group grant is not listed (see [security.md](security.md)). `me` is offered only to callers who can write the project. Anonymous readers of a public project get no user handles at all.

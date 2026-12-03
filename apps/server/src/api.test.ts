@@ -138,7 +138,7 @@ describe(`HTTP API (${testDialect()})`, () => {
     expect(cleared.body.defaultTypeId).toBeNull();
   });
 
-  it('sets a default issue type when creating a project', async () => {
+  it('sets a default issue type when creating a project, and advertises it in the issue schema', async () => {
     const made = await call('POST', '/projects', {
       body: { key: 'DFU', name: 'Default at create', defaultType: 'task' },
     });
@@ -148,6 +148,9 @@ describe(`HTTP API (${testDialect()})`, () => {
       name: string;
     }[];
     expect(made.body.defaultTypeId).toBe(types.find((x) => x.name === 'Task')!.id);
+    const schema = (await call('GET', '/projects/DFU/schema/issue')).body;
+    expect(schema['x-default-type']).toBe('Task');
+    expect(schema.create.properties.type.default).toBe('Task');
 
     const bad = await call('POST', '/projects', {
       body: { key: 'DFV', name: 'Bad default', defaultType: 'Epic' },
