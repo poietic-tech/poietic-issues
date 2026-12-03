@@ -366,6 +366,67 @@ test("new issues default to the project's repository, medium priority and the Ta
   expect(cleared).toMatchObject({ priority: 0, repo: null, type: null });
 });
 
+test('changes the project while the create dialog is open', async ({ page }) => {
+  const headers = { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` };
+  // Sorts after ENG, which other tests expect to be the first project.
+  const project = `ZS${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const made = await page.request.post('/api/v1/projects', {
+    data: { key: project, name: 'Switch target' },
+    headers,
+  });
+  expect(made.ok(), await made.text()).toBe(true);
+  const patched = await page.request.patch(`/api/v1/projects/${project}`, {
+    data: { defaultType: 'Bug' },
+    headers,
+  });
+  expect(patched.ok(), await patched.text()).toBe(true);
+
+  await openList(page);
+  await page.keyboard.press('c');
+  const dialog = page.getByTestId('create-issue-dialog');
+  await expect(dialog.getByTestId('create-project')).toContainText('ENG');
+  await dialog.getByTestId('create-title').fill('Moved before creating');
+  await expect(dialog.getByTestId('create-type')).toContainText('Task');
+  await dialog.getByRole('button', { name: 'Labels' }).click();
+  await page.getByRole('option', { name: 'docs' }).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('button', { name: 'Labels' })).toContainText('docs');
+
+  // The type was not picked, so the new project's default applies; ENG's label is dropped; the title stays.
+  await dialog.getByTestId('create-project').click();
+  await page.getByRole('option', { name: new RegExp(project) }).click();
+  await expect(dialog.getByTestId('create-project')).toContainText(project);
+  await expect(dialog.getByTestId('create-type')).toContainText('Bug');
+  await expect(dialog.getByRole('button', { name: 'Labels' })).not.toContainText('docs');
+  await expect(dialog.getByTestId('create-title')).toHaveValue('Moved before creating');
+
+  // A picked type both projects have stays picked across a round trip.
+  await dialog.getByTestId('create-type').click();
+  await page.getByRole('option', { name: 'Feature' }).click();
+  await dialog.getByTestId('create-project').click();
+  await page.getByRole('option', { name: /^ENG/ }).click();
+  await expect(dialog.getByTestId('create-project')).toContainText('ENG');
+  await expect(dialog.getByTestId('create-type')).toContainText('Feature');
+  await dialog.getByTestId('create-project').click();
+  await page.getByRole('option', { name: new RegExp(project) }).click();
+  await expect(dialog.getByTestId('create-type')).toContainText('Feature');
+
+  await dialog.getByTestId('create-submit').click();
+  await expect(dialog).toBeHidden();
+  const toast = page.getByText(new RegExp(`^Created ${project}-\\d+$`)).last();
+  const key = (await toast.textContent())!.replace('Created ', '');
+  const issue = (await (await page.request.get(`/api/v1/issues/${key}`)).json()) as {
+    title: string;
+    type: { name: string } | null;
+    labels: unknown[];
+  };
+  expect(issue).toMatchObject({
+    title: 'Moved before creating',
+    type: { name: 'Feature' },
+    labels: [],
+  });
+});
+
 test('the peek panel closes in one step after showing several issues', async ({ page }) => {
   const tag = `Peek close ${Date.now()}`;
   const first = await apiCreateIssue(page.request, { title: `${tag} first` });

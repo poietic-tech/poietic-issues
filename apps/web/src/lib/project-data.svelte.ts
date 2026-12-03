@@ -20,6 +20,8 @@ export interface ProjectData {
   readonly users: User[];
   /** GitHub repositories linked to the project: the values an issue's `repo` can take. */
   readonly repos: Project['repos'];
+  /** The project's default issue type id (ADR 0040), or null when it has none or is still loading. */
+  readonly defaultTypeId: string | null;
   readonly views: View[];
   /** Active custom field definitions (they also feed the field registry). */
   readonly customFields: CustomField[];
@@ -112,6 +114,9 @@ export function useProjectData(key: () => string): ProjectData {
     },
     get repos() {
       return project.data?.repos ?? [];
+    },
+    get defaultTypeId() {
+      return project.data?.defaultTypeId ?? null;
     },
     get views() {
       return views.data ?? [];

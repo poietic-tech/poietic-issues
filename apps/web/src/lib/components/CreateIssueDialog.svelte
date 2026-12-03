@@ -1,14 +1,21 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
   import { navigate } from '$lib/nav.ts';
-  import { useQueryClient } from '@tanstack/svelte-query';
+  import { createQuery, useQueryClient } from '@tanstack/svelte-query';
   import { Dialog } from 'bits-ui';
   import GitBranch from '@lucide/svelte/icons/git-branch';
   import X from '@lucide/svelte/icons/x';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
-  import { DEFAULT_PRIORITY, defaultRepo, defaultTypeId } from '../issue-defaults.ts';
+  import {
+    byName,
+    creatableProjects,
+    DEFAULT_PRIORITY,
+    defaultRepo,
+    defaultTypeId,
+  } from '../issue-defaults.ts';
   import { useProjectData } from '../project-data.svelte.ts';
+  import { fetchers, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
   import { ui } from '../ui.svelte.ts';
   import Avatar from './Avatar.svelte';
@@ -21,34 +28,73 @@
 
   const qc = useQueryClient();
   const project = useProjectData(() => ui.createIssue.project);
+  const projects = createQuery(() => ({ queryKey: keys.projects, queryFn: fetchers.projects }));
+  const targets = $derived(creatableProjects(projects.data ?? []));
 
   let title = $state('');
   let description = $state('');
-  let statusId = $state<string | undefined>(undefined);
+  // Picks are kept by name, not id, so they carry over when the project changes (#88): a status, type, label or
+  // repository the new project also has stays picked, and anything it lacks falls back to its default.
   // undefined until picked, so the defaults follow the project's data as it loads; null is "none" picked.
-  let pickedTypeId = $state<string | null | undefined>(undefined);
+  let pickedStatusName = $state<string | undefined>(undefined);
+  let pickedTypeName = $state<string | null | undefined>(undefined);
   let priority = $state(DEFAULT_PRIORITY);
   let assigneeId = $state<string | null>(null);
   let pickedRepo = $state<string | null | undefined>(undefined);
-  const typeId = $derived(
-    pickedTypeId === undefined ? defaultTypeId(project.issueTypes) : pickedTypeId,
-  );
-  const repo = $derived(pickedRepo === undefined ? defaultRepo(project.repos) : pickedRepo);
-  let labelIds = $state<string[]>([]);
+  let pickedLabelNames = $state<string[]>([]);
   let createMore = $state(false);
   let busy = $state(false);
   let titleInput = $state<HTMLInputElement>();
 
   const status = $derived(
-    project.statuses.find((s) => s.id === statusId) ??
+    byName(project.statuses, pickedStatusName) ??
       project.statuses.find(
         (s) => s.name === ui.createIssue.status || s.id === ui.createIssue.status,
       ) ??
       project.statuses.find((s) => s.category === 'unstarted') ??
       project.statuses[0],
   );
+  const issueType = $derived(
+    pickedTypeName === null
+      ? null
+      : (byName(project.issueTypes, pickedTypeName) ??
+          project.issueTypes.find(
+            (t) => t.id === defaultTypeId(project.issueTypes, project.defaultTypeId),
+          ) ??
+          null),
+  );
+  const repo = $derived(
+    pickedRepo === null
+      ? null
+      : (project.repos.find((r) => r.fullName === pickedRepo)?.fullName ??
+          defaultRepo(project.repos)),
+  );
+  const labels = $derived(
+    project.labels.filter((l) => pickedLabelNames.includes(l.name.trim().toLowerCase())),
+  );
+  const labelIds = $derived(labels.map((l) => l.id));
   const assignee = $derived(project.users.find((u) => u.id === assigneeId) ?? null);
-  const issueType = $derived(project.issueTypes.find((t) => t.id === typeId) ?? null);
+
+  /** Moves the draft to another project; a sub-issue stays with its parent's project. */
+  function switchProject(key: string) {
+    if (key === ui.createIssue.project || ui.createIssue.parent) return;
+    // Carry the status shown now (perhaps a column's, given by id) over by name.
+    pickedStatusName = status?.name;
+    ui.createIssue.status = undefined;
+    ui.createIssue.project = key;
+    titleInput?.focus();
+  }
+
+  function toggleLabel(id: string) {
+    const name = project.labels
+      .find((l) => l.id === id)
+      ?.name.trim()
+      .toLowerCase();
+    if (!name) return;
+    pickedLabelNames = pickedLabelNames.includes(name)
+      ? pickedLabelNames.filter((n) => n !== name)
+      : [...pickedLabelNames, name];
+  }
 
   $effect(() => {
     titleInput?.focus();
@@ -60,13 +106,14 @@
 
   async function submit(event?: Event) {
     event?.preventDefault();
-    if (!title.trim() || busy) return;
+    if (!title.trim() || busy || !project.loaded) return;
     busy = true;
     const issue = await createIssue(qc, ui.createIssue.project, {
       title: title.trim(),
       description,
       ...(status && { status: status.id }),
-      ...(issueType && { type: issueType.id }),
+      // An explicit "No type" is sent as null; otherwise leaving it out lets the server apply its default.
+      ...(issueType ? { type: issueType.id } : pickedTypeName === null && { type: null }),
       priority,
       assignee: assigneeId,
       labels: labelIds,
@@ -96,7 +143,28 @@
     >
       <form onsubmit={submit}>
         <div class="flex items-center gap-2 px-4 pt-3 text-xs text-fg-subtle">
-          <span class="rounded bg-bg-muted px-1.5 py-0.5 font-mono">{ui.createIssue.project}</span>
+          <Picker
+            items={targets.map((p) => ({
+              value: p.key,
+              label: p.name,
+              keywords: [p.key],
+              key: p.key,
+            }))}
+            selected={[ui.createIssue.project]}
+            onselect={switchProject}
+            placeholder="Move to project…"
+            triggerLabel="Project"
+            triggerClass="!px-0 !py-0"
+            testid="create-project"
+            readonly={!!ui.createIssue.parent}
+          >
+            {#snippet trigger()}<span class="rounded bg-bg-muted px-1.5 py-0.5 font-mono"
+                >{ui.createIssue.project}</span
+              >{/snippet}
+            {#snippet item(it)}<span class="w-12 shrink-0 font-mono text-xs text-fg-muted"
+                >{it.key}</span
+              ><span class="truncate">{it.label}</span>{/snippet}
+          </Picker>
           <span>›</span>
           <Dialog.Title class="font-medium text-fg-muted">
             {ui.createIssue.parent ? `New sub-issue of ${ui.createIssue.parent}` : 'New issue'}
@@ -127,7 +195,7 @@
           <Picker
             items={project.statuses.map((s) => ({ value: s.id, label: s.name, s }))}
             selected={status ? [status.id] : []}
-            onselect={(v) => (statusId = v)}
+            onselect={(v) => (pickedStatusName = project.statuses.find((x) => x.id === v)?.name)}
             triggerLabel="Status"
             triggerClass="border border-border"
           >
@@ -146,8 +214,9 @@
                 { value: '', label: 'No type', color: 'transparent' },
                 ...project.issueTypes.map((t) => ({ value: t.id, label: t.name, color: t.color })),
               ]}
-              selected={[typeId ?? '']}
-              onselect={(v) => (pickedTypeId = v || null)}
+              selected={[issueType?.id ?? '']}
+              onselect={(v) =>
+                (pickedTypeName = v ? project.issueTypes.find((t) => t.id === v)?.name : null)}
               triggerLabel="Type"
               triggerClass="border border-border"
               testid="create-type"
@@ -214,18 +283,13 @@
             items={project.labels.map((l) => ({ value: l.id, label: l.name, l }))}
             selected={labelIds}
             multiple
-            onselect={(v) =>
-              (labelIds = labelIds.includes(v)
-                ? labelIds.filter((x) => x !== v)
-                : [...labelIds, v])}
+            onselect={toggleLabel}
             triggerLabel="Labels"
             triggerClass="border border-border"
           >
             {#snippet trigger()}
               {#if labelIds.length}
-                {#each project.labels.filter((l) => labelIds.includes(l.id)) as l (l.id)}<LabelChip
-                    label={l}
-                  />{/each}
+                {#each labels as l (l.id)}<LabelChip label={l} />{/each}
               {:else}<span class="text-fg-muted">Labels</span>{/if}
             {/snippet}
             {#snippet item(it)}<span class="size-2.5 rounded-full" style:background={it.l.color}
@@ -238,7 +302,7 @@
           </label>
           <button
             type="submit"
-            disabled={!title.trim() || busy}
+            disabled={!title.trim() || busy || !project.loaded}
             data-testid="create-submit"
             class="{btn.primary} ml-auto">Create issue</button
           >

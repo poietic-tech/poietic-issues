@@ -86,6 +86,7 @@
       return users.data ?? [];
     },
     repos: [],
+    defaultTypeId: null,
     views: [],
     customFields: [],
     loaded: true,
