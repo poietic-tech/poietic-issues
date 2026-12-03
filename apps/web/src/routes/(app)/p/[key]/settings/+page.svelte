@@ -9,8 +9,10 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { api, call, errorMessage, type Label, type Status } from '$lib/api.ts';
   import { useProjectData } from '$lib/project-data.svelte.ts';
+  import { projectTip } from '$lib/project-directory.svelte.ts';
   import { fetchers, isSignedIn, keys } from '$lib/queries.ts';
   import { toast } from '$lib/toast.svelte.ts';
+  import { fieldTooltip } from '$lib/tooltips.ts';
   import { confirmAction } from '$lib/confirm.svelte.ts';
   import CustomFieldsSettings from '$components/CustomFieldsSettings.svelte';
   import IssueTypesSettings from '$components/IssueTypesSettings.svelte';
@@ -167,7 +169,9 @@
     {#snippet actions()}
       {#if !project.notFound}
         <button class={btn.primary} onclick={() => navigate(signInPath())}>Sign in</button>
-        <a href={href(`/p/${key}`)} class={btn.secondary}>Back to {key} issues</a>
+        <a href={href(`/p/${key}`)} class={btn.secondary} title={projectTip(key)}
+          >Back to {key} issues</a
+        >
       {/if}
     {/snippet}
   </EmptyState>
@@ -231,7 +235,15 @@
               label="Colour of {s.name}"
               onchange={(color) => updateStatus(s, { color })}
             />
-            <StatusIcon category={s.category} color={s.color} />
+            <span
+              class="inline-flex"
+              title={fieldTooltip(
+                'Category',
+                CATEGORY_ITEMS.find((c) => c.value === s.category)?.label ?? s.category,
+              )}
+              data-testid="status-category-icon"
+              ><StatusIcon category={s.category} color={s.color} /></span
+            >
             <input
               class="{input} min-w-0 flex-1"
               value={s.name}

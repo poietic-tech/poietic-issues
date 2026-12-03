@@ -5,6 +5,7 @@
   import { Dialog } from 'bits-ui';
   import GitBranch from '@lucide/svelte/icons/git-branch';
   import X from '@lucide/svelte/icons/x';
+  import { formatActor } from '@poietic-tech/issues-schema';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
   import {
@@ -15,8 +16,10 @@
     defaultTypeId,
   } from '../issue-defaults.ts';
   import { useProjectData } from '../project-data.svelte.ts';
+  import { projectTip } from '../project-directory.svelte.ts';
   import { fetchers, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
+  import { fieldTooltip } from '../tooltips.ts';
   import { ui } from '../ui.svelte.ts';
   import Avatar from './Avatar.svelte';
   import LabelChip from './LabelChip.svelte';
@@ -74,6 +77,20 @@
   );
   const labelIds = $derived(labels.map((l) => l.id));
   const assignee = $derived(project.users.find((u) => u.id === assigneeId) ?? null);
+
+  // Hover text, as on the issue's own pickers (ADR 0041): `Priority: High`, and the project's name for its key.
+  const tips = $derived({
+    project: projectTip(ui.createIssue.project),
+    status: fieldTooltip('Status', status?.name ?? 'None'),
+    type: fieldTooltip('Type', issueType?.name ?? 'None'),
+    priority: fieldTooltip('Priority', (priority && PRIORITY_LABELS[priority]) || 'None'),
+    assignee: fieldTooltip(
+      'Assignee',
+      assignee
+        ? formatActor({ ...assignee, name: `${assignee.name} (@${assignee.handle})` })
+        : 'Unassigned',
+    ),
+  });
 
   /** Moves the draft to another project; a sub-issue stays with its parent's project. */
   function switchProject(key: string) {
@@ -154,6 +171,7 @@
             onselect={switchProject}
             placeholder="Move to project…"
             triggerLabel="Project"
+            title={tips.project}
             triggerClass="!px-0 !py-0"
             testid="create-project"
             readonly={!!ui.createIssue.parent}
@@ -161,8 +179,9 @@
             {#snippet trigger()}<span class="rounded bg-bg-muted px-1.5 py-0.5 font-mono"
                 >{ui.createIssue.project}</span
               >{/snippet}
-            {#snippet item(it)}<span class="w-12 shrink-0 font-mono text-xs text-fg-muted"
-                >{it.key}</span
+            {#snippet item(it)}<span
+                class="w-12 shrink-0 font-mono text-xs text-fg-muted"
+                title={projectTip(it.key)}>{it.key}</span
               ><span class="truncate">{it.label}</span>{/snippet}
           </Picker>
           <span>›</span>
@@ -197,7 +216,9 @@
             selected={status ? [status.id] : []}
             onselect={(v) => (pickedStatusName = project.statuses.find((x) => x.id === v)?.name)}
             triggerLabel="Status"
+            title={tips.status}
             triggerClass="border border-border"
+            testid="create-status"
           >
             {#snippet trigger()}
               {#if status}<StatusIcon category={status.category} color={status.color} /><span
@@ -218,6 +239,7 @@
               onselect={(v) =>
                 (pickedTypeName = v ? project.issueTypes.find((t) => t.id === v)?.name : null)}
               triggerLabel="Type"
+              title={tips.type}
               triggerClass="border border-border"
               testid="create-type"
             >
@@ -235,6 +257,7 @@
             selected={[String(priority)]}
             onselect={(v) => (priority = Number(v))}
             triggerLabel="Priority"
+            title={tips.priority}
             triggerClass="border border-border"
             testid="create-priority"
           >
@@ -255,11 +278,16 @@
             selected={[assigneeId ?? '']}
             onselect={(v) => (assigneeId = v || null)}
             triggerLabel="Assignee"
+            title={tips.assignee}
             triggerClass="border border-border"
+            testid="create-assignee"
           >
-            {#snippet trigger()}<Avatar user={assignee} size={16} /><span
-                >{assignee?.name ?? 'Assignee'}</span
-              >{/snippet}
+            {#snippet trigger()}<Avatar
+                user={assignee}
+                size={16}
+                field="Assignee"
+                decorative
+              /><span>{assignee?.name ?? 'Assignee'}</span>{/snippet}
             {#snippet item(it)}<Avatar user={it.u} size={16} /><span>{it.label}</span>{/snippet}
           </Picker>
           {#if project.repos.length}
