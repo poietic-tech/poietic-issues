@@ -13,6 +13,7 @@
   import { href, navigate, shareUrl, signInPath } from '../nav.ts';
   import { deleteIssue, projectKeyOf, restoreIssue, updateIssue } from '../issues.ts';
   import { useProjectData } from '../project-data.svelte.ts';
+  import { issueTip, projectTip } from '../project-directory.svelte.ts';
   import { fetchers, isSignedIn, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
   import { ui } from '../ui.svelte.ts';
@@ -145,18 +146,23 @@
 {:else}
   <article class="flex h-full min-h-0 flex-col" data-testid="issue-detail" data-issue={issue.key}>
     <header class="flex items-center gap-2 border-b border-border px-4 py-2 text-sm">
-      <a href={href(`/p/${projectKeyOf(issue.key)}`)} class="text-fg-subtle hover:text-fg"
-        >{projectKeyOf(issue.key)}</a
+      <a
+        href={href(`/p/${projectKeyOf(issue.key)}`)}
+        class="text-fg-subtle hover:text-fg"
+        title={projectTip(projectKeyOf(issue.key))}>{projectKeyOf(issue.key)}</a
       >
       <span class="text-fg-subtle">›</span>
       {#if issue.parent}
         <button
           class="truncate text-fg-subtle hover:text-fg"
+          title={issueTip(issue.parent.key, issue.parent.title)}
           onclick={() => onopen(issue.parent!.key)}>{issue.parent.key}</button
         >
         <span class="text-fg-subtle">›</span>
       {/if}
-      <span class="font-mono text-fg-muted">{issue.key}</span>
+      <span class="font-mono text-fg-muted" title={issueTip(issue.key, issue.title)}
+        >{issue.key}</span
+      >
       <span class="ml-auto flex items-center gap-1 text-fg-subtle">
         <button
           class="rounded p-1 hover:bg-bg-hover hover:text-fg"

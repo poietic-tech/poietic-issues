@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Issue } from '../api.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import FieldValue from './FieldValue.svelte';
 
@@ -53,7 +54,12 @@
       else onopen(issue.key);
     }}
   >
-    {#if showKey}<div class="mb-0.5 font-mono text-[11px] text-fg-subtle">{issue.key}</div>{/if}
+    {#if showKey}<div
+        class="mb-0.5 font-mono text-[11px] text-fg-subtle"
+        title={issueTip(issue.key, issue.title)}
+      >
+        {issue.key}
+      </div>{/if}
     <div
       class="line-clamp-3 text-sm leading-snug font-medium {density === 'compact' ? '' : 'mb-1.5'}"
     >

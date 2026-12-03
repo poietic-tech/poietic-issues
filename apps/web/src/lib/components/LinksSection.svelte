@@ -6,6 +6,7 @@
   import X from '@lucide/svelte/icons/x';
   import { api, call, errorMessage, type Issue } from '../api.ts';
   import { projectKeyOf } from '../issues.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
   import { canWrite as writes, fetchers, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
   import StatusIcon from './StatusIcon.svelte';
@@ -100,7 +101,9 @@
   </div>
   {#if adding && canWrite}
     <form onsubmit={add} class="mb-2 flex items-center gap-2 text-sm">
-      <span class="font-mono text-xs text-fg-subtle">{issue.key}</span>
+      <span class="font-mono text-xs text-fg-subtle" title={issueTip(issue.key, issue.title)}
+        >{issue.key}</span
+      >
       <Select
         size="sm"
         label="Relation"
@@ -128,7 +131,10 @@
             onclick={() => onopen(l.issue.key)}
           >
             <StatusIcon category={l.issue.status.category} color={l.issue.status.color} />
-            <span class="font-mono text-xs text-fg-subtle">{l.issue.key}</span>
+            <span
+              class="font-mono text-xs text-fg-subtle"
+              title={issueTip(l.issue.key, l.issue.title)}>{l.issue.key}</span
+            >
             <span class="truncate">{l.issue.title}</span>
           </button>
           {#if canRemove(l.issue.key)}

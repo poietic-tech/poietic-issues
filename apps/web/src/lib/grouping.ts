@@ -7,6 +7,8 @@ export type GroupHeaderSpec =
   | { kind: 'priority'; label: string; priority: number }
   | { kind: 'user'; label: string; user: Issue['creator'] | null }
   | { kind: 'option'; label: string; color: string }
+  /** A project key (cross-project lists): hovering it shows the project. */
+  | { kind: 'project'; label: string }
   | { kind: 'plain'; label: string };
 
 export interface IssueGroup {
@@ -176,7 +178,7 @@ export function groupIssues(
     const projectOf = (i: Issue) => i.key.split('-')[0]!;
     groups = [...new Set(issues.map(projectOf))]
       .sort((a, b) => a.localeCompare(b))
-      .map((k) => group(k, { kind: 'plain', label: k }, (i) => projectOf(i) === k));
+      .map((k) => group(k, { kind: 'project', label: k }, (i) => projectOf(i) === k));
   } else if (groupBy.startsWith('cf:')) {
     groups = customFieldGroups(issues, groupBy.slice(3), project);
   } else {

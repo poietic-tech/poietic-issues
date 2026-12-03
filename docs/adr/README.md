@@ -44,3 +44,4 @@ Short records of decisions that constrain future work. Copy `0000-template.md`, 
 | [0038](0038-unknown-handle-refreshes-the-directory.md)   | An unknown handle refreshes the directory once                         | Accepted                                  |
 | [0039](0039-global-issue-view.md)                        | A global view lists issues across projects                             | Accepted                                  |
 | [0040](0040-project-default-issue-type.md)               | A project can set a default issue type                                 | Accepted                                  |
+| [0041](0041-hover-text-for-keys-and-values.md)           | Keys and value icons explain themselves on hover                       | Accepted                                  |

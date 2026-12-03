@@ -20,6 +20,7 @@
   import { closePeek, current, navigate, openPeek } from '../nav.ts';
   import { loadPeekWidth, PEEK_GUTTER, PEEK_MIN } from '../peek-width.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
+  import { projectTip } from '../project-directory.svelte.ts';
   import { fetchers, isSignedIn, keys } from '../queries.ts';
   import { clearSelection } from '../selection.svelte.ts';
   import { btn } from '../styles.ts';
@@ -196,7 +197,7 @@
       >
         {#snippet item(it)}<span
             class="inline-flex h-4 min-w-6 items-center justify-center rounded bg-bg-muted px-0.5 font-mono text-[10px] font-semibold"
-            >{it.p.key}</span
+            title={projectTip(it.p.key)}>{it.p.key}</span
           ><span class="truncate">{it.label}</span>{/snippet}
       </FilterChip>
       <FilterChip

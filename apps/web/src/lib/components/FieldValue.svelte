@@ -4,6 +4,7 @@
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { Issue } from '../api.ts';
   import { isOverdue, relativeTime, repoUrl, shortDate } from '../format.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import AssigneePicker from './AssigneePicker.svelte';
   import CustomFieldValue from './CustomFieldValue.svelte';
@@ -35,7 +36,9 @@
 </script>
 
 {#if field === 'key'}
-  <span class="shrink-0 font-mono text-xs text-fg-subtle">{issue.key}</span>
+  <span class="shrink-0 font-mono text-xs text-fg-subtle" title={issueTip(issue.key, issue.title)}
+    >{issue.key}</span
+  >
 {:else if field === 'title'}
   <span class="truncate">{issue.title}</span>
 {:else if field === 'status'}
@@ -97,8 +100,9 @@
       ><GitBranch size={12} />{issue.childCount}</span
     >{/if}
 {:else if field === 'parent'}
-  {#if issue.parent}<span class="truncate text-xs text-fg-subtle" title={issue.parent.title}
-      >↳ {issue.parent.key}</span
+  {#if issue.parent}<span
+      class="truncate text-xs text-fg-subtle"
+      title={issueTip(issue.parent.key, issue.parent.title)}>↳ {issue.parent.key}</span
     >{/if}
 {:else if field === 'createdAt' || field === 'updatedAt' || field === 'completedAt'}
   {#if issue[field]}<span class="text-xs whitespace-nowrap text-fg-subtle" title={issue[field]}

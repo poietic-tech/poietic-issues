@@ -5,7 +5,9 @@
   import type { Comment, Issue, TrackerEvent, User } from '../api.ts';
   import { api, call, errorMessage } from '../api.ts';
   import { PRIORITY_LABELS, relativeTime } from '../format.ts';
+  import { issueTip } from '../project-directory.svelte.ts';
   import { fetchers, keys } from '../queries.ts';
+  import { keySegments } from '../tooltips.ts';
   import { toast } from '../toast.svelte.ts';
   import Avatar from './Avatar.svelte';
   import { markdownUploader } from '../attachments.ts';
@@ -122,6 +124,24 @@
     }
   }
 
+  /** Issues an event mentions by key (links, the parent), with their titles where the event carries them. */
+  function refsOf(e: TrackerEvent): Record<string, string | undefined> {
+    const data = e.data as {
+      changes?: { parent?: Change };
+      link?: { source: { key: string; title?: string }; target: { key: string; title?: string } };
+    };
+    const refs: Record<string, string | undefined> = {};
+    const add = (ref: unknown) => {
+      if (!ref || typeof ref !== 'object' || !('key' in ref)) return;
+      const { key, title } = ref as { key: string; title?: unknown };
+      refs[key] = typeof title === 'string' ? title : key === issue.key ? issue.title : undefined;
+    };
+    add(data.link?.source);
+    add(data.link?.target);
+    add(data.changes?.parent?.to);
+    return refs;
+  }
+
   let draft = $state('');
   let posting = $state(false);
   let editing = $state<string | null>(null);
@@ -178,6 +198,7 @@
   <ol class="space-y-3">
     {#each entries as entry (entry.kind === 'comment' ? entry.comment.id : entry.event.id)}
       {#if entry.kind === 'event'}
+        {@const refs = refsOf(entry.event)}
         {#each describe(entry.event) as line, i (i)}
           <li class="flex items-center gap-2 pl-1 text-xs text-fg-subtle">
             <Avatar user={entry.event.actor} size={14} />
@@ -185,7 +206,9 @@
               ><span class="text-fg-muted"
                 >{entry.event.actor ? formatActor(entry.event.actor) : 'Someone'}</span
               >
-              {line}{#if i === 0 && reasonOf(entry.event)}
+              {#each keySegments(line, Object.keys(refs)) as seg, j (j)}{#if seg.key}<span
+                    title={issueTip(seg.key, refs[seg.key])}>{seg.text}</span
+                  >{:else}{seg.text}{/if}{/each}{#if i === 0 && reasonOf(entry.event)}
                 <span class="text-fg-muted" data-testid="change-reason"
                   >— {reasonOf(entry.event)}</span
                 >{/if}</span
