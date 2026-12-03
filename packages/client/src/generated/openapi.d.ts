@@ -609,7 +609,7 @@ export interface paths {
         put?: never;
         /**
          * Create a project
-         * @description Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.
+         * @description Admin only. Creates the default workflow (Backlog → Canceled), the issue types Feature, Bug and Task, and shared list and board views. `visibility` defaults to `private`. `defaultType` names one of the starting types as the default for new issues; an unknown name is a 404.
          */
         post: {
             parameters: {
@@ -653,6 +653,15 @@ export interface paths {
                 };
                 /** @description Problem details. Codes: FORBIDDEN. */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Problem details. Codes: NOT_FOUND. */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -6301,6 +6310,11 @@ export interface components {
             /** @default  */
             description?: string;
             visibility?: components["schemas"]["ProjectVisibility"];
+            /**
+             * @description The default issue type for new issues: one of the types every project starts with (`Feature`, `Bug`, `Task`; name, case-insensitive), or null or omitted for none. Change it later with PATCH.
+             * @example Task
+             */
+            defaultType?: string | null;
         };
         UpdateProjectInput: {
             name?: string;

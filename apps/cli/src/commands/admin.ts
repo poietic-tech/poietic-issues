@@ -118,22 +118,21 @@ export function registerProject(parent: Command, tree: Tree): Command {
         'public: anyone can read; private (default): members, holders of a group grant, and admins',
       ),
     )
+    .option(
+      '--default-type <type>',
+      'issue type new issues get when none is given: Feature, Bug or Task (default none)',
+    )
     .action(
       act(async (rt, _a, o) => {
         const api = await rt.api();
-        rt.out.item(
-          'project',
-          await rt.call(
-            api.POST('/projects', {
-              body: pick(o, [
-                'key',
-                'name',
-                'description',
-                'visibility',
-              ]) as Schemas['CreateProjectInput'],
-            }),
-          ),
-        );
+        const body = pick(o, [
+          'key',
+          'name',
+          'description',
+          'visibility',
+        ]) as Schemas['CreateProjectInput'];
+        if (o.defaultType !== undefined) body.defaultType = nullable(String(o.defaultType));
+        rt.out.item('project', await rt.call(api.POST('/projects', { body })));
       }),
     );
   cmd

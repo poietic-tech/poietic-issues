@@ -352,6 +352,7 @@ Create a project with the default workflow (admin)
 | `-n, --name <name>` | name **(required)** |
 | `--description <text>` | description |
 | `--visibility <visibility>` | public: anyone can read; private (default): members, holders of a group grant, and admins |
+| `--default-type <type>` | issue type new issues get when none is given: Feature, Bug or Task (default none) |
 
 ### `poietic-tech issues project edit [project]`
 

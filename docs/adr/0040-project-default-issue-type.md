@@ -16,6 +16,12 @@ first, and an API client that leaves the type out should get the same answer as 
 - **Set with `PATCH /projects/{project}` `{ defaultType }`**: one of the project's types by id or name
   (case-insensitive, like an issue's `type`), or null for none. A type of another project, or an unknown name, is a 404. Editors may set it, as they manage the types themselves. A change is recorded in `project.updated` as
   `defaultTypeId: { from, to }`. The CLI has `project edit --default-type <type|none>`.
+- **Or at creation, with `POST /projects` `{ defaultType }`**: a name among the types every project starts with
+  (`DEFAULT_ISSUE_TYPES`: Feature, Bug, Task; case-insensitive), or null or omitted for none. An id can't name a
+  type that does not exist yet, so it is a 404, like an unknown name; nothing is created. `project.created` carries
+  the default (its type's id is chosen before the types are inserted), so no `project.updated` follows. The CLI has
+  `project create --default-type <type>`, and the web app's create-project dialog offers the starting types
+  (`DEFAULT_ISSUE_TYPES` lives in the schema package so the dialog can import it).
 - **Creating an issue without `type`** gives it the project's default type. An explicit `type: null` still means no
   type. With no default, nothing changes: the API leaves the type empty.
 - **Deleting the default type** moves the default along with the issues: to `moveIssuesTo` when given, otherwise

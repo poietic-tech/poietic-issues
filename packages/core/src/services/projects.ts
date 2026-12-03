@@ -9,6 +9,7 @@ import {
 import {
   type CreateProjectInput,
   CreateProjectInputSchema,
+  DEFAULT_ISSUE_TYPES,
   defaultViewConfig,
   type ProjectRepo,
   type ProjectWithAccess,
@@ -18,7 +19,7 @@ import {
 } from '@poietic-tech/issues-schema';
 import { type AccessLevel, projectLevel, projectLevels, whereReadable } from '../access.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
-import { conflict, isUniqueViolation, parseInput } from '../errors.ts';
+import { conflict, isUniqueViolation, notFound, parseInput } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toProject, toStatus } from '../mappers.ts';
 import { requireAdmin } from '../permissions.ts';
@@ -80,13 +81,29 @@ export async function getProject(ctx: ServiceContext, ref: string): Promise<Proj
   return withAccess(ctx, ctx.db.kysely, await getProjectRow(ctx, ctx.db.kysely, ref, 'read'));
 }
 
-/** Creates a project with the default workflow and two shared views (list + board). Admin only. */
+/**
+ * The default type a new project asks for, among the types it will start with (ADR 0040). Matches a name the
+ * way `findIssueType` does (trimmed, case-insensitive). An id can't name a type that does not exist yet, so it
+ * is not found, like a type of another project in PATCH.
+ */
+function seededDefaultType(ref: string): string {
+  const needle = ref.trim().toLowerCase();
+  const match = DEFAULT_ISSUE_TYPES.find((t) => t.name.toLowerCase() === needle);
+  if (!match) throw notFound('IssueType', ref);
+  return match.name;
+}
+
+/**
+ * Creates a project with the default workflow, issue types and two shared views (list + board), and
+ * optionally one of those types as its default. Admin only.
+ */
 export async function createProject(
   ctx: ServiceContext,
   input: CreateProjectInput,
 ): Promise<ProjectWithAccess> {
   requireAdmin(ctx, 'create projects');
   const data = parseInput(CreateProjectInputSchema, input);
+  const defaultTypeName = data.defaultType == null ? null : seededDefaultType(data.defaultType);
   const now = nowIso(ctx);
   try {
     return await withWriteTx(ctx.db, async (tx) => {
@@ -106,10 +123,23 @@ export async function createProject(
         })
         .returningAll()
         .executeTakeFirstOrThrow();
-      const project = toProject(row);
+      // The default type's id is chosen now, so `project.created` carries the project as it ends up; the
+      // column is set once the type exists (its foreign key needs it).
+      const presetIds = new Map<string, string>();
+      if (defaultTypeName) presetIds.set(defaultTypeName, ctx.ids('issueType'));
+      const created = defaultTypeName
+        ? { ...row, default_type_id: presetIds.get(defaultTypeName)! }
+        : row;
+      const project = toProject(created);
       await recordEvent(tx, ctx, 'project.created', { projectId: project.id, data: { project } });
-      await createDefaults(tx, ctx, project.id);
-      return withAccess(ctx, tx, row, project.repos);
+      await createDefaults(tx, ctx, project.id, presetIds);
+      if (created.default_type_id)
+        await tx
+          .updateTable('projects')
+          .set({ default_type_id: created.default_type_id })
+          .where('id', '=', row.id)
+          .execute();
+      return withAccess(ctx, tx, created, project.repos);
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw conflict(`A project with key "${data.key}" already exists`);
@@ -117,7 +147,12 @@ export async function createProject(
   }
 }
 
-async function createDefaults(tx: Tx, ctx: ServiceContext, projectId: string): Promise<void> {
+async function createDefaults(
+  tx: Tx,
+  ctx: ServiceContext,
+  projectId: string,
+  presetTypeIds: ReadonlyMap<string, string>,
+): Promise<void> {
   const now = nowIso(ctx);
   for (const [position, s] of DEFAULT_STATUSES.entries()) {
     const row = await tx
@@ -136,7 +171,7 @@ async function createDefaults(tx: Tx, ctx: ServiceContext, projectId: string): P
       .executeTakeFirstOrThrow();
     await recordEvent(tx, ctx, 'status.created', { projectId, data: { status: toStatus(row) } });
   }
-  await createDefaultIssueTypes(tx, ctx, projectId);
+  await createDefaultIssueTypes(tx, ctx, projectId, presetTypeIds);
   const views = [
     { name: 'All issues', layout: 'list' as const },
     { name: 'Board', layout: 'board' as const },

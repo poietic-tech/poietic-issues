@@ -138,6 +138,24 @@ describe(`HTTP API (${testDialect()})`, () => {
     expect(cleared.body.defaultTypeId).toBeNull();
   });
 
+  it('sets a default issue type when creating a project', async () => {
+    const made = await call('POST', '/projects', {
+      body: { key: 'DFU', name: 'Default at create', defaultType: 'task' },
+    });
+    expect(made.status).toBe(201);
+    const types = (await call('GET', '/projects/DFU/issue-types')).body.data as {
+      id: string;
+      name: string;
+    }[];
+    expect(made.body.defaultTypeId).toBe(types.find((x) => x.name === 'Task')!.id);
+
+    const bad = await call('POST', '/projects', {
+      body: { key: 'DFV', name: 'Bad default', defaultType: 'Epic' },
+    });
+    expect(bad.status).toBe(404);
+    expect((await call('GET', '/projects/DFV')).status).toBe(404);
+  });
+
   it('validates input with field-level errors', async () => {
     const res = await call('POST', '/projects/API/issues', { body: { title: '', priority: 9 } });
     expect(res.status).toBe(400);

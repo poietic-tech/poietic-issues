@@ -68,12 +68,13 @@ export function registerProjectRoutes(app: TrackerApp) {
       tags,
       summary: 'Create a project',
       description:
-        'Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. ' +
-        '`visibility` defaults to `private`.',
+        'Admin only. Creates the default workflow (Backlog → Canceled), the issue types Feature, Bug and Task, ' +
+        'and shared list and board views. `visibility` defaults to `private`. `defaultType` names one of the ' +
+        'starting types as the default for new issues; an unknown name is a 404.',
       request: { body: jsonBody(CreateProjectInputSchema) },
       responses: {
         201: json(ProjectWithAccessSchema, 'Created'),
-        ...errorResponses('FORBIDDEN', 'CONFLICT'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) => c.json(await createProject(c.get('ctx'), c.req.valid('json')), 201),

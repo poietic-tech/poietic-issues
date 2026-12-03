@@ -740,6 +740,14 @@
           },
           "visibility": {
             "$ref": "#/components/schemas/ProjectVisibility"
+          },
+          "defaultType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The default issue type for new issues: one of the types every project starts with (`Feature`, `Bug`, `Task`; name, case-insensitive), or null or omitted for none. Change it later with PATCH.",
+            "example": "Task"
           }
         },
         "required": [
@@ -3941,7 +3949,7 @@
           "Projects"
         ],
         "summary": "Create a project",
-        "description": "Admin only. Creates the default workflow (Backlog → Canceled) and shared list and board views. `visibility` defaults to `private`.",
+        "description": "Admin only. Creates the default workflow (Backlog → Canceled), the issue types Feature, Bug and Task, and shared list and board views. `visibility` defaults to `private`. `defaultType` names one of the starting types as the default for new issues; an unknown name is a 404.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3985,6 +3993,16 @@
           },
           "403": {
             "description": "Problem details. Codes: FORBIDDEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problem details. Codes: NOT_FOUND.",
             "content": {
               "application/problem+json": {
                 "schema": {

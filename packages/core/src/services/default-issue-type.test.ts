@@ -87,4 +87,38 @@ describe(`default issue type (${testDialect()})`, () => {
       await typeId('Bug'),
     );
   });
+
+  it('can be named when the project is created, from the types it starts with', async () => {
+    const project = await createProject(t.ctx, {
+      key: 'DFC',
+      name: 'Created',
+      defaultType: ' bug ',
+    });
+    const bug = await typeId('Bug', 'DFC');
+    expect(project.defaultTypeId).toBe(bug);
+    expect((await getProject(t.ctx, 'DFC')).defaultTypeId).toBe(bug);
+    // `project.created` carries the default; no separate update is recorded.
+    const events = (
+      await listEvents(t.ctx, { types: ['project.created', 'project.updated'], limit: 1000 })
+    ).data.filter((e) => e.projectId === project.id);
+    expect(events.map((e) => e.type)).toEqual(['project.created']);
+    expect(events[0]!.data).toMatchObject({ project: { defaultTypeId: bug } });
+    expect((await createIssue(t.ctx, 'DFC', { title: 'defaulted' })).type?.name).toBe('Bug');
+
+    // Null or omitted means none.
+    expect(
+      (await createProject(t.ctx, { key: 'DFN', name: 'None', defaultType: null })).defaultTypeId,
+    ).toBeNull();
+  });
+
+  it('refuses a default type the new project will not have, and creates nothing', async () => {
+    await expect(
+      createProject(t.ctx, { key: 'DFX', name: 'Bad', defaultType: 'Epic' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    // Another project's type id can't be a new project's default either.
+    await expect(
+      createProject(t.ctx, { key: 'DFX', name: 'Bad', defaultType: await typeId('Task') }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(getProject(t.ctx, 'DFX')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
 });

@@ -211,6 +211,37 @@ describe(`tracker CLI (${testDialect()})`, () => {
     expect((await cli(['type', 'edit', 'Nope', '-n', 'x'])).code).not.toBe(0);
   });
 
+  it('creates a project with a default type', async () => {
+    const made = await cli([
+      'project',
+      'create',
+      '-k',
+      'CDT',
+      '-n',
+      'Default type',
+      '--default-type',
+      'bug',
+      '--json',
+    ]);
+    expect(made.code).toBe(0);
+    const types = (await cli(['type', 'list', '-P', 'CDT', '--json'])).json().data as Array<{
+      id: string;
+      name: string;
+    }>;
+    expect(made.json().defaultTypeId).toBe(types.find((x) => x.name === 'Bug')!.id);
+    const bad = await cli([
+      'project',
+      'create',
+      '-k',
+      'CDX',
+      '-n',
+      'Bad',
+      '--default-type',
+      'Epic',
+    ]);
+    expect(bad.code).toBe(3);
+  });
+
   it('maps API errors to documented exit codes and problem JSON on stderr', async () => {
     const missing = await cli(['issue', 'view', 'CLI-999', '--json']);
     expect(missing.code).toBe(3);

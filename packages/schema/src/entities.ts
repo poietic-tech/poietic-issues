@@ -177,6 +177,11 @@ export const CreateProjectInputSchema = z
     name: z.string().min(1).max(100),
     description: z.string().max(10_000).default(''),
     visibility: ProjectVisibilitySchema.default('private'),
+    defaultType: z.string().nullable().optional().meta({
+      description:
+        'The default issue type for new issues: one of the types every project starts with (`Feature`, `Bug`, `Task`; name, case-insensitive), or null or omitted for none. Change it later with PATCH.',
+      example: 'Task',
+    }),
   })
   .meta({ id: 'CreateProjectInput' });
 export type CreateProjectInput = z.input<typeof CreateProjectInputSchema>;
@@ -293,6 +298,13 @@ export const UpdateStatusInputSchema = z
   .partial()
   .meta({ id: 'UpdateStatusInput' });
 export type UpdateStatusInput = z.input<typeof UpdateStatusInputSchema>;
+
+/** The types every new project starts with (ADR 0035). They are fully editable afterwards. */
+export const DEFAULT_ISSUE_TYPES: ReadonlyArray<{ name: string; color: string }> = [
+  { name: 'Feature', color: '#5e6ad2' },
+  { name: 'Bug', color: '#eb5757' },
+  { name: 'Task', color: '#95a2b3' },
+];
 
 export const IssueTypeSchema = z
   .object({

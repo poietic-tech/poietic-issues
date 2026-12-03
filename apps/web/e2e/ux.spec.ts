@@ -57,7 +57,7 @@ test('shows helpful pages for missing issues and unknown URLs', async ({ page })
   await expect(page.getByTestId('error-page')).toContainText('This page doesn’t exist');
 });
 
-test('creates a project, then renames it', async ({ page }) => {
+test('creates a project with a default type, then renames it', async ({ page }) => {
   await openList(page);
   const name = `Launch ${Date.now() % 100000}`;
   await page.getByTestId('new-project').click();
@@ -66,9 +66,21 @@ test('creates a project, then renames it', async ({ page }) => {
   expect(key).toMatch(/^L[A-Z0-9]+$/);
   await page.getByTestId('project-key').fill(`L${Date.now() % 100000}`);
   const finalKey = await page.getByTestId('project-key').inputValue();
+  const defaultType = page.getByTestId('project-default-type');
+  await expect(defaultType).toContainText('No default');
+  await defaultType.click();
+  await page.getByRole('option', { name: 'Bug' }).click();
+  await expect(defaultType).toContainText('Bug');
   await page.getByTestId('create-project-submit').click();
   await expect(page).toHaveURL(new RegExp(`/p/${finalKey}$`));
   await expect(page.getByTestId('empty-list')).toContainText('No issues yet');
+  const created = (await (await page.request.get(`/api/v1/projects/${finalKey}`)).json()) as {
+    defaultTypeId: string | null;
+  };
+  const types = (await (
+    await page.request.get(`/api/v1/projects/${finalKey}/issue-types`)
+  ).json()) as { data: { id: string; name: string }[] };
+  expect(types.data.find((t) => t.id === created.defaultTypeId)?.name).toBe('Bug');
 
   await page.goto(`/p/${finalKey}/settings`);
   const input = page.getByLabel('Project name');
