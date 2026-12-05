@@ -8,6 +8,7 @@
   import { formatActor } from '@poietic-tech/issues-schema';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
+  import { createLabelNamed } from '../label-actions.ts';
   import {
     byName,
     creatableProjects,
@@ -111,6 +112,14 @@
     pickedLabelNames = pickedLabelNames.includes(name)
       ? pickedLabelNames.filter((n) => n !== name)
       : [...pickedLabelNames, name];
+  }
+
+  /** Creates a label in the draft's project from the labels picker's search text (#97) and picks it. */
+  async function createLabel(name: string) {
+    const label = await createLabelNamed(qc, ui.createIssue.project, name, project.labels);
+    const picked = label?.name.trim().toLowerCase();
+    if (picked && !pickedLabelNames.includes(picked))
+      pickedLabelNames = [...pickedLabelNames, picked];
   }
 
   $effect(() => {
@@ -312,6 +321,9 @@
             selected={labelIds}
             multiple
             onselect={toggleLabel}
+            oncreate={project.canWrite ? createLabel : undefined}
+            createText={(name) => `Create label “${name}”`}
+            testid="create-labels"
             triggerLabel="Labels"
             triggerClass="border border-border"
           >

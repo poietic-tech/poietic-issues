@@ -2,10 +2,12 @@
   import { useQueryClient } from '@tanstack/svelte-query';
   import Tag from '@lucide/svelte/icons/tag';
   import type { Issue, Label } from '../api.ts';
-  import { editIssue } from '../issues.ts';
+  import { editIssue, projectKeyOf } from '../issues.ts';
+  import { createLabelNamed } from '../label-actions.ts';
   import LabelChip from './LabelChip.svelte';
   import Picker from './Picker.svelte';
 
+  /** Editable pickers (write access, which creating a label also needs) offer to create a label from the search. */
   let {
     issue,
     labels,
@@ -14,10 +16,10 @@
   const qc = useQueryClient();
   const items = $derived(labels.map((l) => ({ value: l.id, label: l.name, color: l.color })));
 
-  function toggle(id: string) {
+  function toggle(id: string, known: Label[] = labels) {
     const has = issue.labelIds.includes(id);
     const next = has ? issue.labelIds.filter((x) => x !== id) : [...issue.labelIds, id];
-    const summaries = labels
+    const summaries = known
       .filter((l) => next.includes(l.id))
       .map((l) => ({ id: l.id, name: l.name, color: l.color }))
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -26,13 +28,21 @@
       labels: summaries,
     });
   }
+
+  async function create(name: string) {
+    const label = await createLabelNamed(qc, projectKeyOf(issue.key), name, labels);
+    if (label && !issue.labelIds.includes(label.id))
+      toggle(label.id, [...labels.filter((l) => l.id !== label.id), label]);
+  }
 </script>
 
 <Picker
   {items}
   selected={issue.labelIds}
   multiple
-  onselect={toggle}
+  onselect={(id) => toggle(id)}
+  oncreate={create}
+  createText={(name) => `Create label “${name}”`}
   triggerLabel="Change labels"
   placeholder="Labels…"
   testid="label-picker"

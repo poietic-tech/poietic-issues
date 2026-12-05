@@ -89,6 +89,9 @@ test('read-only members see issues without editing controls', async ({ page, bro
   await expect(p.getByTestId('issue-detail')).toBeVisible();
   await expect(p.getByTestId('comment-input')).toHaveCount(0);
   await expect(p.getByTestId('delete-issue')).toHaveCount(0);
+  // The labels field is plain text: no picker, so no way to create a label from it (#97).
+  await expect(p.getByTestId('label-picker')).toHaveAttribute('data-readonly', 'true');
+  await expect(p.getByRole('button', { name: 'Change labels' })).toHaveCount(0);
   await ctx.close();
 });
 

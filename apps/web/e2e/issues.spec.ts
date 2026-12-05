@@ -468,3 +468,75 @@ test('the peek panel closes in one step after showing several issues', async ({ 
     await expect(panel).toBeHidden();
   }
 });
+
+test('a label typed in the issue labels picker can be created and applied (#97)', async ({
+  page,
+}) => {
+  const key = await apiCreateIssue(page.request, { title: 'Needs a new label' });
+  const name = `fresh-${Date.now().toString(36)}`;
+  await page.goto(`/i/${key}`);
+  const detail = page.getByTestId('issue-detail');
+  await detail.getByTestId('label-picker').click();
+
+  // An existing label, typed in another case, is not offered for creation.
+  await page.getByPlaceholder('Labels…').fill('BUG');
+  await expect(page.getByRole('option', { name: 'bug' })).toBeVisible();
+  await expect(page.getByTestId('label-picker-create')).toHaveCount(0);
+
+  await page.getByPlaceholder('Labels…').fill(name);
+  await expect(page.getByTestId('label-picker-create')).toHaveText(`Create label “${name}”`);
+  await page.keyboard.press('Enter');
+  await expect(detail.getByTestId('label-picker')).toContainText(name);
+  // The picker stays open with the search cleared and the new label listed.
+  await expect(page.getByPlaceholder('Labels…')).toHaveValue('');
+  await expect(page.getByRole('option', { name })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.reload();
+  await expect(detail.getByTestId('label-picker')).toContainText(name);
+  const res = await page.request.get('/api/v1/projects/ENG/labels');
+  const labels = ((await res.json()) as { data: { name: string; color: string }[] }).data;
+  expect(labels.find((l) => l.name === name)?.color).toMatch(/^#[0-9a-f]{6}$/);
+});
+
+test('the create dialog creates a typed label in the chosen project (#97)', async ({ page }) => {
+  const headers = { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` };
+  // Sorts after ENG, which other tests expect to be the first project.
+  const project = `ZL${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const made = await page.request.post('/api/v1/projects', {
+    data: { key: project, name: 'Label target' },
+    headers,
+  });
+  expect(made.ok(), await made.text()).toBe(true);
+  const name = `dialog-${Date.now().toString(36)}`;
+  const title = `Labelled on create ${name}`;
+
+  await openList(page);
+  await page.keyboard.press('c');
+  const dialog = page.getByTestId('create-issue-dialog');
+  await dialog.getByTestId('create-project').click();
+  await page.getByRole('option', { name: new RegExp(project) }).click();
+  await expect(dialog.getByTestId('create-project')).toContainText(project);
+  await dialog.getByTestId('create-title').fill(title);
+  await dialog.getByTestId('create-labels').click();
+  await page.locator('[data-command-input]').fill(name);
+  await page.getByTestId('create-labels-create').click();
+  await expect(dialog.getByTestId('create-labels')).toContainText(name);
+  await page.keyboard.press('Escape');
+  await dialog.getByTestId('create-submit').click();
+  await expect(dialog).toBeHidden();
+
+  // The label belongs to the picked project (not the page's), and the new issue carries it.
+  const labelNames = async (key: string) =>
+    (
+      (await (await page.request.get(`/api/v1/projects/${key}/labels`)).json()) as {
+        data: { name: string }[];
+      }
+    ).data.map((l) => l.name);
+  expect(await labelNames(project)).toContain(name);
+  expect(await labelNames('ENG')).not.toContain(name);
+  const issues = (await (await page.request.get(`/api/v1/projects/${project}/issues`)).json()) as {
+    data: { title: string; labels: { name: string }[] }[];
+  };
+  expect(issues.data.find((i) => i.title === title)?.labels.map((l) => l.name)).toEqual([name]);
+});
