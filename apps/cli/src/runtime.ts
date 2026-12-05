@@ -28,7 +28,7 @@ export class Runtime implements CommandRuntime {
     }
     const output = () => (this.#output ??= new Output(io, this.config.format, this.config.fields));
     this.out = {
-      item: (kind, value, human) => output().item(kind, value, human),
+      item: (kind, value, human, extra) => output().item(kind, value, human, extra),
       list: (kind, value, human) => output().list(kind, value, human),
       // The secret is a field of the resource, so the resource prints as any other, the human form naming it.
       secret: (kind, value, secret) => output().item(kind, value, secret.human),
