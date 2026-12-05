@@ -8,13 +8,16 @@
 
 <script lang="ts" generics="T extends PickerItem">
   import Check from '@lucide/svelte/icons/check';
+  import Plus from '@lucide/svelte/icons/plus';
   import { Command, Popover } from 'bits-ui';
   import type { Snippet } from 'svelte';
 
   /**
    * Searchable single/multi-select popover (keyboard friendly). The trigger is supplied by the caller;
    * `item` renders an option (defaults to its label). `readonly` shows just the trigger's content, as text. `title`
-   * (the field and its value) is the trigger's hover text and completes its accessible name.
+   * (the field and its value) is the trigger's hover text and completes its accessible name. With `oncreate`, search
+   * text that names no item (trimmed, case-insensitive) offers a last option, `createText(text)`, that hands the text
+   * to `oncreate` (labels pickers create a label from it, #97).
    */
   let {
     items,
@@ -29,6 +32,8 @@
     title,
     testid,
     readonly = false,
+    oncreate,
+    createText = (text) => `Create “${text}”`,
   }: {
     items: T[];
     selected: string[];
@@ -43,9 +48,36 @@
     title?: string;
     testid?: string;
     readonly?: boolean;
+    /** Offered when the search text names no item; multi-select pickers stay open afterwards. */
+    oncreate?: (text: string) => unknown;
+    createText?: (text: string) => string;
   } = $props();
 
   let open = $state(false);
+  let search = $state('');
+  let creating = $state(false);
+  $effect(() => {
+    if (!open) search = '';
+  });
+  const createName = $derived.by(() => {
+    const text = search.trim();
+    if (!oncreate || !text) return '';
+    const key = text.toLowerCase();
+    return items.some((it) => it.label.trim().toLowerCase() === key) ? '' : text;
+  });
+
+  async function create() {
+    const text = createName;
+    if (!text || creating || !oncreate) return;
+    creating = true;
+    try {
+      await oncreate(text);
+    } finally {
+      creating = false;
+    }
+    search = '';
+    if (!multiple) open = false;
+  }
 </script>
 
 {#if readonly}
@@ -73,13 +105,16 @@
       >
         <Command.Root>
           <Command.Input
+            bind:value={search}
             {placeholder}
             class="w-full border-b border-border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-fg-subtle"
           />
           <Command.List class="max-h-64 overflow-y-auto p-1">
-            <Command.Empty class="px-2 py-3 text-center text-xs text-fg-subtle"
-              >No matches</Command.Empty
-            >
+            {#if !createName}
+              <Command.Empty class="px-2 py-3 text-center text-xs text-fg-subtle"
+                >No matches</Command.Empty
+              >
+            {/if}
             {#each items as it (it.value)}
               <Command.Item
                 value={it.value}
@@ -97,6 +132,20 @@
                   />{/if}
               </Command.Item>
             {/each}
+            {#if createName}
+              <Command.Item
+                value="__picker-create__"
+                forceMount
+                disabled={creating}
+                onSelect={create}
+                data-testid={testid ? `${testid}-create` : undefined}
+                class="flex cursor-default items-center gap-2 rounded px-2 py-1.5 text-sm data-disabled:opacity-60 data-selected:bg-bg-hover"
+              >
+                <Plus size={14} class="shrink-0 text-fg-subtle" /><span class="truncate"
+                  >{createText(createName)}</span
+                >
+              </Command.Item>
+            {/if}
           </Command.List>
         </Command.Root>
       </Popover.Content>

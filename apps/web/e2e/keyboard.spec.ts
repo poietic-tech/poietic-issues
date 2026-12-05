@@ -97,3 +97,25 @@ test('destructive settings actions ask in the app, not the browser', async ({ pa
   await page.getByTestId('confirm-ok').click();
   await expect(labelRow).toHaveCount(0);
 });
+
+test('the command menu labels mode creates a typed label and adds it (#97)', async ({ page }) => {
+  const title = `Command label ${Date.now()}`;
+  const key = await apiCreateIssue(page.request, { title });
+  const name = `cmd-${Date.now().toString(36)}`;
+  await openList(page);
+  await page.getByTestId('search').fill(title);
+  await expect(page.getByTestId('issue-row')).toHaveCount(1);
+  await page.locator('body').click({ position: { x: 5, y: 400 } });
+  await page.keyboard.press('j');
+  await page.keyboard.press('l');
+  await expect(page.getByTestId('command-menu')).toBeVisible();
+  await page.getByTestId('command-input').fill(name);
+  await expect(page.getByTestId('command-create-label')).toHaveText(`Create label “${name}”`);
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => {
+      const res = await page.request.get(`/api/v1/issues/${key}`);
+      return ((await res.json()) as { labels: { name: string }[] }).labels.map((l) => l.name);
+    })
+    .toEqual([name]);
+});

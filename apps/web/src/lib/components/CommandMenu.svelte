@@ -3,9 +3,12 @@
   import { Command, Dialog } from 'bits-ui';
   import Check from '@lucide/svelte/icons/check';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import Plus from '@lucide/svelte/icons/plus';
   import type { Issue } from '../api.ts';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues, projectKeyOf, toggleLabel } from '../issues.ts';
+  import { createLabelNamed } from '../label-actions.ts';
+  import { findLabelByName } from '../labels.ts';
   import { navigate, shareUrl, signInPath } from '../nav.ts';
   import { useProjectData } from '../project-data.svelte.ts';
   import { issueTip } from '../project-directory.svelte.ts';
@@ -99,6 +102,25 @@
   const targetKeys = () => targets.map((t) => t.key);
   const allHaveLabel = (id: string) =>
     targets.length > 0 && targets.every((t) => t.labelIds.includes(id));
+  /** In labels mode, search text naming no label (given write access, as for every edit mode) offers to create it. */
+  const newLabelName = $derived(
+    mode === 'labels' &&
+      project.canWrite &&
+      search.trim() &&
+      !findLabelByName(project.labels, search)
+      ? search.trim()
+      : '',
+  );
+  async function createAndAddLabel(issues: Issue[], name: string) {
+    const label = await createLabelNamed(qc, targetProject, name, project.labels);
+    if (label)
+      await bulkUpdate(
+        qc,
+        issues.map((i) => i.key),
+        { addLabels: [label.id] },
+        `Added ${label.name}`,
+      );
+  }
   const item =
     'flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-sm data-selected:bg-bg-hover';
   const heading = 'px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle';
@@ -137,9 +159,11 @@
           />
         </div>
         <Command.List class="max-h-[min(420px,60vh)] overflow-y-auto p-1.5" bind:ref={listEl}>
-          <Command.Empty class="px-3 py-6 text-center text-sm text-fg-subtle"
-            >No results</Command.Empty
-          >
+          {#if !newLabelName}
+            <Command.Empty class="px-3 py-6 text-center text-sm text-fg-subtle"
+              >No results</Command.Empty
+            >
+          {/if}
 
           {#if mode === 'root'}
             {#if targets.length}
@@ -432,6 +456,21 @@
                 {#if allHaveLabel(l.id)}<Check size={14} class="ml-auto text-accent" />{/if}
               </Command.Item>
             {/each}
+            {#if newLabelName && targets.length}
+              <Command.Item
+                class={item}
+                value="__create-label__"
+                forceMount
+                data-testid="command-create-label"
+                onSelect={() => {
+                  const name = newLabelName;
+                  const issues = targets;
+                  run(() => createAndAddLabel(issues, name));
+                }}
+              >
+                <Plus size={14} class="text-fg-subtle" />Create label “{newLabelName}”
+              </Command.Item>
+            {/if}
           {/if}
         </Command.List>
       </Command.Root>
