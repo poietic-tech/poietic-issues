@@ -30,12 +30,14 @@ export class ModuleSink implements Sink {
     return Object.keys(sample).map((k) => [k.toUpperCase(), (r: Row) => r[k]]);
   }
 
-  item(kind: Kind, value: unknown): void {
+  item(kind: Kind, value: unknown, _human?: (row: Row) => string, extra: Column[] = []): void {
     const original = value as Row;
     const row = project(kind, original, this.#fields);
     // Without --fields, a raw object shows its scalar fields (the host's default).
     const columns =
-      kind === 'raw' && !this.#fields ? undefined : this.#columns(kind, row, ITEM_EXTRA[kind]);
+      kind === 'raw' && !this.#fields
+        ? undefined
+        : this.#columns(kind, row, [...(ITEM_EXTRA[kind] ?? []), ...extra]);
     // `-q` prints the resource's own identifier (an issue's key), even when --fields leaves it out.
     this.#output.item(row, columns, { id: () => identifier(kind, original) });
   }

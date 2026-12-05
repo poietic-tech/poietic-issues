@@ -1,6 +1,6 @@
 import type { ApiClient } from '@poietic-tech/issues-client';
 import type { CliIO } from '../io.ts';
-import type { Kind, Row } from '../output.ts';
+import type { Column, Kind, Row } from '../output.ts';
 
 /**
  * Where a command's results go. The host owns the output format, so commands never branch on it: `human`
@@ -8,7 +8,8 @@ import type { Kind, Row } from '../output.ts';
  * the format.
  */
 export interface Sink {
-  item(kind: Kind, value: unknown, human?: (row: Row) => string): void;
+  /** `extra` columns are shown after the kind's own in the human form only; JSON stays the resource. */
+  item(kind: Kind, value: unknown, human?: (row: Row) => string, extra?: Column[]): void;
   list(
     kind: Kind,
     value: unknown[] | { data: unknown[]; nextCursor?: string | null },

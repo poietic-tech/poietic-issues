@@ -190,6 +190,28 @@ describe(`the poietic-tech issues module (${testDialect()})`, () => {
     expect(description?.[2]).toEqual({ multiline: true });
   });
 
+  it('names a project’s default issue type in a DEFAULT TYPE column, leaving the object as the API gave it', async () => {
+    const setup = harness();
+    await setup.run(['project', 'edit', 'CLI', '--default-type', 'Bug']);
+    const h = harness();
+    await h.run(['project', 'view', 'CLI']);
+    const [row, columns] = h.last('item').args as [
+      Record<string, unknown>,
+      [string, (r: unknown) => unknown][],
+    ];
+    const column = columns.find(([header]) => header === 'DEFAULT TYPE');
+    expect(column?.[1](row)).toBe('Bug');
+    expect(row).not.toHaveProperty('defaultType');
+    expect(typeof row.defaultTypeId).toBe('string');
+    const unset = harness();
+    await unset.run(['project', 'edit', 'CLI', '--default-type', 'none']);
+    const [cleared, clearedColumns] = unset.last('item').args as [
+      unknown,
+      [string, (r: unknown) => unknown][],
+    ];
+    expect(clearedColumns.find(([header]) => header === 'DEFAULT TYPE')?.[1](cleared)).toBeNull();
+  });
+
   it('hands the next cursor to ctx.output.list, and null on the last page', async () => {
     const setupHarness = harness();
     await setupHarness.run(['issue', 'create', '-t', 'Second']);

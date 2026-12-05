@@ -266,7 +266,7 @@ export class Output {
   }
 
   /** A single resource. */
-  item(kind: Kind, value: unknown, human?: (row: Row) => string): void {
+  item(kind: Kind, value: unknown, human?: (row: Row) => string, extra: Column[] = []): void {
     const row = value as Row;
     switch (this.format) {
       case 'json':
@@ -279,7 +279,7 @@ export class Output {
         if (this.#fields?.length) return this.list(kind, [row]);
         if (human) return this.write(human(row));
         if (kind === 'raw') return this.write(JSON.stringify(value, null, 2));
-        return this.list(kind, [row]);
+        return this.#table(kind, { data: [row] }, extra);
     }
   }
 
@@ -312,23 +312,31 @@ export class Output {
       case 'table': {
         if (rows.length === 0) return this.#io.stderr('No results.\n');
         if (human && !this.#fields?.length) return this.write(human(rows));
-        const columns: Column[] = this.#fields?.length
-          ? this.#fields.map((f) => [f.toUpperCase(), (r: Row) => project(kind, r, [f])[f]])
-          : kind === 'raw'
-            ? Object.keys(rows[0]!).map((k) => [k.toUpperCase(), (r: Row) => r[k]])
-            : COLUMNS[kind];
-        this.write(
-          renderTable(
-            columns.map(([h]) => h),
-            rows.map((r) => columns.map(([, get]) => cell(get(r)))),
-            this.#io.isTTY ? Number(this.#io.env.COLUMNS) || 120 : undefined,
-          ),
-        );
-        if (page.nextCursor)
-          this.#io.stderr(`More results: --cursor ${page.nextCursor}  (or --all)\n`);
-        return undefined;
+        return this.#table(kind, page);
       }
     }
+  }
+
+  /** A table of rows: the `--fields` columns, else the kind's own plus `extra`. */
+  #table(
+    kind: Kind,
+    page: { data: unknown[]; nextCursor?: string | null },
+    extra: Column[] = [],
+  ): void {
+    const rows = page.data as Row[];
+    const columns: Column[] = this.#fields?.length
+      ? this.#fields.map((f) => [f.toUpperCase(), (r: Row) => project(kind, r, [f])[f]])
+      : kind === 'raw'
+        ? Object.keys(rows[0]!).map((k) => [k.toUpperCase(), (r: Row) => r[k]])
+        : [...COLUMNS[kind], ...extra];
+    this.write(
+      renderTable(
+        columns.map(([h]) => h),
+        rows.map((r) => columns.map(([, get]) => cell(get(r)))),
+        this.#io.isTTY ? Number(this.#io.env.COLUMNS) || 120 : undefined,
+      ),
+    );
+    if (page.nextCursor) this.#io.stderr(`More results: --cursor ${page.nextCursor}  (or --all)\n`);
   }
 
   /** A human-only confirmation line (suppressed for machine formats). */

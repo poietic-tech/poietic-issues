@@ -1,6 +1,7 @@
 import type { ApiClient, Schemas } from '@poietic-tech/issues-client';
 import type { Command } from 'commander';
 import { CliError, usage } from '../errors.ts';
+import type { Column } from '../output.ts';
 import { nullable, readJsonArg } from '../tree/args.ts';
 import type { CommandRuntime, Tree } from '../tree/runtime.ts';
 import { registerMembers, registerRepo, visibilityOption } from './members.ts';
@@ -65,6 +66,27 @@ async function viewId(rt: CommandRuntime, api: ApiClient, ref: string): Promise<
   return found.id;
 }
 
+/**
+ * The DEFAULT TYPE column for a single project: the type's name, which the resource carries only as an id. One extra
+ * request when a default is set; the JSON form is unchanged.
+ */
+async function projectColumns(
+  rt: CommandRuntime,
+  api: ApiClient,
+  project: { id: string; defaultTypeId?: string | null },
+): Promise<Column[]> {
+  let name: string | null = null;
+  if (project.defaultTypeId) {
+    const types = (
+      await rt.call(
+        api.GET('/projects/{project}/issue-types', { params: { path: { project: project.id } } }),
+      )
+    ).data;
+    name = types.find((t) => t.id === project.defaultTypeId)?.name ?? project.defaultTypeId;
+  }
+  return [['DEFAULT TYPE', () => name]];
+}
+
 export function registerProject(parent: Command, tree: Tree): Command {
   const act: Tree['act'] = (fn) => tree.act(fn);
   const cmd = parent.command('project').description('Manage projects');
@@ -96,14 +118,12 @@ export function registerProject(parent: Command, tree: Tree): Command {
     .action(
       act(async (rt, [ref]) => {
         const api = await rt.api();
-        rt.out.item(
-          'project',
-          await rt.call(
-            api.GET('/projects/{project}', {
-              params: { path: { project: rt.project(ref as string | undefined) } },
-            }),
-          ),
+        const project = await rt.call(
+          api.GET('/projects/{project}', {
+            params: { path: { project: rt.project(ref as string | undefined) } },
+          }),
         );
+        rt.out.item('project', project, undefined, await projectColumns(rt, api, project));
       }),
     );
   cmd
@@ -132,7 +152,8 @@ export function registerProject(parent: Command, tree: Tree): Command {
           'visibility',
         ]) as Schemas['CreateProjectInput'];
         if (o.defaultType !== undefined) body.defaultType = nullable(String(o.defaultType));
-        rt.out.item('project', await rt.call(api.POST('/projects', { body })));
+        const project = await rt.call(api.POST('/projects', { body }));
+        rt.out.item('project', project, undefined, await projectColumns(rt, api, project));
       }),
     );
   cmd
@@ -160,15 +181,13 @@ export function registerProject(parent: Command, tree: Tree): Command {
         if (o.defaultType !== undefined) body.defaultType = nullable(String(o.defaultType));
         if (o.archive) body.archived = true;
         if (o.unarchive) body.archived = false;
-        rt.out.item(
-          'project',
-          await rt.call(
-            api.PATCH('/projects/{project}', {
-              params: { path: { project: rt.project(ref as string | undefined) } },
-              body,
-            }),
-          ),
+        const project = await rt.call(
+          api.PATCH('/projects/{project}', {
+            params: { path: { project: rt.project(ref as string | undefined) } },
+            body,
+          }),
         );
+        rt.out.item('project', project, undefined, await projectColumns(rt, api, project));
       }),
     );
   cmd

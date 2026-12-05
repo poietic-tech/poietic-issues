@@ -232,6 +232,15 @@ describe(`tracker CLI (${testDialect()})`, () => {
     const live = JSON.parse((await cli(['project', 'schema', 'CDT'])).stdout);
     expect(live['x-default-type']).toBe('Bug');
     expect(live.create.properties.type.default).toBe('Bug');
+    // The text form names the default type; JSON stays the resource, with only the id.
+    const text = (await cli(['project', 'view', 'CDT'])).stdout;
+    expect(text).toMatch(/DEFAULT TYPE/);
+    expect(text).toMatch(/\bBug\b/);
+    expect(made.json()).not.toHaveProperty('defaultType');
+    const cleared = await cli(['project', 'edit', 'CDT', '--default-type', 'none']);
+    expect(cleared.code).toBe(0);
+    expect(cleared.stdout).toMatch(/DEFAULT TYPE/);
+    expect(cleared.stdout).not.toMatch(/\bBug\b/);
     const bad = await cli([
       'project',
       'create',
