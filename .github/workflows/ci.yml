@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Jobs run on the organization's self-hosted runners (poietic-dot-tech: deploy/k3s/ci-runner/), each with its
+# own Docker daemon, so service containers and compose behave as on a hosted runner. This repository is
+# public: pull requests from forks run on GitHub-hosted runners instead, so a stranger's code never runs there.
+#
 # No job writes to the repository: caches and the Playwright report upload use the Actions runtime token,
 # not GITHUB_TOKEN.
 permissions:
@@ -17,7 +21,7 @@ permissions:
 jobs:
   check:
     name: Typecheck, lint, format
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -33,7 +37,7 @@ jobs:
 
   test:
     name: Test (${{ matrix.db }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +86,7 @@ jobs:
 
   e2e:
     name: End-to-end (Playwright, ${{ matrix.db }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +131,7 @@ jobs:
 
   docker:
     name: Docker image + compose smoke test
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Start the stack (Postgres + S3 storage)
@@ -151,7 +155,7 @@ jobs:
 
   module-smoke:
     name: Module smoke (poietic-tech host)
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
