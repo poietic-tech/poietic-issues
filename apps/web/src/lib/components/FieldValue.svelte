@@ -13,11 +13,11 @@
   import LabelChip from './LabelChip.svelte';
   import PriorityPicker from './PriorityPicker.svelte';
   import StatusPicker from './StatusPicker.svelte';
-  import TypeBadge from './TypeBadge.svelte';
+  import TypePicker from './TypePicker.svelte';
 
   /**
    * Renders one field-registry field of an issue compactly — used for list columns and board card fields.
-   * Status, priority and assignee are editable in place (given write access); custom fields (`cf:<key>`)
+   * Status, type, priority and assignee are editable in place (given write access); custom fields (`cf:<key>`)
    * render their value.
    */
   let {
@@ -52,9 +52,12 @@
     readonly={!project.canWrite}
   />
 {:else if field === 'type'}
-  {#if issue.type}<span class="text-xs text-fg-muted"
-      ><TypeBadge name={issue.type.name} color={issue.type.color} showLabel={!compact} /></span
-    >{/if}
+  <TypePicker
+    {issue}
+    types={project.issueTypes}
+    showLabel={!compact}
+    readonly={!project.canWrite}
+  />
 {:else if field === 'priority'}
   <PriorityPicker {issue} showLabel={!compact} readonly={!project.canWrite} />
 {:else if field === 'assignee'}

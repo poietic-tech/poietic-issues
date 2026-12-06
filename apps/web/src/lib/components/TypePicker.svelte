@@ -6,12 +6,16 @@
   import Picker from './Picker.svelte';
   import TypeBadge from './TypeBadge.svelte';
 
-  /** Picks an issue's type from its project's list, or none. Read-only, it is plain text. */
+  /**
+   * Picks an issue's type from its project's list, or none. Read-only, it is plain text. Without `showLabel` (board
+   * cards) the type is just its colored dot, named on hover; no type is a hollow dot.
+   */
   let {
     issue,
     types,
     readonly = false,
-  }: { issue: Issue; types: IssueType[]; readonly?: boolean } = $props();
+    showLabel = true,
+  }: { issue: Issue; types: IssueType[]; readonly?: boolean; showLabel?: boolean } = $props();
   const qc = useQueryClient();
   const tip = $derived(fieldTooltip('Type', issue.type?.name ?? 'None'));
   const NONE = '__none__';
@@ -35,11 +39,26 @@
   }
 </script>
 
+{#snippet none()}
+  {#if showLabel}
+    <span class="truncate text-fg-subtle">{readonly ? 'No type' : 'Set type'}</span>
+  {:else}
+    <span
+      class="size-2 shrink-0 rounded-full border border-fg-subtle"
+      role="img"
+      aria-label={tip}
+      title={tip}
+    ></span>
+  {/if}
+{/snippet}
+
 {#if readonly}
   {#if issue.type}
-    <span class="px-1.5"><TypeBadge name={issue.type.name} color={issue.type.color} /></span>
+    <span class={showLabel ? 'px-1.5' : ''}
+      ><TypeBadge name={issue.type.name} color={issue.type.color} {showLabel} /></span
+    >
   {:else}
-    <span class="px-1.5 text-fg-subtle">No type</span>
+    <span class={showLabel ? 'px-1.5' : ''}>{@render none()}</span>
   {/if}
 {:else}
   <Picker
@@ -52,9 +71,9 @@
   >
     {#snippet trigger()}
       {#if issue.type}
-        <TypeBadge name={issue.type.name} color={issue.type.color} />
+        <TypeBadge name={issue.type.name} color={issue.type.color} {showLabel} />
       {:else}
-        <span class="truncate text-fg-subtle">Set type</span>
+        {@render none()}
       {/if}
     {/snippet}
     {#snippet item(it)}

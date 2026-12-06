@@ -57,7 +57,7 @@
   const WIDTH: Record<string, string> = {
     key: '4.5rem',
     status: '8.5rem',
-    type: '6rem',
+    type: '7rem',
     priority: '2rem',
     assignee: '2rem',
     creator: '2rem',
@@ -84,8 +84,8 @@
     config.list.columns
       .map((c) => c.field)
       .filter((f) => f !== 'title' && f !== 'key')
-      // Grouped by status, every group heading already says it.
-      .filter((f) => !(f === 'status' && config.list.groupBy === 'status')),
+      // Grouped by status or type, every group heading already says it.
+      .filter((f) => !((f === 'status' || f === 'type') && config.list.groupBy === f)),
   );
   const columns = $derived(narrow.current ? allColumns.filter((f) => PHONE.has(f)) : allColumns);
   // Dragged widths (px) override the defaults on wider screens, where the header shows.
@@ -339,12 +339,19 @@
               <span
                 class="flex min-w-0 items-center overflow-hidden {(field === 'assignee' &&
                   !issue.assigneeId) ||
-                (field === 'priority' && issue.priority === 0)
+                (field === 'priority' && issue.priority === 0) ||
+                (field === 'type' && !issue.typeId)
                   ? 'opacity-40 transition-opacity group-hover:opacity-100 focus-within:opacity-100'
                   : ''}"
                 data-field={field}
               >
-                <FieldValue {issue} {field} {project} compact={field !== 'status'} nowrap />
+                <FieldValue
+                  {issue}
+                  {field}
+                  {project}
+                  compact={field !== 'status' && field !== 'type'}
+                  nowrap
+                />
               </span>
             {/each}
           </li>
