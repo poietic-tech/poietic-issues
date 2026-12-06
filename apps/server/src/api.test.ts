@@ -249,6 +249,43 @@ describe(`HTTP API (${testDialect()})`, () => {
     expect(paged.body.nextCursor).not.toBeNull();
   });
 
+  it('sorts by status, type and assignee, with cursors', async () => {
+    await call('POST', '/projects', { body: { key: 'SRT', name: 'Sorting' } });
+    const member = (await call('GET', '/me', { token: memberToken })).body;
+    const admin = (await call('GET', '/me')).body;
+    for (const [title, status, type, assignee] of [
+      ['one', 'Done', 'Task', admin.handle],
+      ['two', 'Backlog', null, null],
+      ['three', 'In Progress', 'Bug', member.handle],
+      ['four', 'Todo', 'Feature', null],
+    ] as const) {
+      await call('POST', '/projects/SRT/issues', { body: { title, status, type, assignee } });
+    }
+    const titles = async (sort: string) =>
+      (await call('GET', `/projects/SRT/issues?sort=${sort}`)).body.data.map(
+        (i: { title: string }) => i.title,
+      );
+    expect(await titles('status')).toEqual(['two', 'four', 'three', 'one']);
+    expect(await titles('-status')).toEqual(['one', 'three', 'four', 'two']);
+    expect(await titles('type,title')).toEqual(['three', 'four', 'one', 'two']);
+    expect(await titles('-type,title')).toEqual(['two', 'one', 'four', 'three']);
+    const byName = [admin, member].sort((a, b) =>
+      a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1,
+    );
+    const assigned = [admin, member].map((u, n) => [u.handle, ['one', 'three'][n]]);
+    const titleOf = (u: { handle: string }) => assigned.find(([h]) => h === u.handle)![1];
+    expect(await titles('assignee,title')).toEqual([...byName.map(titleOf), 'four', 'two']);
+
+    const page1 = await call('GET', '/projects/SRT/issues?sort=type,title&limit=3');
+    expect(page1.body.nextCursor).not.toBeNull();
+    const page2 = await call(
+      'GET',
+      `/projects/SRT/issues?sort=type,title&limit=3&cursor=${page1.body.nextCursor}`,
+    );
+    expect(page2.body.data.map((i: { title: string }) => i.title)).toEqual(['two']);
+    expect(page1.body.data[0].status.position).toEqual(expect.any(Number));
+  });
+
   it('replays idempotent POSTs and rejects key reuse', async () => {
     const headers = { 'idempotency-key': 'create-once' };
     const first = await call('POST', '/projects/API/issues', { body: { title: 'Once' }, headers });

@@ -1,4 +1,5 @@
 import type { Schemas } from '@poietic-tech/issues-client';
+import { SORTABLE_FIELDS } from '@poietic-tech/issues-schema';
 import type { Command } from 'commander';
 import { usage } from '../errors.ts';
 import { formatIssue } from '../output.ts';
@@ -122,7 +123,10 @@ export function registerIssue(parent: Command, tree: Tree): Command {
       collectRaw,
     )
     .option('--filter-json <json|@file|->', 'an IssueFilter JSON object')
-    .option('--sort <fields>', 'sort fields, - for descending (e.g. -priority,updatedAt)')
+    .option(
+      '--sort <fields>',
+      `sort fields, - for descending (e.g. -priority,updatedAt); fields: ${SORTABLE_FIELDS.join(', ')}`,
+    )
     .option('--limit <n>', 'page size (1-200)', parseIntStrict('--limit'))
     .option('--cursor <cursor>', 'continue from a previous page')
     .option('--all', 'fetch every page')

@@ -69,6 +69,7 @@ async function linksOf(ctx: ServiceContext, db: Tx, issueId: string): Promise<Is
       's.name as status_name',
       's.category as status_category',
       's.color as status_color',
+      's.position as status_position',
     ])
     .where((eb) => eb.or([eb('l.source_id', '=', issueId), eb('l.target_id', '=', issueId)]))
     .where('o.deleted_at', 'is', null)
@@ -92,6 +93,7 @@ async function linksOf(ctx: ServiceContext, db: Tx, issueId: string): Promise<Is
           name: r.status_name,
           category: r.status_category,
           color: r.status_color,
+          position: r.status_position,
         },
       },
       createdAt: r.created_at,

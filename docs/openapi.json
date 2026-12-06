@@ -1530,13 +1530,18 @@
             "pattern": "^#[0-9a-fA-F]{6}$",
             "description": "Hex color.",
             "example": "#5e6ad2"
+          },
+          "position": {
+            "type": "integer",
+            "description": "The status's place in its project's workflow (0 first). Sorting by status orders by category, then this."
           }
         },
         "required": [
           "id",
           "name",
           "category",
-          "color"
+          "color",
+          "position"
         ]
       },
       "IssueTypeSummary": {

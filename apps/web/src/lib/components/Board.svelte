@@ -128,6 +128,7 @@
             name: status.name,
             category: status.category,
             color: status.color,
+            position: status.position,
           },
           rank,
         },

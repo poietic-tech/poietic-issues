@@ -280,7 +280,14 @@ export const StatusSummarySchema = StatusSchema.pick({
   name: true,
   category: true,
   color: true,
-}).meta({ id: 'StatusSummary' });
+})
+  .extend({
+    position: z.number().int().meta({
+      description:
+        "The status's place in its project's workflow (0 first). Sorting by status orders by category, then this.",
+    }),
+  })
+  .meta({ id: 'StatusSummary' });
 export type StatusSummary = z.infer<typeof StatusSummarySchema>;
 
 export const CreateStatusInputSchema = z

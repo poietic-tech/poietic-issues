@@ -217,7 +217,17 @@ describe(`filter & sort parity: SQL vs matchesFilter (${testDialect()})`, () => 
   });
 
   it('agrees on sort order for every sortable field', async () => {
-    const fields = ['priority', 'dueDate', 'estimate', 'title', 'key', 'createdAt', 'rank'];
+    const fields = [
+      'priority',
+      'dueDate',
+      'estimate',
+      'title',
+      'key',
+      'createdAt',
+      'rank',
+      'status',
+      'assignee',
+    ];
     for (let round = 0; round < 40; round++) {
       const sort: SortSpec[] = Array.from({ length: 1 + Math.floor(rand() * 2) }, () => ({
         field: pick(fields),

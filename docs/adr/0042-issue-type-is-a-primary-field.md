@@ -27,7 +27,7 @@ group by it (#100). Every issue is filed as some kind of work, so the type belon
   list hides the type column, as it does status when grouped by status.
 - **The global view groups by type name.** Types belong to projects, so across projects it groups by name
   (case-insensitive): every project's "Bug" lands in one group, alphabetically after "No type".
-- **Type is not sortable**, like status and assignee: sorting is done by the server with keyset pagination over
+- **Type is not sortable** (superseded by ADR 0043, which makes it sortable by name), like status and assignee: sorting is done by the server with keyset pagination over
   issue columns, and ordering by a type's position or name would need a join in both dialects for little gain over
   grouping by it.
 

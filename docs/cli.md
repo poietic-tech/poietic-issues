@@ -28,6 +28,8 @@ Local mode (an in-process database, no server) is not part of the module. It liv
 - users: `--assignee @ada`, `me` or `none`
 - links: `blocks`, `blocked-by`, `relates-to`, `duplicates`, `duplicated-by`
 
+**Sorting.** `issue list --sort status,-priority` takes comma-separated fields, `-` for descending: `rank`, `priority`, `createdAt`, `updatedAt`, `dueDate`, `estimate`, `title`, `key`, `status` (workflow category, then the status's place in its project's workflow), `type` (name; no type last) and `assignee` (name, then handle; unassigned last). See [api.md](api.md) for the exact orders.
+
 ## Connecting and signing in
 
 The module talks to one server over HTTPS and holds no credential of its own. The host resolves who you are:

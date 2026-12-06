@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Issue } from './entities.ts';
+import { type Issue, STATUS_CATEGORIES } from './entities.ts';
 import { FILTER_OPS, type FieldDescriptor, FieldRegistry, type FilterOp } from './fields.ts';
 
 /**
@@ -195,7 +195,25 @@ export const SORT_SENTINELS = {
   priorityNone: 5,
   dateMax: '9999-12-31',
   numberMax: 1e15,
+  /**
+   * A status sorts as `category index × stride + position`: by workflow category first, so the order means the
+   * same across projects, then by its place in its project's workflow. Positions stay far below the stride.
+   */
+  statusCategoryStride: 1_000_000,
+  /** Prefix of a present reference's text key (type, assignee); an absent one is just `referenceNone`. */
+  referencePresent: '0',
+  referenceNone: '1',
+  /** Between an assignee's lowered name and their handle, below every printable character. */
+  nameHandleSeparator: '\u0001',
 } as const;
+
+/** The sort key of a status: its category's index, then its workflow position (ADR 0043). */
+export function statusSortKey(status: Issue['status']): number {
+  return (
+    STATUS_CATEGORIES.indexOf(status.category) * SORT_SENTINELS.statusCategoryStride +
+    status.position
+  );
+}
 
 /** Comparable sort key for one field, matching the SQL expression used server-side. */
 export function sortKey(issue: Issue, field: string): string | number {
@@ -208,6 +226,19 @@ export function sortKey(issue: Issue, field: string): string | number {
       return issue.estimate ?? SORT_SENTINELS.numberMax;
     case 'title':
       return asciiLower(issue.title);
+    case 'status':
+      return statusSortKey(issue.status);
+    case 'type':
+      return issue.type
+        ? SORT_SENTINELS.referencePresent + asciiLower(issue.type.name)
+        : SORT_SENTINELS.referenceNone;
+    case 'assignee':
+      return issue.assignee
+        ? SORT_SENTINELS.referencePresent +
+            asciiLower(issue.assignee.name) +
+            SORT_SENTINELS.nameHandleSeparator +
+            issue.assignee.handle
+        : SORT_SENTINELS.referenceNone;
     case 'key':
       return issue.number;
     case 'createdAt':
@@ -241,4 +272,7 @@ export const SORTABLE_FIELDS = [
   'estimate',
   'title',
   'key',
+  'status',
+  'type',
+  'assignee',
 ] as const;

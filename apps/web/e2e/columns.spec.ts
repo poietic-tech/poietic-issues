@@ -1,4 +1,4 @@
-import { apiCreateIssue, expect, openList, test } from './fixtures.ts';
+import { apiCreateIssue, choose, expect, openList, test } from './fixtures.ts';
 
 test('sorts by a column header on the server, ascending then descending', async ({ page }) => {
   const tag = `Column sort ${Date.now()}`;
@@ -38,6 +38,60 @@ test('sorts by a column header on the server, ascending then descending', async 
     'desc',
   );
   await expect(rows.first()).toHaveAttribute('data-key', low);
+});
+
+test('sorts by the type, status and assignee headers', async ({ page }) => {
+  const tag = `Reference sort ${Date.now()}`;
+  const done = await apiCreateIssue(page.request, {
+    title: `${tag} done`,
+    status: 'Done',
+    type: 'Task',
+    assignee: 'grace',
+  });
+  const backlog = await apiCreateIssue(page.request, {
+    title: `${tag} backlog`,
+    status: 'Backlog',
+    type: null,
+    assignee: 'ada',
+  });
+  const review = await apiCreateIssue(page.request, {
+    title: `${tag} review`,
+    status: 'In Review',
+    type: 'Bug',
+    assignee: null,
+  });
+  await openList(page);
+  // The default list groups by status and then hides the status column.
+  await page.getByTestId('display-options').click();
+  await choose(page, 'Group by', 'No grouping');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('search').fill(tag);
+  const rows = page.getByTestId('issue-row');
+  await expect(rows).toHaveCount(3);
+  const order = async (expected: string[]) => {
+    for (const [n, key] of expected.entries())
+      await expect(rows.nth(n)).toHaveAttribute('data-key', key);
+  };
+
+  // Each header sorts on the server, ascending first: status by workflow category, type by name with no type
+  // last, assignee by name with unassigned last. A second click reverses it.
+  for (const [label, field, asc] of [
+    ['Status', 'status', [backlog, review, done]],
+    ['Type', 'type', [review, done, backlog]],
+    ['Assignee', 'assignee', [backlog, done, review]],
+  ] as const) {
+    const header = page.getByRole('button', { name: new RegExp(`^${label}`) });
+    const up = page.waitForRequest((r) => new RegExp(`[?&]sort=${field}(&|$)`).test(r.url()));
+    await header.click();
+    await up;
+    await expect(header).toHaveAccessibleName(`${label}, sorted ascending`);
+    await order([...asc]);
+    const down = page.waitForRequest((r) => new RegExp(`[?&]sort=-${field}(&|$)`).test(r.url()));
+    await header.click();
+    await down;
+    await expect(header).toHaveAttribute('data-sort', 'desc');
+    await order([...asc].reverse());
+  }
 });
 
 test('resizes a column by dragging or with the keyboard, and remembers it', async ({ page }) => {
@@ -96,7 +150,11 @@ test('sort and resize controls show without hovering', async ({ page }) => {
   expect(Number(await hint.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0);
   // Icon-only columns show their icon, named for screen readers.
   await expect(
-    page.getByTestId('column-header').and(page.locator('[data-column="assignee"]')).locator('svg'),
+    page
+      .getByTestId('column-header')
+      .and(page.locator('[data-column="assignee"]'))
+      .locator('svg')
+      .first(),
   ).toBeVisible();
   // Each resize handle draws a divider.
   const divider = await page
