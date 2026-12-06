@@ -55,7 +55,7 @@ Lists return `{ "data": [...], "nextCursor": "…" | null }`. Pass `cursor=<next
 - **Structured search:** `POST /issues/search` takes `{ project?, filter, sort, limit, cursor }`. Omit `project` to search every project.
 - **Across projects:** `GET /issues` takes the same parameters as a project's listing, over every project you can read (signed out: public projects).
 - **Filter semantics:** conditions are ANDed. `in` gives OR within a field. Labels and multi-selects use "has" semantics.
-- **Sortable fields:** `rank` (board order), `priority` (urgent first, none last), `createdAt`, `updatedAt`, `dueDate` and `estimate` (nulls last), `title`, `key`.
+- **Sortable fields:** `rank` (board order), `priority` (urgent first, none last), `createdAt`, `updatedAt`, `dueDate` and `estimate` (nulls last), `title`, `key`, `status` (by workflow category: backlog, unstarted, started, completed, canceled; then the status's position in its project's workflow), `type` (by name, case-insensitive; no type last) and `assignee` (by name, case-insensitive, then handle; unassigned last). Descending reverses each, so nulls come first. Issues carry `status.position` for clients that re-sort locally (ADR 0043).
 
 ## Custom fields
 

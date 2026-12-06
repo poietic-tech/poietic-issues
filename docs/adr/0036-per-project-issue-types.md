@@ -23,7 +23,7 @@ properties, the CLI's tables or a future GitHub mapping in the same way as statu
 - **Deleting a type** leaves its issues with no type, or gives them `moveIssuesTo` (another type of the project).
   Their versions are bumped, as when a status is deleted, without an `issue.updated` per issue.
 - **Querying.** `type` is a field-registry key: filterable (`eq`, `in`, `isNull`, names or ids, `none` for no type)
-  and groupable, with groups in type order and "No type" first. It is not sortable, like status, so the server's
+  and groupable, with groups in type order and "No type" first. It is not sortable (until ADR 0043), like status, so the server's
   order and the web app's live matcher can't disagree.
 - **API and CLI.** `/projects/{project}/issue-types` (GET, POST, `/reorder`), `/issue-types/{id}` (PATCH, DELETE),
   `issues type list|create|edit|delete|reorder`, and `--type` on `issue create|edit|list`.
