@@ -198,3 +198,20 @@ test('a missing project shows only the not-found state, without the view header'
   await expect(page.getByTestId('issue-count')).toHaveCount(0);
   await expect(page.getByTestId('display-options')).toHaveCount(0);
 });
+
+test('changing the list’s filters keeps the peek panel open', async ({ page }) => {
+  // The view's filters live in the URL query; rewriting it must not drop the page state holding the peek.
+  const title = `Peek survives a filter ${Date.now()}`;
+  const key = await apiCreateIssue(page.request, { title });
+  await openList(page);
+  const word = title.split(' ').at(-1)!;
+  await page.getByTestId('search').fill(word);
+  await page.getByRole('button', { name: title }).click();
+  const panel = page.getByTestId('peek-panel');
+  await expect(panel.getByTestId('issue-detail')).toHaveAttribute('data-issue', key);
+  await page.getByTestId('search').fill(title);
+  await expect(page).toHaveURL(/[?&]v=/);
+  await expect.poll(() => page.url()).toContain('v=');
+  await page.waitForTimeout(500); // let any debounced URL write land
+  await expect(panel.getByTestId('issue-detail')).toHaveAttribute('data-issue', key);
+});

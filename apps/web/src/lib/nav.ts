@@ -23,6 +23,14 @@ export function navigate(path: string, options?: Parameters<typeof goto>[1]): Pr
   return goto(href(path), options);
 }
 
+/**
+ * Rewrites the current entry's URL (a view's filters and display in its query) without moving focus or scroll, and
+ * keeps the page state, so an open peek panel stays open (it lives in that state, not in the URL).
+ */
+export function replaceQuery(path: string): Promise<void> {
+  return navigate(path, { replaceState: true, keepFocus: true, noScroll: true, state: page.state });
+}
+
 /** The current app path (without query) and its query parameters. */
 export function current(): { path: string; params: URLSearchParams } {
   if (HASH) {

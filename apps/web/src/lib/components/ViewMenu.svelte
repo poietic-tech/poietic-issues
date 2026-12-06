@@ -1,6 +1,6 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
-  import { current, href, navigate } from '$lib/nav.ts';
+  import { current, href, navigate, replaceQuery } from '$lib/nav.ts';
   import { confirmAction } from '$lib/confirm.svelte.ts';
   import { useQueryClient } from '@tanstack/svelte-query';
   import { Popover } from 'bits-ui';
@@ -50,7 +50,7 @@
       await refresh();
       open = false;
       toast(`Saved “${view.name}”`, 'success');
-      await navigate(current().path, { replaceState: true, keepFocus: true, noScroll: true });
+      await replaceQuery(current().path);
     } catch (e) {
       toast(errorMessage(e), 'error');
     }

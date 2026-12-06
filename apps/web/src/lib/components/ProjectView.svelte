@@ -1,7 +1,15 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
   import { page } from '$app/state';
-  import { closePeek, current, href, navigate, openPeek, signInPath } from '$lib/nav.ts';
+  import {
+    closePeek,
+    current,
+    href,
+    navigate,
+    openPeek,
+    replaceQuery,
+    signInPath,
+  } from '$lib/nav.ts';
   import { createQuery } from '@tanstack/svelte-query';
   import type { View } from '../api.ts';
   import { useProjectData } from '../project-data.svelte.ts';
@@ -67,11 +75,7 @@
     if (sameConfig(next, saved)) params.delete('v');
     else params.set('v', encodeConfig(next));
     const query = params.toString();
-    void navigate(query ? `${path}?${query}` : path, {
-      replaceState: true,
-      keepFocus: true,
-      noScroll: true,
-    });
+    void replaceQuery(query ? `${path}?${query}` : path);
   }
 
   const listQuery = $derived({ filter: config.filter, sort: config.sort });
