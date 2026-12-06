@@ -48,3 +48,4 @@ Short records of decisions that constrain future work. Copy `0000-template.md`, 
 | [0042](0042-issue-type-is-a-primary-field.md)            | The issue type is a primary field                                      | Accepted                                  |
 | [0043](0043-sort-by-status-type-and-assignee.md)         | Issues sort by status, type and assignee                               | Accepted                                  |
 | [0044](0044-overlays-focus-their-primary-field.md)       | Overlays focus their primary field on open                             | Accepted                                  |
+| [0045](0045-created-issues-open-and-are-linked.md)       | A created issue opens, and is linked until you move on                 | Accepted                                  |
