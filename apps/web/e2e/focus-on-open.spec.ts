@@ -79,7 +79,9 @@ test('field shortcuts on the issue page and in the peek panel focus the search f
   await row(page, key).getByRole('button', { name: title }).click();
   const panel = page.getByTestId('peek-panel');
   await expect(panel.getByTestId('issue-detail')).toHaveAttribute('data-issue', key);
-  await page.locator('body').click({ position: { x: 5, y: 400 } });
+  // Leave the search field without clicking: a click outside the panel would close it.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(panel).toBeVisible();
   await page.keyboard.press('t');
   await typeAndPick(page, 'Task');
   await expect(panel.getByTestId('type-picker')).toContainText('Task');
