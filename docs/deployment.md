@@ -176,10 +176,10 @@ Notes:
 
 ## Other sites calling the API from the browser
 
-`POIETIC_ISSUES_ALLOWED_ORIGINS` also grants CORS with credentials on `/api/v1/*` ([ADR 0035](adr/0035-cors-for-allowed-origins.md)). The API echoes a listed `Origin` in `Access-Control-Allow-Origin` (never `*`), with `Access-Control-Allow-Credentials: true` and `Vary: Origin`, and answers its preflights with 204. Other origins get no CORS headers. A page on a listed origin can therefore sign in with `POST /api/v1/auth/sso` and call the API as the signed-in person, using `fetch(…, { credentials: 'include' })`. For example, for the newsroom and its staging site:
+`POIETIC_ISSUES_ALLOWED_ORIGINS` also grants CORS with credentials on `/api/v1/*` ([ADR 0035](adr/0035-cors-for-allowed-origins.md)). The API echoes a listed `Origin` in `Access-Control-Allow-Origin` (never `*`), with `Access-Control-Allow-Credentials: true` and `Vary: Origin`, and answers its preflights with 204. Other origins get no CORS headers. A page on a listed origin can therefore sign in with `POST /api/v1/auth/sso` and call the API as the signed-in person, using `fetch(…, { credentials: 'include' })`. For example, for the newsroom:
 
 ```sh
-POIETIC_ISSUES_ALLOWED_ORIGINS=https://issues.poietic.tech,https://newsroom.poietic.tech,https://newsroom-staging.poietic.tech
+POIETIC_ISSUES_ALLOWED_ORIGINS=https://issues.poietic.tech,https://newsroom.poietic.tech
 ```
 
 - List only sites you trust as much as the tracker: a listed page can do and read anything the signed-in person can.

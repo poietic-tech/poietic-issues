@@ -7,7 +7,7 @@ import { testSso } from './testing.ts';
 
 const BASE = 'http://tracker.test';
 const NEWSROOM = 'https://newsroom.example.test';
-const STAGING = 'https://newsroom-staging.example.test';
+const OTHER = 'https://other.example.test';
 const EVIL = 'https://evil.example';
 
 let t: TestContext;
@@ -22,7 +22,7 @@ beforeAll(async () => {
     auth: {
       mode: 'standard',
       allowDevLogin: true,
-      allowedOrigins: [NEWSROOM, STAGING],
+      allowedOrigins: [NEWSROOM, OTHER],
       sso: { ...sso.options, memberGroup: 'crew' },
     },
   });
@@ -80,7 +80,7 @@ describe(`CORS for allowed origins (${testDialect()})`, () => {
     for (const [path, origin] of [
       ['/auth/sso', NEWSROOM],
       ['/projects/NEWS/issues', NEWSROOM],
-      ['/issues/NEWS-1', STAGING],
+      ['/issues/NEWS-1', OTHER],
     ] as const) {
       const res = await preflight(path, origin);
       expect(res.status, path).toBe(204);
@@ -151,12 +151,12 @@ describe(`CORS for allowed origins (${testDialect()})`, () => {
   });
 
   it('accepts a cookie-authenticated write from an allowed origin and still rejects other origins', async () => {
-    const signIn = await ssoSignIn('test-writer+crew', STAGING);
+    const signIn = await ssoSignIn('test-writer+crew', OTHER);
     const cookie = signIn.headers.get('set-cookie')!.split(';')[0]!;
 
-    const created = await createIssue(cookie, STAGING);
+    const created = await createIssue(cookie, OTHER);
     expect(created.status).toBe(201);
-    expect(created.headers.get('access-control-allow-origin')).toBe(STAGING);
+    expect(created.headers.get('access-control-allow-origin')).toBe(OTHER);
     expect(created.headers.get('access-control-allow-credentials')).toBe('true');
     expect(created.headers.get('access-control-expose-headers')).toMatch(/\bLocation\b/);
     expect(await created.json()).toMatchObject({

@@ -51,11 +51,9 @@ describe('containerEnv', () => {
       containerEnv({
         ...env,
         EXTRA_ALLOWED_ORIGINS:
-          ' https://newsroom.poietic.tech, https://newsroom-staging.poietic.tech,,https://issues.poietic.tech',
+          ' https://newsroom.poietic.tech, https://other.example.test,,https://issues.poietic.tech',
       }).POIETIC_ISSUES_ALLOWED_ORIGINS,
-    ).toBe(
-      'https://issues.poietic.tech,https://newsroom.poietic.tech,https://newsroom-staging.poietic.tech',
-    );
+    ).toBe('https://issues.poietic.tech,https://newsroom.poietic.tech,https://other.example.test');
   });
 
   it('refuses to start without the R2 credentials, the directory key or the artifacts token', () => {

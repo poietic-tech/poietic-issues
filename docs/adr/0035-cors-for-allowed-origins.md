@@ -6,7 +6,7 @@
 ## Context
 
 Other poietic.tech sites want to file issues as the signed-in person straight from the browser. The first is the
-newsroom (`https://newsroom.poietic.tech` and its staging site), which files reader feedback into a project. The
+newsroom (`https://newsroom.poietic.tech`), which files reader feedback into a project. The
 browser already holds the shared `.poietic.tech` SSO cookie, so the page can do what the tracker's own web app does:
 `POST /api/v1/auth/sso` for a tracker session, then call the API with that session cookie. The tracker sent no CORS
 headers, so the browser hid every answer from the page, and refused outright any request that needs a preflight, such
