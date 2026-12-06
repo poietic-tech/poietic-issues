@@ -499,6 +499,36 @@ test('a label typed in the issue labels picker can be created and applied (#97)'
   expect(labels.find((l) => l.name === name)?.color).toMatch(/^#[0-9a-f]{6}$/);
 });
 
+test('Enter creates the typed label even when it partly matches an existing one (#97)', async ({
+  page,
+}) => {
+  const key = await apiCreateIssue(page.request, { title: 'Partial label match' });
+  const name = `part-${Date.now().toString(36)}`;
+  const longer = `${name}-longer`;
+  expect(
+    (await page.request.post('/api/v1/projects/ENG/labels', { data: { name: longer } })).ok(),
+  ).toBe(true);
+  await page.goto(`/i/${key}`);
+  const detail = page.getByTestId('issue-detail');
+  await detail.getByTestId('label-picker').click();
+  await page.getByPlaceholder('Labels…').fill(name);
+  // The existing label still matches, but the create option comes first and is highlighted.
+  await expect(page.getByRole('option', { name: longer })).toBeVisible();
+  await expect(page.getByTestId('label-picker-create')).toHaveAttribute('data-selected');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => {
+      const res = await page.request.get(`/api/v1/issues/${key}`);
+      return ((await res.json()) as { labels: { name: string }[] }).labels.map((l) => l.name);
+    })
+    .toEqual([name]);
+  // The arrow keys still reach the partial match.
+  await page.getByPlaceholder('Labels…').fill(name.slice(0, -1));
+  await expect(page.getByRole('option', { name: longer })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('label-picker-create')).not.toHaveAttribute('data-selected');
+});
+
 test('the create dialog creates a typed label in the chosen project (#97)', async ({ page }) => {
   const headers = { origin: `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}` };
   // Sorts after ENG, which other tests expect to be the first project.

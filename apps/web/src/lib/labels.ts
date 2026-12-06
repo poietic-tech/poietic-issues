@@ -31,3 +31,16 @@ export function pickLabelColor(name: string, existing: readonly { color: string 
   const pool = unused.length ? unused : LABEL_COLORS;
   return pool[hash(labelKey(name)) % pool.length]!;
 }
+
+type CommandFilter = (value: string, search: string, keywords?: string[]) => number;
+
+/**
+ * A command filter that ranks the "create" option above every match (#97). The pickers render it first so it is the
+ * item highlighted by default and Enter creates; this keeps it first if the list is ever sorted by score, and keeps it
+ * a valid (non-zero) item whatever the search. The arrow keys still reach the partial matches below. Every other item
+ * keeps the base score.
+ */
+export function createOptionFirst(createValue: string, base: CommandFilter): CommandFilter {
+  return (value, search, keywords) =>
+    value === createValue ? Number.MAX_SAFE_INTEGER : base(value, search, keywords);
+}

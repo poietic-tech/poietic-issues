@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findLabelByName, pickLabelColor } from './labels.ts';
+import { createOptionFirst, findLabelByName, pickLabelColor } from './labels.ts';
 import { PALETTE } from './palette.ts';
 
 describe('findLabelByName', () => {
@@ -39,5 +39,21 @@ describe('pickLabelColor', () => {
   it('falls back to any colour when all are taken', () => {
     const used = PALETTE.map((color) => ({ color: color.toUpperCase() }));
     expect(PALETTE).toContain(pickLabelColor('anything', used));
+  });
+});
+
+describe('createOptionFirst', () => {
+  const base = (value: string, search: string) => (value.includes(search) ? 0.5 : 0);
+
+  it('ranks the create option above every match', () => {
+    const filter = createOptionFirst('__create__', base);
+    expect(filter('__create__', 'bu')).toBeGreaterThan(filter('bug', 'bu'));
+    expect(filter('__create__', 'zzz')).toBeGreaterThan(0);
+  });
+
+  it('keeps the base score for every other item', () => {
+    const filter = createOptionFirst('__create__', base);
+    expect(filter('bug', 'bu')).toBe(0.5);
+    expect(filter('feature', 'bu')).toBe(0);
   });
 });
