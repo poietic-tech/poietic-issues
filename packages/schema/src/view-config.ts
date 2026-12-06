@@ -1,13 +1,48 @@
 import { z } from 'zod';
 import { IssueFilterSchema, SortSpecSchema } from './filter.ts';
 
+/** A list's columns by default: type sits with status and priority, as every issue has one (#100). */
+export const DEFAULT_LIST_COLUMNS = [
+  'key',
+  'title',
+  'status',
+  'type',
+  'priority',
+  'assignee',
+  'labels',
+  'updatedAt',
+] as const;
+/** A board card's fields by default. */
+export const DEFAULT_CARD_FIELDS = ['key', 'type', 'priority', 'assignee', 'labels'] as const;
+
+/** The version 1 defaults, before type was a primary field (#100). */
+const LEGACY_LIST_COLUMNS = [
+  'key',
+  'title',
+  'status',
+  'priority',
+  'assignee',
+  'labels',
+  'updatedAt',
+];
+const LEGACY_CARD_FIELDS = ['key', 'priority', 'assignee', 'labels'];
+
+const sameFields = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((f, i) => f === b[i]);
+
 /**
  * Persisted configuration of a list or board view. Versioned: stored configs are passed through
  * {@link migrateViewConfig} so the shape can evolve without breaking saved views.
  */
 export const ViewConfigSchema = z
   .object({
-    version: z.literal(1).default(1),
+    version: z
+      .union([z.literal(1), z.literal(2)])
+      .default(2)
+      .meta({
+        description:
+          'Config shape version. 2 added the issue type to the default columns and card fields; a stored 1 still on the old defaults gains it when read.',
+      }),
     filter: IssueFilterSchema.default({ conditions: [] }),
     sort: z
       .array(SortSpecSchema)
@@ -17,15 +52,7 @@ export const ViewConfigSchema = z
       .object({
         columns: z
           .array(z.object({ field: z.string(), width: z.number().int().positive().optional() }))
-          .default([
-            { field: 'key' },
-            { field: 'title' },
-            { field: 'status' },
-            { field: 'priority' },
-            { field: 'assignee' },
-            { field: 'labels' },
-            { field: 'updatedAt' },
-          ]),
+          .default(DEFAULT_LIST_COLUMNS.map((field) => ({ field }))),
         groupBy: z
           .string()
           .nullable()
@@ -41,7 +68,7 @@ export const ViewConfigSchema = z
           .meta({ description: 'Groupable field key for columns.' }),
         cardFields: z
           .array(z.string())
-          .default(['key', 'priority', 'assignee', 'labels'])
+          .default([...DEFAULT_CARD_FIELDS])
           .meta({ description: 'Field registry keys shown on cards, in order.' }),
         showEmptyGroups: z.boolean().default(true),
       })
@@ -63,11 +90,30 @@ export function defaultViewConfig(layout: 'list' | 'board'): ViewConfig {
   });
 }
 
-/** Upgrades any stored config to the current version. */
+/**
+ * Upgrades any stored config to the current version.
+ *
+ * - 1 (or none) → 2: a view still showing exactly the version 1 default columns (or card fields) gets the type, after status
+ *   (or the key), as if it had been created today. One the user changed keeps their choice. The version moves to 2
+ *   either way, so removing the type afterwards sticks.
+ */
 export function migrateViewConfig(raw: unknown): ViewConfig {
   const value = (raw ?? {}) as Record<string, unknown>;
-  // v1 is the only version so far; future versions transform here before parsing.
-  return ViewConfigSchema.parse({ list: {}, board: {}, ...value });
+  const config = ViewConfigSchema.parse({ list: {}, board: {}, ...value, version: 2 });
+  if (value.version !== 2) {
+    const columns = config.list.columns;
+    if (
+      columns.every((c) => c.width === undefined) &&
+      sameFields(
+        columns.map((c) => c.field),
+        LEGACY_LIST_COLUMNS,
+      )
+    )
+      config.list.columns = DEFAULT_LIST_COLUMNS.map((field) => ({ field }));
+    if (sameFields(config.board.cardFields, LEGACY_CARD_FIELDS))
+      config.board.cardFields = [...DEFAULT_CARD_FIELDS];
+  }
+  return config;
 }
 
 export const ViewLayoutSchema = z.enum(['list', 'board']);

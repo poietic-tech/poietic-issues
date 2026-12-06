@@ -7068,10 +7068,10 @@ export interface components {
         };
         ViewConfig: {
             /**
-             * @default 1
-             * @enum {number}
+             * @description Config shape version. 2 added the issue type to the default columns and card fields; a stored 1 still on the old defaults gains it when read.
+             * @default 2
              */
-            version?: 1;
+            version?: 1 | 2;
             filter?: components["schemas"]["IssueFilter"];
             /**
              * @default [
@@ -7099,6 +7099,9 @@ export interface components {
                  *       },
                  *       {
                  *         "field": "status"
+                 *       },
+                 *       {
+                 *         "field": "type"
                  *       },
                  *       {
                  *         "field": "priority"
@@ -7141,6 +7144,7 @@ export interface components {
                  * @description Field registry keys shown on cards, in order.
                  * @default [
                  *       "key",
+                 *       "type",
                  *       "priority",
                  *       "assignee",
                  *       "labels"
