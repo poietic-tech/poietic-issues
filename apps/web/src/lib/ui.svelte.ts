@@ -1,5 +1,5 @@
 /** Global UI state (dialogs and panels opened from anywhere, e.g. keyboard shortcuts). */
-export type CommandMode = 'root' | 'status' | 'assignee' | 'priority' | 'labels';
+export type CommandMode = 'root' | 'status' | 'type' | 'assignee' | 'priority' | 'labels';
 
 export const ui = $state({
   createIssue: {

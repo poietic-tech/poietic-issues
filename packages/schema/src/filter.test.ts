@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { FieldRegistry } from './fields.ts';
 import { evaluateCondition, normalizeFilter } from './filter.ts';
-import { defaultViewConfig, migrateViewConfig } from './view-config.ts';
+import {
+  DEFAULT_CARD_FIELDS,
+  DEFAULT_LIST_COLUMNS,
+  defaultViewConfig,
+  migrateViewConfig,
+} from './view-config.ts';
 
 describe('normalizeFilter', () => {
   it('coerces values to field types', () => {
@@ -57,6 +62,7 @@ describe('view config', () => {
   it('fills defaults and migrates partial stored configs', () => {
     expect(defaultViewConfig('board').board.cardFields).toEqual([
       'key',
+      'type',
       'priority',
       'assignee',
       'labels',
@@ -65,5 +71,53 @@ describe('view config', () => {
     const migrated = migrateViewConfig({ board: { cardFields: ['key'] } });
     expect(migrated.board.cardFields).toEqual(['key']);
     expect(migrated.list.columns.length).toBeGreaterThan(0);
+  });
+
+  it('shows the type by default, next to status and priority', () => {
+    const config = defaultViewConfig('list');
+    expect(config.version).toBe(2);
+    expect(config.list.columns.map((c) => c.field)).toEqual([
+      'key',
+      'title',
+      'status',
+      'type',
+      'priority',
+      'assignee',
+      'labels',
+      'updatedAt',
+    ]);
+  });
+
+  it('adds the type to version 1 configs still on the old defaults, and to nothing else', () => {
+    const legacy = ['key', 'title', 'status', 'priority', 'assignee', 'labels', 'updatedAt'];
+    const v1 = {
+      version: 1,
+      list: { columns: legacy.map((field) => ({ field })), groupBy: 'status' },
+      board: { groupBy: 'status', cardFields: ['key', 'priority', 'assignee', 'labels'] },
+    };
+    const migrated = migrateViewConfig(v1);
+    expect(migrated.version).toBe(2);
+    expect(migrated.list.columns.map((c) => c.field)).toEqual(DEFAULT_LIST_COLUMNS);
+    expect(migrated.board.cardFields).toEqual(DEFAULT_CARD_FIELDS);
+    expect(migrated.list.groupBy).toBe('status');
+
+    // Customized: trimmed or resized columns keep the user's choice.
+    const custom = migrateViewConfig({
+      version: 1,
+      list: { columns: [{ field: 'key' }, { field: 'title', width: 200 }] },
+      board: { cardFields: ['key', 'assignee'] },
+    });
+    expect(custom.list.columns).toEqual([{ field: 'key' }, { field: 'title', width: 200 }]);
+    expect(custom.board.cardFields).toEqual(['key', 'assignee']);
+    const resized = migrateViewConfig({
+      ...v1,
+      list: { columns: legacy.map((field) => ({ field, width: 100 })) },
+    });
+    expect(resized.list.columns.map((c) => c.field)).toEqual(legacy);
+
+    // Version 2: removing the type sticks, even if that leaves the old defaults.
+    const removed = migrateViewConfig({ ...v1, version: 2 });
+    expect(removed.list.columns.map((c) => c.field)).toEqual(legacy);
+    expect(migrateViewConfig(removed)).toEqual(removed);
   });
 });

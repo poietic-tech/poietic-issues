@@ -39,6 +39,7 @@
       title: 'Focused, selected or open issues',
       keys: [
         [['S'], 'Change status'],
+        [['T'], 'Set type'],
         [['A'], 'Assign'],
         [['P'], 'Set priority'],
         [['L'], 'Labels'],

@@ -2466,11 +2466,22 @@
         "type": "object",
         "properties": {
           "version": {
-            "type": "number",
-            "enum": [
-              1
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              }
             ],
-            "default": 1
+            "default": 2,
+            "description": "Config shape version. 2 added the issue type to the default columns and card fields; a stored 1 still on the old defaults gains it when read."
           },
           "filter": {
             "$ref": "#/components/schemas/IssueFilter"
@@ -2519,6 +2530,9 @@
                     "field": "status"
                   },
                   {
+                    "field": "type"
+                  },
+                  {
                     "field": "priority"
                   },
                   {
@@ -2561,6 +2575,7 @@
                 },
                 "default": [
                   "key",
+                  "type",
                   "priority",
                   "assignee",
                   "labels"

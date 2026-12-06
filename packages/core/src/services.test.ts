@@ -59,7 +59,13 @@ describe(`projects (${testDialect()})`, () => {
       ['All issues', 'list', null],
       ['Board', 'board', null],
     ]);
-    expect(views[1]!.config.board.cardFields).toEqual(['key', 'priority', 'assignee', 'labels']);
+    expect(views[1]!.config.board.cardFields).toEqual([
+      'key',
+      'type',
+      'priority',
+      'assignee',
+      'labels',
+    ]);
   });
 
   it('rejects duplicate keys and non-admin creators', async () => {

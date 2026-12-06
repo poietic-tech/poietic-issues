@@ -30,9 +30,11 @@
 
   const showKey = $derived(fields.includes('key'));
   const rest = $derived(fields.filter((f) => f !== 'key' && f !== 'title'));
-  /** Unset pickers (no assignee, no priority) stay faint until hovered, to keep cards quiet. */
+  /** Unset pickers (no assignee, priority or type) stay faint until hovered, to keep cards quiet. */
   const unset = (field: string) =>
-    (field === 'assignee' && !issue.assigneeId) || (field === 'priority' && issue.priority === 0);
+    (field === 'assignee' && !issue.assigneeId) ||
+    (field === 'priority' && issue.priority === 0) ||
+    (field === 'type' && !issue.typeId);
 </script>
 
 <div
