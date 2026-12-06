@@ -222,12 +222,15 @@
         else return;
         break;
       case 's':
+      case 't':
       case 'a':
       case 'p':
       case 'l':
         if (!targets.length || !writable) return;
         openCommand(
-          ({ s: 'status', a: 'assignee', p: 'priority', l: 'labels' } as const)[event.key],
+          ({ s: 'status', t: 'type', a: 'assignee', p: 'priority', l: 'labels' } as const)[
+            event.key
+          ],
           targets,
         );
         break;

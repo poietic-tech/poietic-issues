@@ -2,6 +2,7 @@
   import { useQueryClient } from '@tanstack/svelte-query';
   import CircleDashed from '@lucide/svelte/icons/circle-dashed';
   import SignalHigh from '@lucide/svelte/icons/signal-high';
+  import Shapes from '@lucide/svelte/icons/shapes';
   import Tag from '@lucide/svelte/icons/tag';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import UserRound from '@lucide/svelte/icons/user-round';
@@ -15,6 +16,7 @@
   const count = $derived(selection.selected.length);
   const actions: Array<[CommandMode, string, typeof Tag]> = [
     ['status', 'Status', CircleDashed],
+    ['type', 'Type', Shapes],
     ['assignee', 'Assignee', UserRound],
     ['priority', 'Priority', SignalHigh],
     ['labels', 'Labels', Tag],

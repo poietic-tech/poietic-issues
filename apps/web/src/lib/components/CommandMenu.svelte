@@ -23,6 +23,7 @@
   import Kbd from './Kbd.svelte';
   import PriorityIcon from './PriorityIcon.svelte';
   import StatusIcon from './StatusIcon.svelte';
+  import TypeBadge from './TypeBadge.svelte';
 
   /** ⌘K: every action in one searchable place. Issue actions apply to `ui.command.targets`. */
   let { currentProject }: { currentProject: string } = $props();
@@ -48,6 +49,7 @@
   const TITLES: Record<CommandMode, string> = {
     root: '',
     status: 'Change status',
+    type: 'Set type',
     assignee: 'Assign to',
     priority: 'Set priority',
     labels: 'Labels',
@@ -96,7 +98,7 @@
   $effect(() => {
     if (ui.command.open) search = '';
   });
-  // Field shortcuts (s, a, p, l) are disabled without write access; never show their edit modes then.
+  // Field shortcuts (s, t, a, p, l) are disabled without write access; never show their edit modes then.
   const readOnly = $derived(project.access !== undefined && !project.canWrite);
   $effect(() => {
     if (mode !== 'root' && readOnly) ui.command.mode = 'root';
@@ -179,6 +181,13 @@
                       value="Change status"
                       onSelect={() => setMode('status')}
                       >Change status…<Kbd class="ml-auto">S</Kbd></Command.Item
+                    >
+                    <Command.Item
+                      class={item}
+                      value="Set type"
+                      keywords={['kind', 'bug', 'feature', 'task']}
+                      onSelect={() => setMode('type')}
+                      >Set type…<Kbd class="ml-auto">T</Kbd></Command.Item
                     >
                     <Command.Item
                       class={item}
@@ -399,6 +408,34 @@
               >
                 <StatusIcon category={s.category} color={s.color} />{s.name}
                 {#if targets.length && targets.every((t) => t.statusId === s.id)}<Check
+                    size={14}
+                    class="ml-auto text-accent"
+                  />{/if}
+              </Command.Item>
+            {/each}
+          {:else if mode === 'type'}
+            <Command.Item
+              class={item}
+              value="No type"
+              keywords={['none', 'clear']}
+              onSelect={() =>
+                run(() => bulkUpdate(qc, targetKeys(), { type: null }, 'Type → none'))}
+            >
+              <span class="size-2 shrink-0 rounded-full border border-fg-subtle"></span>No type
+              {#if targets.length && targets.every((t) => t.typeId === null)}<Check
+                  size={14}
+                  class="ml-auto text-accent"
+                />{/if}
+            </Command.Item>
+            {#each project.issueTypes as t (t.id)}
+              <Command.Item
+                class={item}
+                value={t.name}
+                onSelect={() =>
+                  run(() => bulkUpdate(qc, targetKeys(), { type: t.id }, `Type → ${t.name}`))}
+              >
+                <TypeBadge name={t.name} color={t.color} />
+                {#if targets.length && targets.every((i) => i.typeId === t.id)}<Check
                     size={14}
                     class="ml-auto text-accent"
                   />{/if}
