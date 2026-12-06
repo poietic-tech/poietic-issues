@@ -47,3 +47,4 @@ Short records of decisions that constrain future work. Copy `0000-template.md`, 
 | [0041](0041-hover-text-for-keys-and-values.md)           | Keys and value icons explain themselves on hover                       | Accepted                                  |
 | [0042](0042-issue-type-is-a-primary-field.md)            | The issue type is a primary field                                      | Accepted                                  |
 | [0043](0043-sort-by-status-type-and-assignee.md)         | Issues sort by status, type and assignee                               | Accepted                                  |
+| [0044](0044-overlays-focus-their-primary-field.md)       | Overlays focus their primary field on open                             | Accepted                                  |

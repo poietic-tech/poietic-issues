@@ -1,6 +1,6 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
-  import { current, href, navigate } from '$lib/nav.ts';
+  import { current, href, navigate, replaceQuery } from '$lib/nav.ts';
   import { confirmAction } from '$lib/confirm.svelte.ts';
   import { useQueryClient } from '@tanstack/svelte-query';
   import { Popover } from 'bits-ui';
@@ -9,6 +9,7 @@
   import List from '@lucide/svelte/icons/list';
   import Lock from '@lucide/svelte/icons/lock';
   import { api, call, errorMessage, type View } from '../api.ts';
+  import { focusOnMount, focusPrimary } from '../focus.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import { keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
@@ -31,6 +32,7 @@
 
   const qc = useQueryClient();
   let open = $state(false);
+  let content = $state<HTMLElement | null>(null);
   let saving = $state(false);
   let newName = $state('');
   let shared = $state(false);
@@ -48,7 +50,7 @@
       await refresh();
       open = false;
       toast(`Saved “${view.name}”`, 'success');
-      await navigate(current().path, { replaceState: true, keepFocus: true, noScroll: true });
+      await replaceQuery(current().path);
     } catch (e) {
       toast(errorMessage(e), 'error');
     }
@@ -104,7 +106,10 @@
     <ChevronDown size={14} class="text-fg-subtle" />
   </Popover.Trigger>
   <Popover.Portal>
+    <!-- A menu of views: no primary field on open; "Save as new view…" focuses the name field it reveals. -->
     <Popover.Content
+      bind:ref={content}
+      onOpenAutoFocus={focusPrimary(() => content)}
       sideOffset={6}
       align="start"
       class="z-50 w-72 rounded-lg border border-border bg-bg p-1 text-sm shadow-lg"
@@ -140,6 +145,7 @@
       {#if saving}
         <form class="space-y-2 p-2" onsubmit={saveAs}>
           <input
+            {@attach focusOnMount}
             bind:value={newName}
             placeholder="View name"
             aria-label="View name"

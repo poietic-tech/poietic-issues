@@ -17,7 +17,7 @@
     type GlobalViewState,
     type NegatableFilter,
   } from '../global-view.ts';
-  import { closePeek, current, navigate, openPeek } from '../nav.ts';
+  import { closePeek, current, openPeek, replaceQuery } from '../nav.ts';
   import { loadPeekWidth, PEEK_GUTTER, PEEK_MIN } from '../peek-width.ts';
   import type { ProjectData } from '../project-data.svelte.ts';
   import { projectTip } from '../project-directory.svelte.ts';
@@ -70,11 +70,7 @@
 
   function update(patch: Partial<GlobalViewState>) {
     const query = globalStateParams({ ...state, ...patch }).toString();
-    void navigate(query ? `/issues?${query}` : '/issues', {
-      replaceState: true,
-      keepFocus: true,
-      noScroll: true,
-    });
+    void replaceQuery(query ? `/issues?${query}` : '/issues');
   }
 
   /** Read-only stand-in for a project's reference data: what the list and grouping read across projects. */

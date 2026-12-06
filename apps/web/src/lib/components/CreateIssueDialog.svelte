@@ -6,6 +6,7 @@
   import GitBranch from '@lucide/svelte/icons/git-branch';
   import X from '@lucide/svelte/icons/x';
   import { formatActor } from '@poietic-tech/issues-schema';
+  import { PRIMARY, focusPrimary } from '../focus.ts';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
   import { createLabelNamed } from '../label-actions.ts';
@@ -49,6 +50,7 @@
   let createMore = $state(false);
   let busy = $state(false);
   let titleInput = $state<HTMLInputElement>();
+  let content = $state<HTMLElement | null>(null);
 
   const status = $derived(
     byName(project.statuses, pickedStatusName) ??
@@ -122,10 +124,6 @@
       pickedLabelNames = [...pickedLabelNames, picked];
   }
 
-  $effect(() => {
-    titleInput?.focus();
-  });
-
   function close() {
     ui.createIssue.open = false;
   }
@@ -164,6 +162,8 @@
   <Dialog.Portal>
     <Dialog.Overlay class="fixed inset-0 z-40 bg-black/30" />
     <Dialog.Content
+      bind:ref={content}
+      onOpenAutoFocus={focusPrimary(() => content)}
       class="fixed top-[12vh] left-1/2 z-50 w-[min(640px,92vw)] -translate-x-1/2 rounded-xl border border-border bg-bg shadow-2xl"
       data-testid="create-issue-dialog"
     >
@@ -203,6 +203,7 @@
         </div>
         <div class="px-4 pt-2">
           <input
+            {...PRIMARY}
             bind:this={titleInput}
             bind:value={title}
             placeholder="Issue title"

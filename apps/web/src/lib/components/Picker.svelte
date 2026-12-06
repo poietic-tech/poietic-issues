@@ -10,6 +10,7 @@
   import Check from '@lucide/svelte/icons/check';
   import Plus from '@lucide/svelte/icons/plus';
   import { Command, Popover, computeCommandScore } from 'bits-ui';
+  import { PRIMARY, focusPrimary } from '../focus.ts';
   import { createOptionFirst } from '../labels.ts';
   import type { Snippet } from 'svelte';
 
@@ -58,6 +59,7 @@
   // The create option ranks first, so Enter creates even when the text also partly matches items.
   const createFirst = createOptionFirst(CREATE_VALUE, computeCommandScore);
   let open = $state(false);
+  let content = $state<HTMLElement | null>(null);
   let search = $state('');
   let creating = $state(false);
   $effect(() => {
@@ -103,12 +105,15 @@
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Content
+        bind:ref={content}
+        onOpenAutoFocus={focusPrimary(() => content)}
         sideOffset={4}
         align="start"
         class="z-50 w-60 overflow-hidden rounded-lg border border-border bg-bg shadow-lg"
       >
         <Command.Root filter={createFirst}>
           <Command.Input
+            {...PRIMARY}
             bind:value={search}
             {placeholder}
             class="w-full border-b border-border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-fg-subtle"

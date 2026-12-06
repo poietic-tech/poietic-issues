@@ -13,6 +13,7 @@
   import { useProjectData } from '../project-data.svelte.ts';
   import { issueTip } from '../project-directory.svelte.ts';
   import { fieldTooltip } from '../tooltips.ts';
+  import { PRIMARY, focusPrimary } from '../focus.ts';
   import { canWrite, fetchers, isAdmin as isAdminMe, isSignedIn, keys } from '../queries.ts';
   import { signOut } from '../session.ts';
   import { clearSelection } from '../selection.svelte.ts';
@@ -36,6 +37,8 @@
 
   let search = $state('');
   let listEl = $state<HTMLElement | null>(null);
+  let contentEl = $state<HTMLElement | null>(null);
+  let inputEl = $state<HTMLInputElement | null>(null);
   const mode = $derived(ui.command.mode);
   const targets = $derived(cachedIssues(qc, ui.command.targets));
   const targetProject = $derived(targets[0] ? projectKeyOf(targets[0].key) : currentProject);
@@ -79,6 +82,8 @@
     ui.command.mode = next;
     search = '';
     listEl?.scrollTo({ top: 0 });
+    // Clicking an option or Back moves focus off the search field (Back then disappears): keep typing there.
+    inputEl?.focus();
   }
   function run(action: () => unknown) {
     close();
@@ -134,7 +139,10 @@
 <Dialog.Root open={ui.command.open} onOpenChange={(open) => !open && close()}>
   <Dialog.Portal>
     <Dialog.Overlay class="fixed inset-0 z-50 bg-black/30" />
+    <!-- The search field, not the first tabbable element (Back, in an edit mode), takes focus on open (#103). -->
     <Dialog.Content
+      bind:ref={contentEl}
+      onOpenAutoFocus={focusPrimary(() => contentEl)}
       class="fixed top-[14vh] left-1/2 z-50 w-[min(600px,94vw)] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-bg shadow-2xl"
       data-testid="command-menu"
     >
@@ -152,6 +160,8 @@
             >
           {/if}
           <Command.Input
+            {...PRIMARY}
+            bind:ref={inputEl}
             bind:value={search}
             onkeydown={keydown}
             placeholder={mode === 'root'

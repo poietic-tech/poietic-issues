@@ -5,6 +5,7 @@
   import Link2 from '@lucide/svelte/icons/link-2';
   import X from '@lucide/svelte/icons/x';
   import { api, call, errorMessage, type Issue } from '../api.ts';
+  import { focusOnMount } from '../focus.ts';
   import { projectKeyOf } from '../issues.ts';
   import { issueTip } from '../project-directory.svelte.ts';
   import { fieldTooltip } from '../tooltips.ts';
@@ -112,7 +113,9 @@
         items={RELATIONS.map((r) => ({ value: r.value, label: r.label }))}
         onchange={(v) => (relation = v as typeof relation)}
       />
+      <!-- The target issue is the value to enter; the relation keeps its default unless changed (ADR 0044). -->
       <input
+        {@attach focusOnMount}
         bind:value={target}
         placeholder="ENG-7"
         aria-label="Target issue"
