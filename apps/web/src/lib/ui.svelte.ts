@@ -1,3 +1,5 @@
+import { navigate } from './nav.ts';
+
 /** Global UI state (dialogs and panels opened from anywhere, e.g. keyboard shortcuts). */
 export type CommandMode = 'root' | 'status' | 'type' | 'assignee' | 'priority' | 'labels';
 
@@ -28,6 +30,12 @@ export const ui = $state({
 
 export function openCreateIssue(project: string, opts: { status?: string; parent?: string } = {}) {
   ui.createIssue = { open: true, project, status: opts.status, parent: opts.parent };
+}
+
+/** Opens an issue the way the current view does: its peek panel where it has one, else the issue page. */
+export function openIssue(key: string): void {
+  if (ui.opener) ui.opener(key);
+  else void navigate(`/i/${key}`);
 }
 
 export function openCommand(mode: CommandMode = 'root', targets: string[] = []) {

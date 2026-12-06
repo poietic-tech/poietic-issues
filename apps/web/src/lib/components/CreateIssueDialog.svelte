@@ -1,6 +1,6 @@
 <script lang="ts">
   import { btn } from '../styles.ts';
-  import { navigate } from '$lib/nav.ts';
+  import { href } from '$lib/nav.ts';
   import { createQuery, useQueryClient } from '@tanstack/svelte-query';
   import { Dialog } from 'bits-ui';
   import GitBranch from '@lucide/svelte/icons/git-branch';
@@ -9,6 +9,7 @@
   import { PRIMARY, focusPrimary } from '../focus.ts';
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { createIssue } from '../issues.ts';
+  import { isPlainClick } from '../links.ts';
   import { createLabelNamed } from '../label-actions.ts';
   import {
     byName,
@@ -22,7 +23,7 @@
   import { fetchers, keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
   import { fieldTooltip } from '../tooltips.ts';
-  import { ui } from '../ui.svelte.ts';
+  import { openIssue, ui } from '../ui.svelte.ts';
   import Avatar from './Avatar.svelte';
   import LabelChip from './LabelChip.svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
@@ -48,6 +49,8 @@
   let pickedRepo = $state<string | null | undefined>(undefined);
   let pickedLabelNames = $state<string[]>([]);
   let createMore = $state(false);
+  /** The issue created last while "Create more" was on, linked in the footer until the next one (#106). */
+  let created = $state<{ key: string; title: string } | null>(null);
   let busy = $state(false);
   let titleInput = $state<HTMLInputElement>();
   let content = $state<HTMLElement | null>(null);
@@ -128,6 +131,22 @@
     ui.createIssue.open = false;
   }
 
+  /**
+   * Opens a created issue from its link (the footer's or the toast's): closes the dialog, then shows the issue as
+   * the current view opens issues, in its peek panel where it has one, else on the issue page.
+   */
+  function openCreated(key: string) {
+    close();
+    openIssue(key);
+  }
+
+  /** A plain click on a created issue's link opens it in the app; a modified click is the browser's (a new tab). */
+  function onCreatedClick(event: MouseEvent, key: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    openCreated(key);
+  }
+
   async function submit(event?: Event) {
     event?.preventDefault();
     if (!title.trim() || busy || !project.loaded) return;
@@ -146,15 +165,26 @@
     });
     busy = false;
     if (!issue) return;
-    toast(`Created ${issue.key}`, 'success', {
-      label: 'Open',
-      run: () => void navigate(`/i/${issue.key}`),
-    });
+    // The toast links the new issue in every case (#106); it may be clicked after the dialog has gone.
+    toast(
+      'Created',
+      'success',
+      {
+        label: `${issue.key} ${issue.title}`,
+        href: href(`/i/${issue.key}`),
+        run: () => openCreated(issue.key),
+      },
+      8000,
+    );
     if (createMore) {
+      created = { key: issue.key, title: issue.title };
       title = '';
       description = '';
       titleInput?.focus();
-    } else close();
+    } else if (ui.createIssue.parent) {
+      // A sub-issue: stay on its parent, whose sub-issues list now shows it; the toast links it.
+      close();
+    } else openCreated(issue.key);
   }
 </script>
 
@@ -338,9 +368,20 @@
           </Picker>
         </div>
         <div class="flex items-center gap-3 border-t border-border px-4 py-2.5">
-          <label class="flex items-center gap-1.5 text-xs text-fg-muted">
+          <label class="flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
             <input type="checkbox" bind:checked={createMore} /> Create more
           </label>
+          {#if createMore && created}
+            {@const last = created}
+            <p class="min-w-0 truncate text-xs text-fg-muted" data-testid="create-last">
+              Created <a
+                href={href(`/i/${last.key}`)}
+                class="font-medium text-accent hover:underline"
+                onclick={(event) => onCreatedClick(event, last.key)}
+                ><span class="font-mono">{last.key}</span> {last.title}</a
+              >
+            </p>
+          {/if}
           <button
             type="submit"
             disabled={!title.trim() || busy || !project.loaded}

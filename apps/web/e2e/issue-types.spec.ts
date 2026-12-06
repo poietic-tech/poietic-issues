@@ -44,9 +44,10 @@ test('creates an issue with a type from the create dialog', async ({ page }) => 
   await expect(dialog.getByTestId('create-type')).toContainText('Bug');
   await dialog.getByTestId('create-submit').click();
   await expect(dialog).toBeHidden();
-  const created = page.getByTestId('issue-row').filter({ hasText: 'Typed from the dialog' });
-  await created.click();
-  await expect(page.getByTestId('peek-panel').getByTestId('type-picker')).toContainText('Bug');
+  // The new issue opens in the peek panel (#106).
+  const panel = page.getByTestId('peek-panel');
+  await expect(panel.getByTestId('issue-title')).toHaveValue('Typed from the dialog');
+  await expect(panel.getByTestId('type-picker')).toContainText('Bug');
 });
 
 test('adds, renames and deletes an issue type in project settings', async ({ page }) => {
@@ -86,8 +87,9 @@ test("sets a project's default type in settings, and the create dialog starts wi
     await dialog.getByTestId('create-title').fill('Defaulted from settings');
     await dialog.getByTestId('create-submit').click();
     await expect(dialog).toBeHidden();
-    await page.getByTestId('issue-row').filter({ hasText: 'Defaulted from settings' }).click();
-    await expect(page.getByTestId('peek-panel').getByTestId('type-picker')).toContainText('Bug');
+    const panel = page.getByTestId('peek-panel');
+    await expect(panel.getByTestId('issue-title')).toHaveValue('Defaulted from settings');
+    await expect(panel.getByTestId('type-picker')).toContainText('Bug');
   } finally {
     // Other tests expect the seeded project's dialog to start with Task.
     const res = await page.request.patch('/api/v1/projects/ENG', {

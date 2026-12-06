@@ -2,7 +2,11 @@ export interface Toast {
   id: number;
   kind: 'info' | 'error' | 'success';
   message: string;
-  action?: { label: string; run: () => void };
+  /**
+   * A button after the message, or with `href` (an app URL from `href()`) a link that ends the message, such as the
+   * new issue's key and title: a plain click runs `run`, a modified click opens `href` as the browser would.
+   */
+  action?: { label: string; run: () => void; href?: string };
 }
 
 let nextId = 1;

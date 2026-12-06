@@ -35,6 +35,13 @@ export async function apiCreateIssue(
   return ((await res.json()) as { key: string }).key;
 }
 
+/** The key of the issue just created in the browser with this title, read from its "Created KEY title" toast link. */
+export async function createdKey(page: Page, title: string): Promise<string> {
+  const link = page.getByTestId('toast-link').filter({ hasText: title }).last();
+  await expect(link).toHaveText(new RegExp(`^[A-Z][A-Z0-9]*-\\d+ `));
+  return (await link.textContent())!.split(' ')[0]!;
+}
+
 export async function openList(page: Page) {
   await page.goto('/p/ENG');
   await expect(page.getByTestId('issue-row').first()).toBeVisible();

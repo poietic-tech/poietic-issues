@@ -22,16 +22,22 @@ test('creates, comments and keeps data across reloads', async ({ page }) => {
   await page.getByTestId('new-issue').click();
   await page.getByTestId('create-title').fill('Made in the demo');
   await page.getByTestId('create-submit').click();
-  const row = rows(page).filter({ hasText: 'Made in the demo' });
-  await row.click();
-  await expect(page).toHaveURL(/index\.html#\/p\/ENG/); // peek keeps the hash route
+  // The new issue opens in the peek panel (#106), which keeps the hash route.
+  await expect(page.getByTestId('peek-panel').getByTestId('issue-title')).toHaveValue(
+    'Made in the demo',
+  );
+  await expect(page).toHaveURL(/index\.html#\/p\/ENG/);
+  // Its toast links it through the hash router.
+  const key = await rows(page).filter({ hasText: 'Made in the demo' }).getAttribute('data-key');
+  await expect(
+    page.getByTestId('toast-link').filter({ hasText: 'Made in the demo' }),
+  ).toHaveAttribute('href', `#/i/${key}`);
   await page.getByTestId('comment-input').fill('Hello **from the browser**');
   await page.keyboard.press('Control+Enter');
   await expect(page.getByText('from the browser')).toBeVisible();
 
   await page.reload();
   await expect(rows(page).filter({ hasText: 'Made in the demo' })).toBeVisible();
-  const key = await rows(page).filter({ hasText: 'Made in the demo' }).getAttribute('data-key');
   // A deep link opened fresh, as a shared URL would be (changing only the hash of a loaded page makes
   // SvelteKit's hash router reload by itself, which would race an explicit reload here).
   const shared = await page.context().newPage();
