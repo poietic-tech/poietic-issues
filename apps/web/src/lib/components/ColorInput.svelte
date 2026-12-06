@@ -1,6 +1,7 @@
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check';
   import { Popover } from 'bits-ui';
+  import { focusPrimary } from '../focus.ts';
   import { PALETTE } from '../palette.ts';
 
   /** Swatch button that opens a palette plus a hex field. Replaces the native colour input. */
@@ -20,6 +21,7 @@
   } = $props();
 
   let open = $state(false);
+  let content = $state<HTMLElement | null>(null);
   let hex = $state('');
   $effect(() => {
     if (open) hex = value;
@@ -43,7 +45,10 @@
     <span class="rounded-full {compact ? 'size-3' : 'size-4'}" style:background={value}></span>
   </Popover.Trigger>
   <Popover.Portal>
+    <!-- Picking a swatch is the purpose: no primary field, so the first swatch takes focus (the hex field is secondary). -->
     <Popover.Content
+      bind:ref={content}
+      onOpenAutoFocus={focusPrimary(() => content)}
       sideOffset={4}
       align="start"
       class="z-50 w-52 rounded-lg border border-border bg-bg p-2 shadow-lg"

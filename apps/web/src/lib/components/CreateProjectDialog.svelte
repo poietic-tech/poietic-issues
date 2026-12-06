@@ -5,6 +5,7 @@
   import { Dialog } from 'bits-ui';
   import X from '@lucide/svelte/icons/x';
   import { api, call, errorMessage } from '../api.ts';
+  import { PRIMARY, focusPrimary } from '../focus.ts';
   import { navigate } from '../nav.ts';
   import { keys } from '../queries.ts';
   import { toast } from '../toast.svelte.ts';
@@ -21,6 +22,7 @@
   let defaultType = $state('');
   let error = $state('');
   let busy = $state(false);
+  let content = $state<HTMLElement | null>(null);
 
   /** "Mobile App" → "MA", "Engineering" → "ENG". */
   function suggestKey(value: string): string {
@@ -78,6 +80,8 @@
   <Dialog.Portal>
     <Dialog.Overlay class="fixed inset-0 z-40 bg-black/30" />
     <Dialog.Content
+      bind:ref={content}
+      onOpenAutoFocus={focusPrimary(() => content)}
       class="fixed top-[12vh] left-1/2 z-50 w-[min(480px,92vw)] -translate-x-1/2 rounded-xl border border-border bg-bg shadow-2xl"
       data-testid="create-project-dialog"
     >
@@ -91,12 +95,11 @@
         <div class="space-y-4 px-4 py-4">
           <label class="block">
             <span class="mb-1 block text-xs font-medium text-fg-muted">Name</span>
-            <!-- svelte-ignore a11y_autofocus -->
             <input
+              {...PRIMARY}
               class="{input} w-full"
               bind:value={name}
               placeholder="Engineering"
-              autofocus
               data-testid="project-name"
             />
           </label>
