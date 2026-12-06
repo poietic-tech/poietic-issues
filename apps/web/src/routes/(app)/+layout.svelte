@@ -4,7 +4,7 @@
   import { connectLive } from '$lib/live.svelte.ts';
   import { ApiError } from '$lib/api.ts';
   import { canWrite, fetchers, isAdmin, isSignedIn, keys } from '$lib/queries.ts';
-  import { openCommand, openCreateIssue, ui } from '$lib/ui.svelte.ts';
+  import { openCommand, openCreateIssue, openIssue, ui } from '$lib/ui.svelte.ts';
   import { PRIORITY_LABELS } from '$lib/format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues } from '$lib/issues.ts';
   import { current, navigate, signInPath } from '$lib/nav.ts';
@@ -209,7 +209,7 @@
       case 'o':
         // Enter on a real control keeps its own meaning.
         if (!selection.focused || (event.key === 'Enter' && target.closest('button, a'))) return;
-        (ui.opener ?? ((key: string) => navigate(`/i/${key}`)))(selection.focused);
+        openIssue(selection.focused);
         break;
       case 'x':
         if (!selection.focused) return;

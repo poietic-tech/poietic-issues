@@ -19,7 +19,12 @@
   import { clearSelection } from '../selection.svelte.ts';
   import { applyTheme } from '../theme.ts';
   import { toast } from '../toast.svelte.ts';
-  import { type CommandMode, openCreateIssue, ui } from '../ui.svelte.ts';
+  import {
+    type CommandMode,
+    openCreateIssue,
+    openIssue as openIssueInView,
+    ui,
+  } from '../ui.svelte.ts';
   import Avatar from './Avatar.svelte';
   import Kbd from './Kbd.svelte';
   import PriorityIcon from './PriorityIcon.svelte';
@@ -90,7 +95,7 @@
     void action();
   }
   function openIssue(key: string) {
-    run(() => (ui.opener ? ui.opener(key) : navigate(`/i/${key}`)));
+    run(() => openIssueInView(key));
   }
 
   function keydown(event: KeyboardEvent) {
