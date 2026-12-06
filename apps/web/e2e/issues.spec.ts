@@ -1,4 +1,4 @@
-import { apiCreateIssue, choose, expect, openList, row, test } from './fixtures.ts';
+import { apiCreateIssue, choose, createdKey, expect, openList, row, test } from './fixtures.ts';
 
 test('signs in with the dev user picker', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
@@ -23,7 +23,7 @@ test('creates an issue from the keyboard and opens it', async ({ page }) => {
   await expect(dialog).toBeHidden();
   const created = page.getByTestId('issue-row').filter({ hasText: 'Created in the browser' });
   await expect(created).toBeVisible();
-  await created.getByRole('button', { name: 'Created in the browser' }).click();
+  // The new issue opens in the peek panel (#106).
   const panel = page.getByTestId('peek-panel');
   await expect(panel.getByTestId('issue-title')).toHaveValue('Created in the browser');
   await expect(panel.getByTestId('description').locator('strong')).toHaveText('markdown');
@@ -336,8 +336,8 @@ test("new issues default to the project's repository, medium priority and the Ta
     await pick?.();
     await dialog.getByTestId('create-submit').click();
     await expect(dialog).toBeHidden();
-    const toast = page.getByText(new RegExp(`^Created ${project}-\\d+$`)).last();
-    const key = (await toast.textContent())!.replace('Created ', '');
+    const key = await createdKey(page, title);
+    expect(key).toMatch(new RegExp(`^${project}-\\d+$`));
     const res = await page.request.get(`/api/v1/issues/${key}`);
     return (await res.json()) as {
       priority: number;
@@ -413,8 +413,8 @@ test('changes the project while the create dialog is open', async ({ page }) => 
 
   await dialog.getByTestId('create-submit').click();
   await expect(dialog).toBeHidden();
-  const toast = page.getByText(new RegExp(`^Created ${project}-\\d+$`)).last();
-  const key = (await toast.textContent())!.replace('Created ', '');
+  const key = await createdKey(page, 'Moved before creating');
+  expect(key).toMatch(new RegExp(`^${project}-\\d+$`));
   const issue = (await (await page.request.get(`/api/v1/issues/${key}`)).json()) as {
     title: string;
     type: { name: string } | null;
