@@ -103,8 +103,30 @@ function customFieldGroups(issues: Issue[], key: string, project: ProjectData): 
 }
 
 /**
+ * Cross-project lists (the global view) group types by name, since each project has its own: every project's "Bug"
+ * lands in one group, alphabetically, colored like the first issue of it.
+ */
+function typeNameGroups(issues: Issue[]): GroupSpec[] {
+  const byName = new Map<string, { name: string; color: string }>();
+  for (const issue of issues) {
+    const name = issue.type?.name.toLowerCase();
+    if (name !== undefined && !byName.has(name))
+      byName.set(name, { name: issue.type!.name, color: issue.type!.color });
+  }
+  return [...byName.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, t]) =>
+      group(
+        `name:${key}`,
+        { kind: 'option', label: t.name, color: t.color },
+        (i) => i.type?.name.toLowerCase() === key,
+      ),
+    );
+}
+
+/**
  * Splits issues into groups for a groupable field (list groups / board columns). Group order follows the
- * domain: statuses and issue types by position (no type first), priorities urgent→none, users alphabetically with "No assignee" first,
+ * domain: statuses and issue types by position (no type first; by name across projects), priorities urgent→none, users alphabetically with "No assignee" first,
  * select options in their configured order.
  */
 export function groupIssues(
@@ -127,6 +149,11 @@ export function groupIssues(
         (i) => i.statusId === s.id,
       ),
     );
+  } else if (groupBy === 'type' && !project.key) {
+    groups = [
+      group(NONE, { kind: 'plain', label: 'No type' }, (i) => i.typeId === null),
+      ...typeNameGroups(issues),
+    ];
   } else if (groupBy === 'type') {
     const types = project.issueTypes.map((t) => ({ id: t.id, name: t.name, color: t.color }));
     // A type the list no longer has can still appear on a stale snapshot; keep those issues visible.

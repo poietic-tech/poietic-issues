@@ -99,4 +99,46 @@ describe('global view state', () => {
       ['OPS', ['OPS-1']],
     ]);
   });
+
+  it('groups types by name across projects, no type first', () => {
+    const type = (id: string, name: string, color = '#f00') => ({
+      typeId: id,
+      type: { id, name, color },
+    });
+    const issues = [
+      issue('ENG-1', 'started', type('ityp_eng_bug', 'Bug')),
+      issue('OPS-1', 'started', type('ityp_ops_bug', 'bug', '#0f0')),
+      issue('ENG-2', 'started', type('ityp_eng_feat', 'Feature')),
+      issue('OPS-2', 'started', { typeId: null, type: null }),
+    ];
+    expect(parseGlobalState(new URLSearchParams('group=type')).groupBy).toBe('type');
+    expect(globalViewConfig('type').list.groupBy).toBe('type');
+    const groups = groupIssues(issues, 'type', { users: [] } as unknown as ProjectData, false);
+    expect(groups.map((g) => [g.label, g.issues.map((i) => i.key)])).toEqual([
+      ['No type', ['OPS-2']],
+      ['Bug', ['ENG-1', 'OPS-1']],
+      ['Feature', ['ENG-2']],
+    ]);
+    expect(groups[1]!.header).toEqual({ kind: 'option', label: 'Bug', color: '#f00' });
+  });
+
+  it("groups a project's list by its own types, in their order", () => {
+    const project = {
+      key: 'ENG',
+      users: [],
+      issueTypes: [
+        { id: 'ityp_feat', name: 'Feature', color: '#00f' },
+        { id: 'ityp_bug', name: 'Bug', color: '#f00' },
+      ],
+    } as unknown as ProjectData;
+    const issues = [
+      issue('ENG-1', 'started', { typeId: 'ityp_bug', type: project.issueTypes[1] }),
+      issue('ENG-2', 'started', { typeId: null, type: null }),
+    ];
+    expect(groupIssues(issues, 'type', project, true).map((g) => g.label)).toEqual([
+      'No type',
+      'Feature',
+      'Bug',
+    ]);
+  });
 });

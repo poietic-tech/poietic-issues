@@ -25,10 +25,14 @@ const CATEGORIES: Record<Exclude<Scope, 'all'>, StatusCategory[]> = {
   closed: ['completed', 'canceled'],
 };
 
-/** Statuses differ by project, so the global view groups only by fields every project shares. */
-export type GlobalGroupBy = 'project' | 'priority' | 'assignee' | 'none';
+/**
+ * Statuses differ by project, so the global view groups only by fields every project shares. Types differ too, but
+ * share names (Feature, Bug, Task to start with), so it groups them by name.
+ */
+export type GlobalGroupBy = 'project' | 'type' | 'priority' | 'assignee' | 'none';
 export const GROUPS: { value: GlobalGroupBy; label: string }[] = [
   { value: 'project', label: 'Project' },
+  { value: 'type', label: 'Type' },
   { value: 'priority', label: 'Priority' },
   { value: 'assignee', label: 'Assignee' },
   { value: 'none', label: 'No grouping' },
