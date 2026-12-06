@@ -25,7 +25,13 @@
       { status: s.id },
       {
         statusId: s.id,
-        status: { id: s.id, name: s.name, category: s.category, color: s.color },
+        status: {
+          id: s.id,
+          name: s.name,
+          category: s.category,
+          color: s.color,
+          position: s.position,
+        },
       },
     );
   }

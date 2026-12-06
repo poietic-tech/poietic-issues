@@ -6664,6 +6664,8 @@ export interface components {
              * @example #5e6ad2
              */
             color: string;
+            /** @description The status's place in its project's workflow (0 first). Sorting by status orders by category, then this. */
+            position: number;
         };
         IssueTypeSummary: {
             id: string;

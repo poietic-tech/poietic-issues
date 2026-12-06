@@ -31,7 +31,10 @@ describe('column sorting', () => {
     expect(isSortableColumn('priority')).toBe(true);
     expect(isSortableColumn('dueDate')).toBe(true);
     expect(isSortableColumn('key')).toBe(true);
-    expect(isSortableColumn('status')).toBe(false);
+    expect(isSortableColumn('status')).toBe(true);
+    expect(isSortableColumn('type')).toBe(true);
+    expect(isSortableColumn('assignee')).toBe(true);
+    expect(isSortableColumn('labels')).toBe(false);
     expect(isSortableColumn('cf:points')).toBe(false);
     expect(isSortableColumn('rank')).toBe(false);
   });

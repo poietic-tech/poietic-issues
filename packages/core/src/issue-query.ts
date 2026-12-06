@@ -18,6 +18,7 @@ import {
   SORT_SENTINELS,
   SORTABLE_FIELDS,
   type SortSpec,
+  STATUS_CATEGORIES,
 } from '@poietic-tech/issues-schema';
 import { readableProjectIds, unrestricted, whereReadable, writableProjectIds } from './access.ts';
 import type { ServiceContext } from './context.ts';
@@ -70,6 +71,7 @@ export async function loadIssues(db: Exec, ids: string[]): Promise<Issue[]> {
         's.name as status_name',
         's.category as status_category',
         's.color as status_color',
+        's.position as status_position',
         'c.handle as c_handle',
         'c.name as c_name',
         'c.kind as c_kind',
@@ -133,6 +135,7 @@ export async function loadIssues(db: Exec, ids: string[]): Promise<Issue[]> {
           name: r.status_name,
           category: r.status_category,
           color: r.status_color,
+          position: r.status_position,
         },
         typeId: r.type_id,
         type:
@@ -292,9 +295,39 @@ export function compileFilter(filter: IssueFilter, registry: FieldRegistry): Boo
 // Sorting & keyset pagination
 // ---------------------------------------------------------------------------
 
-/** SQL sort expression per field; must match `sortKey` in @poietic-tech/issues-schema. */
+/** Text compared byte-wise in both dialects, like JavaScript's comparison of ASCII-lowered strings. */
+function bytewise(expr: RawBuilder<unknown>, dialect: Dialect): RawBuilder<unknown> {
+  return dialect === 'postgres' ? sql`(${expr} collate "C")` : expr;
+}
+
+/** The index of `s.category` in `STATUS_CATEGORIES`, so the order is the same in every project. */
+const STATUS_CATEGORY_INDEX = sql`(case s.category ${sql.join(
+  STATUS_CATEGORIES.map((c, n) => sql`when ${sql.lit(c)} then ${sql.lit(n)}`),
+  sql` `,
+)} end)`;
+
+/**
+ * SQL sort expression per field over `issues as i` joined with `statuses as s`; must match `sortKey` in
+ * @poietic-tech/issues-schema. Type and assignee are correlated scalar subqueries, so the keyset condition can
+ * repeat them like any other expression; a missing reference falls back to `referenceNone`, which sorts after
+ * every present key (each starts with `referencePresent`).
+ */
 export function sortExpression(field: string, dialect: Dialect): RawBuilder<unknown> {
+  const present = sql.lit(SORT_SENTINELS.referencePresent);
+  const none = sql.lit(SORT_SENTINELS.referenceNone);
   switch (field) {
+    case 'status':
+      return sql`(${STATUS_CATEGORY_INDEX} * ${sql.lit(SORT_SENTINELS.statusCategoryStride)} + s.position)`;
+    case 'type':
+      return bytewise(
+        sql`coalesce((select ${present} || lower(ty.name) from issue_types ty where ty.id = i.type_id), ${none})`,
+        dialect,
+      );
+    case 'assignee':
+      return bytewise(
+        sql`coalesce((select ${present} || lower(u.name) || ${sql.lit(SORT_SENTINELS.nameHandleSeparator)} || u.handle from users u where u.id = i.assignee_id), ${none})`,
+        dialect,
+      );
     case 'priority':
       return sql`(case when i.priority = 0 then ${sql.lit(SORT_SENTINELS.priorityNone)} else i.priority end)`;
     case 'dueDate':
@@ -302,7 +335,7 @@ export function sortExpression(field: string, dialect: Dialect): RawBuilder<unkn
     case 'estimate':
       return sql`coalesce(i.estimate, ${sql.lit(SORT_SENTINELS.numberMax)})`;
     case 'title':
-      return dialect === 'postgres' ? sql`(lower(i.title) collate "C")` : sql`lower(i.title)`;
+      return bytewise(sql`lower(i.title)`, dialect);
     case 'key':
       return sql`i.number`;
     case 'createdAt':
