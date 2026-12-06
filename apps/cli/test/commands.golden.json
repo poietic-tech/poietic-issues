@@ -88,7 +88,7 @@
         {
           "flags": "--sort <fields>",
           "name": "sort",
-          "description": "sort fields, - for descending (e.g. -priority,updatedAt)",
+          "description": "sort fields, - for descending (e.g. -priority,updatedAt); fields: rank, priority, createdAt, updatedAt, dueDate, estimate, title, key, status, type, assignee",
           "required": false,
           "takesValue": true
         },

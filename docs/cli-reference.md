@@ -49,7 +49,7 @@ Aliases: `ls`
 | `--search <text>` | text in key, title or description |
 | `-w, --where <field.op=value>` | any filter, e.g. priority.gte=2, dueDate.isNull=true, cf.severity=high |
 | `--filter-json <json|@file|->` | an IssueFilter JSON object |
-| `--sort <fields>` | sort fields, - for descending (e.g. -priority,updatedAt) |
+| `--sort <fields>` | sort fields, - for descending (e.g. -priority,updatedAt); fields: rank, priority, createdAt, updatedAt, dueDate, estimate, title, key, status, type, assignee |
 | `--limit <n>` | page size (1-200) |
 | `--cursor <cursor>` | continue from a previous page |
 | `--all` | fetch every page |
