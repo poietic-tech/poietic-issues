@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-  import { Command, Dialog } from 'bits-ui';
+  import { Command, Dialog, computeCommandScore } from 'bits-ui';
   import Check from '@lucide/svelte/icons/check';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import Plus from '@lucide/svelte/icons/plus';
@@ -8,7 +8,7 @@
   import { PRIORITY_LABELS, PRIORITY_ORDER } from '../format.ts';
   import { bulkUpdate, cachedIssues, deleteIssues, projectKeyOf, toggleLabel } from '../issues.ts';
   import { createLabelNamed } from '../label-actions.ts';
-  import { findLabelByName } from '../labels.ts';
+  import { createOptionFirst, findLabelByName } from '../labels.ts';
   import { navigate, shareUrl, signInPath } from '../nav.ts';
   import { useProjectData } from '../project-data.svelte.ts';
   import { issueTip } from '../project-directory.svelte.ts';
@@ -27,6 +27,9 @@
   /** ⌘K: every action in one searchable place. Issue actions apply to `ui.command.targets`. */
   let { currentProject }: { currentProject: string } = $props();
   const qc = useQueryClient();
+  const CREATE_LABEL = '__create-label__';
+  // "Create label" ranks first, so Enter creates even when the text also partly matches labels.
+  const createFirst = createOptionFirst(CREATE_LABEL, computeCommandScore);
   const me = createQuery(() => ({ queryKey: keys.me, queryFn: fetchers.me, staleTime: 300_000 }));
   const projects = createQuery(() => ({ queryKey: keys.projects, queryFn: fetchers.projects }));
 
@@ -134,7 +137,7 @@
       data-testid="command-menu"
     >
       <Dialog.Title class="sr-only">Command menu</Dialog.Title>
-      <Command.Root loop>
+      <Command.Root loop filter={createFirst}>
         <div class="flex items-center gap-2 border-b border-border px-3">
           {#if mode !== 'root'}
             <button
@@ -446,20 +449,11 @@
               </Command.Item>
             {/each}
           {:else if mode === 'labels'}
-            {#each project.labels as l (l.id)}
-              <Command.Item
-                class={item}
-                value={l.name}
-                onSelect={() => run(() => toggleLabel(qc, targets, l.id, l.name))}
-              >
-                <span class="size-2.5 rounded-full" style:background={l.color}></span>{l.name}
-                {#if allHaveLabel(l.id)}<Check size={14} class="ml-auto text-accent" />{/if}
-              </Command.Item>
-            {/each}
+            <!-- "Create label" comes first, so it is the one highlighted and Enter creates (#97). -->
             {#if newLabelName && targets.length}
               <Command.Item
                 class={item}
-                value="__create-label__"
+                value={CREATE_LABEL}
                 forceMount
                 data-testid="command-create-label"
                 onSelect={() => {
@@ -471,6 +465,16 @@
                 <Plus size={14} class="text-fg-subtle" />Create label “{newLabelName}”
               </Command.Item>
             {/if}
+            {#each project.labels as l (l.id)}
+              <Command.Item
+                class={item}
+                value={l.name}
+                onSelect={() => run(() => toggleLabel(qc, targets, l.id, l.name))}
+              >
+                <span class="size-2.5 rounded-full" style:background={l.color}></span>{l.name}
+                {#if allHaveLabel(l.id)}<Check size={14} class="ml-auto text-accent" />{/if}
+              </Command.Item>
+            {/each}
           {/if}
         </Command.List>
       </Command.Root>

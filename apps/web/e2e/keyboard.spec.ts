@@ -119,3 +119,34 @@ test('the command menu labels mode creates a typed label and adds it (#97)', asy
     })
     .toEqual([name]);
 });
+
+test('Enter in the command menu creates a label that only partly matches (#97)', async ({
+  page,
+}) => {
+  const title = `Command partial ${Date.now()}`;
+  const key = await apiCreateIssue(page.request, { title });
+  const name = `cpart-${Date.now().toString(36)}`;
+  expect(
+    (
+      await page.request.post('/api/v1/projects/ENG/labels', {
+        data: { name: `${name}-longer` },
+      })
+    ).ok(),
+  ).toBe(true);
+  await openList(page);
+  await page.getByTestId('search').fill(title);
+  await expect(page.getByTestId('issue-row')).toHaveCount(1);
+  await page.locator('body').click({ position: { x: 5, y: 400 } });
+  await page.keyboard.press('j');
+  await page.keyboard.press('l');
+  await page.getByTestId('command-input').fill(name);
+  await expect(page.getByRole('option', { name: `${name}-longer` })).toBeVisible();
+  await expect(page.getByTestId('command-create-label')).toHaveAttribute('data-selected');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => {
+      const res = await page.request.get(`/api/v1/issues/${key}`);
+      return ((await res.json()) as { labels: { name: string }[] }).labels.map((l) => l.name);
+    })
+    .toEqual([name]);
+});

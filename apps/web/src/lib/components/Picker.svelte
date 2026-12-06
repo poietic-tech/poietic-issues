@@ -9,14 +9,15 @@
 <script lang="ts" generics="T extends PickerItem">
   import Check from '@lucide/svelte/icons/check';
   import Plus from '@lucide/svelte/icons/plus';
-  import { Command, Popover } from 'bits-ui';
+  import { Command, Popover, computeCommandScore } from 'bits-ui';
+  import { createOptionFirst } from '../labels.ts';
   import type { Snippet } from 'svelte';
 
   /**
    * Searchable single/multi-select popover (keyboard friendly). The trigger is supplied by the caller;
    * `item` renders an option (defaults to its label). `readonly` shows just the trigger's content, as text. `title`
    * (the field and its value) is the trigger's hover text and completes its accessible name. With `oncreate`, search
-   * text that names no item (trimmed, case-insensitive) offers a last option, `createText(text)`, that hands the text
+   * text that names no item (trimmed, case-insensitive) offers a first option, `createText(text)`, that hands the text
    * to `oncreate` (labels pickers create a label from it, #97).
    */
   let {
@@ -53,6 +54,9 @@
     createText?: (text: string) => string;
   } = $props();
 
+  const CREATE_VALUE = '__picker-create__';
+  // The create option ranks first, so Enter creates even when the text also partly matches items.
+  const createFirst = createOptionFirst(CREATE_VALUE, computeCommandScore);
   let open = $state(false);
   let search = $state('');
   let creating = $state(false);
@@ -103,14 +107,28 @@
         align="start"
         class="z-50 w-60 overflow-hidden rounded-lg border border-border bg-bg shadow-lg"
       >
-        <Command.Root>
+        <Command.Root filter={createFirst}>
           <Command.Input
             bind:value={search}
             {placeholder}
             class="w-full border-b border-border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-fg-subtle"
           />
           <Command.List class="max-h-64 overflow-y-auto p-1">
-            {#if !createName}
+            <!-- The create option comes first, so it is the one highlighted and Enter creates (#97). -->
+            {#if createName}
+              <Command.Item
+                value={CREATE_VALUE}
+                forceMount
+                disabled={creating}
+                onSelect={create}
+                data-testid={testid ? `${testid}-create` : undefined}
+                class="flex cursor-default items-center gap-2 rounded px-2 py-1.5 text-sm data-disabled:opacity-60 data-selected:bg-bg-hover"
+              >
+                <Plus size={14} class="shrink-0 text-fg-subtle" /><span class="truncate"
+                  >{createText(createName)}</span
+                >
+              </Command.Item>
+            {:else}
               <Command.Empty class="px-2 py-3 text-center text-xs text-fg-subtle"
                 >No matches</Command.Empty
               >
@@ -132,20 +150,6 @@
                   />{/if}
               </Command.Item>
             {/each}
-            {#if createName}
-              <Command.Item
-                value="__picker-create__"
-                forceMount
-                disabled={creating}
-                onSelect={create}
-                data-testid={testid ? `${testid}-create` : undefined}
-                class="flex cursor-default items-center gap-2 rounded px-2 py-1.5 text-sm data-disabled:opacity-60 data-selected:bg-bg-hover"
-              >
-                <Plus size={14} class="shrink-0 text-fg-subtle" /><span class="truncate"
-                  >{createText(createName)}</span
-                >
-              </Command.Item>
-            {/if}
           </Command.List>
         </Command.Root>
       </Popover.Content>
