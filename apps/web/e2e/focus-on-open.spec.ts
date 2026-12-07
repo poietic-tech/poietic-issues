@@ -150,6 +150,7 @@ test('property pickers focus their search field, so typing filters at once', asy
   // A list cell's picker too.
   await openList(page);
   await page.getByTestId('search').fill(title);
+  await expect(page.getByTestId('issue-row')).toHaveCount(1);
   await row(page, key).getByTestId('priority-picker').click();
   await expect(page.locator('[data-autofocus][data-command-input]')).toBeFocused();
   await page.keyboard.type('Low');
