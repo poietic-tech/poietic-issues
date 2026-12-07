@@ -29,6 +29,8 @@ export interface UsersTable {
   deactivated_at: Timestamp | null;
   /** The human an agent acts for (`kind = 'agent'`); null otherwise. */
   owner_id: string | null;
+  /** An agent that also gets its owner's project access (ADR 0046). Always false for anyone else. */
+  inherits_owner_access: Generated<Bool>;
 }
 
 export interface SessionsTable {

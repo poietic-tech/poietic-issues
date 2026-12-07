@@ -48,6 +48,10 @@ export const UserSchema = UserSummarySchema.extend({
   ownerId: z.string().nullable().meta({
     description: 'For an agent signed in through SSO, the user it acts for; null otherwise.',
   }),
+  inheritsOwnerAccess: z.boolean().meta({
+    description:
+      "Whether this agent also gets its owner's project access (ADR 0046): on each project, the higher of its own level and its owner's. Never the owner's global admin role. Always false for humans.",
+  }),
 }).meta({ id: 'User' });
 export type User = z.infer<typeof UserSchema>;
 
@@ -87,6 +91,10 @@ export const UpdateUserInputSchema = z
     deactivated: z
       .boolean()
       .meta({ description: 'Deactivate (true) or reactivate (false) the user.' }),
+    inheritsOwnerAccess: z.boolean().meta({
+      description:
+        "Let an agent also use its owner's project access (ADR 0046). Only the agent's owner or an admin can change it, never the agent itself; only agents with an owner can turn it on.",
+    }),
   })
   .partial()
   .meta({ id: 'UpdateUserInput' });

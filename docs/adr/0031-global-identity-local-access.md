@@ -3,7 +3,9 @@
 - **Status:** Accepted. Global handles (rollout step 2) shipped in #44. Activation (step 3) still needs a directory
   disabled state in auth.poietic.tech (see "What auth must provide"). Group grants (step 4) shipped: the grant key is
   the group slug alone, per poietic-dot-tech ADR 0001, not `(issuer, group)`, so the table is
-  `project_group_grants(project_id, group_slug, role)`.
+  `project_group_grants(project_id, group_slug, role)`. The rejected alternative "Grant agents their owner's groups"
+  stays the default but is superseded in part by [0046](0046-agents-can-inherit-owner-access.md): an agent can be opted
+  in to its owner's project access.
 - **Date:** 2026-11-01
 
 ## Context

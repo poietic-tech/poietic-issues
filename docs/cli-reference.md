@@ -892,6 +892,8 @@ Edit a user
 | `--role <role>` | admin\|member (admin only) |
 | `--deactivate` | deactivate (admin only) |
 | `--reactivate` | reactivate (admin only) |
+| `--inherit-owner-access` | let an agent also use its owner's project access (its owner or an admin; never the agent itself) |
+| `--no-inherit-owner-access` | stop an agent using its owner's project access |
 
 ### `poietic-tech issues whoami`
 

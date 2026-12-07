@@ -38,6 +38,7 @@ export function toUser(r: Row<'users'>, ownerHandle: string | null): User {
     updatedAt: r.updated_at,
     deactivatedAt: r.deactivated_at,
     ownerId: r.owner_id,
+    inheritsOwnerAccess: toBool(r.inherits_owner_access),
   };
 }
 

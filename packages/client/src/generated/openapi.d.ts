@@ -486,7 +486,7 @@ export interface paths {
         head?: never;
         /**
          * Update a user
-         * @description Users may edit their own name, email and avatar; admins may change anything.
+         * @description Users may edit their own name, email and avatar; admins may change anything. An agent's owner (or an admin, never the agent itself) may set `inheritsOwnerAccess` (ADR 0046).
          */
         patch: {
             parameters: {
@@ -6177,6 +6177,8 @@ export interface components {
             deactivatedAt: string | null;
             /** @description For an agent signed in through SSO, the user it acts for; null otherwise. */
             ownerId: string | null;
+            /** @description Whether this agent also gets its owner's project access (ADR 0046): on each project, the higher of its own level and its owner's. Never the owner's global admin role. Always false for humans. */
+            inheritsOwnerAccess: boolean;
         };
         /** @description RFC 9457 problem details with a stable machine-readable `code`. */
         Problem: {
@@ -6239,6 +6241,8 @@ export interface components {
             avatarUrl?: string | null;
             /** @description Deactivate (true) or reactivate (false) the user. */
             deactivated?: boolean;
+            /** @description Let an agent also use its owner's project access (ADR 0046). Only the agent's owner or an admin can change it, never the agent itself; only agents with an owner can turn it on. */
+            inheritsOwnerAccess?: boolean;
         };
         ProjectWithAccess: {
             id: string;

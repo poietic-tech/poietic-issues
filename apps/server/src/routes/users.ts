@@ -76,7 +76,8 @@ export function registerUserRoutes(app: TrackerApp, deps: ResolvedDeps) {
       path: '/users/{user}',
       tags,
       summary: 'Update a user',
-      description: 'Users may edit their own name, email and avatar; admins may change anything.',
+      description:
+        "Users may edit their own name, email and avatar; admins may change anything. An agent's owner (or an admin, never the agent itself) may set `inheritsOwnerAccess` (ADR 0046).",
       request: { params: userParam, body: jsonBody(UpdateUserInputSchema) },
       responses: { 200: json(UserSchema, 'Updated'), ...errorResponses('FORBIDDEN', 'NOT_FOUND') },
     }),

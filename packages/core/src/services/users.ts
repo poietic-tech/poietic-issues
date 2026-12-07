@@ -128,7 +128,8 @@ export async function insertUser(
 
 /**
  * Updates a user. Admins can change anything, including the handle of a user not linked to an SSO identity; users can
- * change their own name, email and avatar.
+ * change their own name, email and avatar. Whether an agent inherits its owner's project access (ADR 0046) is changed
+ * by its owner or an admin, never by the agent itself.
  */
 export async function updateUser(
   ctx: ServiceContext,
@@ -156,8 +157,25 @@ export async function updateUser(
       const self = row.id === ctx.actor.id;
       const adminOnly =
         patch.handle !== undefined || patch.role !== undefined || patch.deactivated !== undefined;
-      if (!isAdmin(ctx) && (!self || adminOnly))
+      // Only the inheritance flag: its own rule below decides, so an agent's owner can change it.
+      const flagOnly =
+        patch.inheritsOwnerAccess !== undefined &&
+        !adminOnly &&
+        patch.name === undefined &&
+        patch.email === undefined &&
+        patch.avatarUrl === undefined;
+      if (!isAdmin(ctx) && !flagOnly && (!self || adminOnly))
         throw forbidden('You can only edit your own profile');
+      if (patch.inheritsOwnerAccess !== undefined) {
+        // ADR 0046: the owner or an admin decides, never the agent itself, so an agent can't widen its own reach.
+        const owner = row.owner_id !== null && row.owner_id === ctx.actor.id;
+        if (self || (!isAdmin(ctx) && !owner))
+          throw forbidden(
+            "Only the agent's owner or an admin can change whether it inherits its owner's access",
+          );
+        if (patch.inheritsOwnerAccess && (row.kind !== 'agent' || row.owner_id === null))
+          throw validationError("Only an agent with an owner can inherit its owner's access");
+      }
       const owner = await ownerHandle(tx, row.owner_id);
       const before = toUser(row, owner);
       const now = nowIso(ctx);
@@ -172,6 +190,9 @@ export async function updateUser(
           ...(patch.deactivated !== undefined && {
             deactivated_at: patch.deactivated ? now : null,
           }),
+          ...(patch.inheritsOwnerAccess !== undefined && {
+            inherits_owner_access: patch.inheritsOwnerAccess,
+          }),
           updated_at: now,
         })
         .where('id', '=', row.id)
@@ -185,6 +206,7 @@ export async function updateUser(
         'role',
         'avatarUrl',
         'deactivatedAt',
+        'inheritsOwnerAccess',
       ]);
       if (Object.keys(changes).length > 0)
         await recordEvent(tx, ctx, 'user.updated', { data: { user, changes } });

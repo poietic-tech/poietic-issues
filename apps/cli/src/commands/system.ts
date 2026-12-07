@@ -77,7 +77,12 @@ export function registerWhoami(parent: Command, tree: Tree): Command {
         rt.out.item(
           'user',
           signedIn(await rt.call(api.GET('/me')), tree.commandName),
-          (u) => `@${String(u.handle)} (${String(u.kind)}, ${String(u.role)})\n`,
+          (u) =>
+            `@${String(u.handle)} (${String(u.kind)}, ${String(u.role)})\n${
+              u.kind === 'agent' && u.owner
+                ? `INHERITS OWNER ACCESS ${u.inheritsOwnerAccess ? 'yes' : 'no'}\n`
+                : ''
+            }`,
         );
       }),
     );

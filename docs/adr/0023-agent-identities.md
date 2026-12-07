@@ -1,6 +1,7 @@
 # 0023. Agent identities from SSO identity tokens
 
 - **Status:** Accepted. Superseded in part by [0028](0028-sso-only-and-the-poietic-tech-module.md): `trk_` tokens are retired.
+  Superseded in part by [0046](0046-agents-can-inherit-owner-access.md): an agent can opt in to its owner's project access.
 - **Date:** 2026-10-11
 
 ## Context
@@ -31,7 +32,7 @@ token carries `kind: "agent"` and the owner's subject. Before this, each tracker
 
 - An agent is attributed to its owner in data (`User.ownerId`), and its access follows the owner's account status.
   Project access does not follow automatically: like any new member, an agent needs a role on each private project
-  (ADR 0021).
+  (ADR 0021), unless its owner or an admin opts it in to its owner's project access (ADR 0046).
 - A revoked agent token would keep working until the identity token it was exchanged for expires (ten minutes).
   With `POIETIC_ISSUES_SSO_LIVENESS_URL` set (issue #20 step 5), every identity-token request asks
   `GET /session/live` with that token, and a `{ "live": false }` answer is a 401. A live event stream opened with
