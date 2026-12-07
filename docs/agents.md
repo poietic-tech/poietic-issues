@@ -24,6 +24,17 @@ export POIETIC_TECH_FORMAT=json                      # machine output everywhere
 
 Create agents with `poietic-tech agents create` (or at auth.poietic.tech/account/agents). On its first request, the server creates the agent as a `kind: agent` member owned by you. You must have signed in to the tracker at least once, and the agent is active when your account is. Like any member, it needs a role on each private project it works in: `poietic-tech issues project members add @agent --role editor -P <KEY>`. Without a membership, a private project returns exit code 4 (not found), and a public one is read-only. See [ADR 0021](adr/0021-project-visibility-and-roles.md) and [ADR 0023](adr/0023-agent-identities.md).
 
+### Letting an agent use its owner's project access
+
+Instead of adding an agent to each project, its owner (or an admin) can opt it in to the owner's project access:
+
+```sh
+poietic-tech issues user edit @my-agent --inherit-owner-access      # as the agent's owner, not as the agent
+poietic-tech issues user edit @my-agent --no-inherit-owner-access   # take it back
+```
+
+The agent's level on each project is then the higher of its own and its owner's: the owner's memberships, the owner's group grants and public projects, and `manage` everywhere if the owner is a global admin. Only project access is inherited. The owner's admin role is not, so user management, webhooks, creating or archiving projects and permanent deletes stay refused. The agent can never change this setting itself (exit code 5), and it applies only while the owner is active. The owner's group grants come from the groups of the owner's most recent web sign-in to the tracker, so an owner who has never signed in through the web passes on memberships and admin access but no group grants. `user view` and `whoami` show `INHERITS OWNER ACCESS yes|no` for an agent, and the JSON `User` has `inheritsOwnerAccess`. See [ADR 0046](adr/0046-agents-can-inherit-owner-access.md).
+
 `poietic-tech issues whoami` shows the tracker account in effect (handle, role, kind, owner, project access). Every command, reads included, needs a login: with none (no `poietic-tech login` session, no `POIETIC_AGENT_TOKEN`), the host fails the request with exit code 3 (not logged in) before anything reaches the server, so run `whoami` first to see which account is in effect. A token that is invalid, expired or revoked is rejected outright. A revoked or expired `POIETIC_AGENT_TOKEN` is a login failure (exit 3). A `POIETIC_AGENT_TOKEN` with an interior newline is an internal error (exit 1); surrounding whitespace is trimmed.
 
 The server is `https://issues.poietic.tech` unless `POIETIC_ISSUES_SERVER` or the `server` in `.poietic-issues.json` says otherwise. It must be https on a `*.poietic.tech` host, because that is the only place the identity token may be sent.
@@ -43,7 +54,7 @@ Interactive and unattended agents use separate agents, so history shows which on
     - run: poietic-tech issues issue list -P ENG --assignee me
   ```
 
-Both agents see only the private projects they are members of.
+Both agents see only the private projects they are members of, unless their owner opts them in to the owner's project access (above).
 
 ## Learn the surface in two calls
 
