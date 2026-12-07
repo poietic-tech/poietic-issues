@@ -61,20 +61,31 @@ export async function issueInputJsonSchema(
           .select(['handle', 'kind'])
           .where('kind', '!=', 'system')
           .where('deactivated_at', 'is', null)
-          .where((eb) =>
-            eb.or([
+          .where((eb) => {
+            const writers = eb
+              .selectFrom('project_members')
+              .select('user_id')
+              .where('project_id', '=', project.id)
+              .where('role', 'in', ['editor', 'manager']);
+            return eb.or([
               eb('role', '=', 'admin'),
-              eb(
-                'id',
-                'in',
-                eb
-                  .selectFrom('project_members')
-                  .select('user_id')
-                  .where('project_id', '=', project.id)
-                  .where('role', 'in', ['editor', 'manager']),
-              ),
-            ]),
-          )
+              eb('id', 'in', writers),
+              // An agent inheriting the project access of an active admin or writer (ADR 0046).
+              eb.and([
+                eb('kind', '=', 'agent'),
+                eb('inherits_owner_access', '=', true),
+                eb(
+                  'owner_id',
+                  'in',
+                  eb
+                    .selectFrom('users as o')
+                    .select('o.id')
+                    .where('o.deactivated_at', 'is', null)
+                    .where((o) => o.or([o('o.role', '=', 'admin'), o('o.id', 'in', writers)])),
+                ),
+              ]),
+            ]);
+          })
           .orderBy('handle')
           .execute(),
     db

@@ -386,6 +386,10 @@
               "null"
             ],
             "description": "For an agent signed in through SSO, the user it acts for; null otherwise."
+          },
+          "inheritsOwnerAccess": {
+            "type": "boolean",
+            "description": "Whether this agent also gets its owner's project access (ADR 0046): on each project, the higher of its own level and its owner's. Never the owner's global admin role. Always false for humans."
           }
         },
         "required": [
@@ -399,7 +403,8 @@
           "createdAt",
           "updatedAt",
           "deactivatedAt",
-          "ownerId"
+          "ownerId",
+          "inheritsOwnerAccess"
         ]
       },
       "Problem": {
@@ -592,6 +597,10 @@
           "deactivated": {
             "type": "boolean",
             "description": "Deactivate (true) or reactivate (false) the user."
+          },
+          "inheritsOwnerAccess": {
+            "type": "boolean",
+            "description": "Let an agent also use its owner's project access (ADR 0046). Only the agent's owner or an admin can change it, never the agent itself; only agents with an owner can turn it on."
           }
         }
       },
@@ -3822,7 +3831,7 @@
           "Users"
         ],
         "summary": "Update a user",
-        "description": "Users may edit their own name, email and avatar; admins may change anything.",
+        "description": "Users may edit their own name, email and avatar; admins may change anything. An agent's owner (or an admin, never the agent itself) may set `inheritsOwnerAccess` (ADR 0046).",
         "parameters": [
           {
             "schema": {

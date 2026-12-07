@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { withWriteTx } from '@poietic-tech/issues-db';
+import { parseSessionGroups } from '../access.ts';
 import { type Actor, type ServiceContext } from '../context.ts';
 import { getUserRow } from '../refs.ts';
 import { toActor } from './users.ts';
@@ -44,16 +45,6 @@ export async function createSession(
   return { cookie, expiresAt };
 }
 
-/** The groups column is JSON written by `createSession`; anything that isn't an array of strings means none. */
-function parseGroups(raw: string): string[] {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.every((g) => typeof g === 'string') ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 /** The session's user and when the session ends, or null for an unknown, expired or deactivated one. */
 export async function authenticateSession(
   ctx: Pick<ServiceContext, 'db' | 'clock'>,
@@ -69,7 +60,7 @@ export async function authenticateSession(
   if (!row || row.deactivated_at || row.session_expires_at <= ctx.clock.now().toISOString())
     return null;
   return {
-    actor: toActor(row, parseGroups(row.session_groups)),
+    actor: toActor(row, parseSessionGroups(row.session_groups)),
     expiresAt: row.session_expires_at,
   };
 }
