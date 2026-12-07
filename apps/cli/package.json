@@ -1,6 +1,6 @@
 {
   "name": "@poietic-tech/issues",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "The poietic-tech issues module: the issue tracker at issues.poietic.tech, from the poietic-tech command line.",
   "license": "MIT",
   "type": "module",
