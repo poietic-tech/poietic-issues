@@ -37,6 +37,15 @@ const date = (v: unknown) => (typeof v === 'string' ? v.slice(0, 10) : '—');
 const names = (v: unknown) =>
   ((v as Array<{ name: string }> | undefined) ?? []).map((l) => l.name).join(', ') || '—';
 
+/**
+ * Whether an agent also gets its owner's project access (ADR 0046): `yes` or `no` for an agent with an owner, blank
+ * for anyone else. An extra column of a single user's detail (`user view`, `user edit`).
+ */
+export const INHERITS_OWNER_ACCESS: Column = [
+  'INHERITS OWNER ACCESS',
+  (r) => (r.kind === 'agent' && r.owner ? (r.inheritsOwnerAccess ? 'yes' : 'no') : ''),
+];
+
 /** The table columns of each kind of resource. */
 export const COLUMNS: Record<Exclude<Kind, 'raw'>, Column[]> = {
   issue: [

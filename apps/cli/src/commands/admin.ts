@@ -1,7 +1,7 @@
 import type { ApiClient, Schemas } from '@poietic-tech/issues-client';
 import type { Command } from 'commander';
 import { CliError, usage } from '../errors.ts';
-import type { Column } from '../output.ts';
+import { type Column, INHERITS_OWNER_ACCESS } from '../output.ts';
 import { nullable, readJsonArg } from '../tree/args.ts';
 import type { CommandRuntime, Tree } from '../tree/runtime.ts';
 import { registerMembers, registerRepo, visibilityOption } from './members.ts';
@@ -662,6 +662,8 @@ export function registerUser(parent: Command, tree: Tree): Command {
         rt.out.item(
           'user',
           await rt.call(api.GET('/users/{user}', { params: { path: { user: String(ref) } } })),
+          undefined,
+          [INHERITS_OWNER_ACCESS],
         );
       }),
     );
@@ -702,17 +704,26 @@ export function registerUser(parent: Command, tree: Tree): Command {
     .option('--role <role>', 'admin|member (admin only)')
     .option('--deactivate', 'deactivate (admin only)')
     .option('--reactivate', 'reactivate (admin only)')
+    .option(
+      '--inherit-owner-access',
+      "let an agent also use its owner's project access (its owner or an admin; never the agent itself)",
+    )
+    .option('--no-inherit-owner-access', "stop an agent using its owner's project access")
     .action(
       act(async (rt, [ref], o) => {
         const api = await rt.api();
         const body: Schemas['UpdateUserInput'] = pick(o, ['handle', 'name', 'email', 'role']);
         if (o.deactivate) body.deactivated = true;
         if (o.reactivate) body.deactivated = false;
+        if (typeof o.inheritOwnerAccess === 'boolean')
+          body.inheritsOwnerAccess = o.inheritOwnerAccess;
         rt.out.item(
           'user',
           await rt.call(
             api.PATCH('/users/{user}', { params: { path: { user: String(ref) } }, body }),
           ),
+          undefined,
+          [INHERITS_OWNER_ACCESS],
         );
       }),
     );

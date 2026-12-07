@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { createProject, LocalDiskBlobStore } from '@poietic-tech/issues-core';
+import { createProject, createUserUnchecked, LocalDiskBlobStore } from '@poietic-tech/issues-core';
 import { createTestContext, grant, type TestContext } from '@poietic-tech/issues-core/testing';
 import { latestMigrationName } from '@poietic-tech/issues-db';
 import { testDialect } from '@poietic-tech/issues-db/testing';
@@ -908,6 +908,55 @@ describe.runIf(testDialect() === 'sqlite')('local mode (real transport)', () => 
     expect(failure).toMatchObject({ code: 3 });
     expect(JSON.parse((failure as { stderr: string }).stderr).code).toBe('NOT_FOUND');
   }, 30_000);
+});
+
+describe(`agents inheriting their owner's access (${testDialect()})`, () => {
+  it("lets the owner or an admin, never the agent, turn on an agent's inheritance", async () => {
+    const helper = await createUserUnchecked(t.ctx, {
+      handle: 'helper',
+      name: 'Helper',
+      kind: 'agent',
+    });
+    await t.db.kysely
+      .updateTable('users')
+      .set({ owner_id: t.member.actor.id })
+      .where('id', '=', helper.id)
+      .execute();
+    const asActor = (actor: string) => {
+      const app = createApp({ db: t.db, auth: { mode: 'trusted', actor } });
+      const fetch: CliIO['fetch'] = (r) => Promise.resolve(app.fetch(r as Request));
+      return (args: string[]) => cli(args, { fetch });
+    };
+
+    const on = await cli(['user', 'edit', 'helper', '--inherit-owner-access']);
+    expect(on.code).toBe(0);
+    expect(on.stdout.split('\n')[0]).toMatch(/OWNER\s+ROLE\s+ID\s+INHERITS OWNER ACCESS$/);
+    expect(on.stdout).toMatch(/@member\s+member\s+usr_\S+\s+yes$/m);
+    expect((await cli(['user', 'view', 'helper'])).stdout).toMatch(/yes$/m);
+    expect((await cli(['user', 'view', 'member'])).stdout).toMatch(/usr_\S+\s+—$/m);
+
+    const agent = asActor('helper');
+    expect((await agent(['whoami'])).stdout).toBe(
+      '@helper (agent, member)\nINHERITS OWNER ACCESS yes\n',
+    );
+    const self = await agent(['user', 'edit', 'me', '--no-inherit-owner-access']);
+    expect(self.code).toBe(5);
+    expect(self.stderr).toMatch(/Only the agent's owner or an admin/);
+
+    const off = await asActor('member')([
+      'user',
+      'edit',
+      'helper',
+      '--no-inherit-owner-access',
+      '--json',
+    ]);
+    expect(off.json()).toMatchObject({ handle: 'helper', inheritsOwnerAccess: false });
+    expect((await agent(['whoami'])).stdout).toMatch(/INHERITS OWNER ACCESS no/);
+
+    const human = await cli(['user', 'edit', 'member', '--inherit-owner-access']);
+    expect(human.code).not.toBe(0);
+    expect(human.stderr).toMatch(/Only an agent with an owner/);
+  });
 });
 
 describe('the operator tool poietic-issues-admin', () => {

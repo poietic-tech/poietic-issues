@@ -2171,6 +2171,20 @@
           "description": "reactivate (admin only)",
           "required": false,
           "takesValue": false
+        },
+        {
+          "flags": "--inherit-owner-access",
+          "name": "inheritOwnerAccess",
+          "description": "let an agent also use its owner's project access (its owner or an admin; never the agent itself)",
+          "required": false,
+          "takesValue": false
+        },
+        {
+          "flags": "--no-inherit-owner-access",
+          "name": "inheritOwnerAccess",
+          "description": "stop an agent using its owner's project access",
+          "required": false,
+          "takesValue": false
         }
       ]
     },
