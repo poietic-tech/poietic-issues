@@ -1,9 +1,9 @@
 /**
  * Verifies the SSO issuer's cookie JWT with `@poietic-tech/auth` (ADR 0022).
  *
- * The package checks ES256, `iss`, `aud`, `exp` and `iat` against the issuer's JWKS and returns claims or null. Its
- * JWKS cache lives in module scope, so one process verifies for one issuer. This wrapper adds the bound the package
- * lacks: a JWKS fetch that never answers is aborted, so `POST /auth/sso` answers 503 instead of hanging.
+ * The package checks ES256, `iss`, `aud`, `exp` and `iat` against the issuer's JWKS and returns claims or null. It
+ * caches keys per JWKS URL (0.8.0), so the issuer is only what POIETIC_ISSUES_SSO_ISSUER and _JWKS_URL name. This
+ * wrapper adds the bound the package lacks: a JWKS fetch that never answers is aborted, so `POST /auth/sso` answers 503 instead of hanging.
  */
 
 import { verifyIdentityToken, type IdentityClaims } from '@poietic-tech/auth';

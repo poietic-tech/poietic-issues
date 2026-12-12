@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { ArtifactsClient } from '@poietic-tech/artifacts';
-import { agentFromEnv } from '@poietic-tech/auth';
+import { AUTH_ORIGIN, agentFromEnv, authEndpoints } from '@poietic-tech/auth';
 import { AwsClient } from 'aws4fetch';
 import { ArtifactsBlobStore, FallbackBlobStore } from './artifacts-blob-store.ts';
 
@@ -227,15 +227,33 @@ export function s3FromEnv(env: Record<string, string | undefined>, why: string):
   });
 }
 
+/** POIETIC_ISSUES_ARTIFACTS_AUTH_URL as an origin: https, or http only on loopback, so the token never goes out in clear. */
+function artifactsAuthOrigin(value: string | undefined): string {
+  try {
+    return authEndpoints(value?.trim() || AUTH_ORIGIN).origin;
+  } catch (error) {
+    throw new Error(`POIETIC_ISSUES_ARTIFACTS_AUTH_URL: ${(error as Error).message}`, {
+      cause: error,
+    });
+  }
+}
+
 export const DEFAULT_ARTIFACTS_COLLECTION = 'issues-attachments';
 
-/** The artifacts store, acting as the agent whose token is POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN. */
+/**
+ * The artifacts store, acting as the agent whose token is POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN. The agent exchanges
+ * its token at POIETIC_ISSUES_ARTIFACTS_AUTH_URL, the auth server the artifacts service trusts (auth.poietic.tech by
+ * default). That is separate from the tracker's SSO issuer, which may be another provider.
+ */
 export function artifactsFromEnv(
   env: Record<string, string | undefined>,
   why = 'POIETIC_ISSUES_BLOB_STORE=artifacts',
 ): ArtifactsBlobStore {
   const token = need(env, 'POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN', why);
-  const agent = agentFromEnv({ POIETIC_AGENT_TOKEN: token })!;
+  const agent = agentFromEnv(
+    { POIETIC_AGENT_TOKEN: token },
+    { baseUrl: artifactsAuthOrigin(env.POIETIC_ISSUES_ARTIFACTS_AUTH_URL) },
+  )!;
   const client = new ArtifactsClient({
     fetch: (input, init) => agent.fetch(input, init),
     ...(env.POIETIC_ISSUES_ARTIFACTS_ORIGIN && { origin: env.POIETIC_ISSUES_ARTIFACTS_ORIGIN }),

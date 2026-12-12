@@ -1,6 +1,10 @@
+import { AUTH_ORIGIN, authEndpoints } from '@poietic-tech/auth';
+
 /** The sync's settings, read from the environment. */
 export interface Config {
   agentToken: string;
+  /** The auth server the agent token is exchanged at. */
+  authUrl: string;
   githubToken: string;
   trackerUrl: string;
   bridgeUrl: string;
@@ -37,10 +41,20 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
+/** POIETIC_AUTH_URL as an origin, or auth.poietic.tech when unset. */
+function authOrigin(value: string | undefined): string {
+  try {
+    return authEndpoints(value?.trim() || AUTH_ORIGIN).origin;
+  } catch (error) {
+    throw new Error(`POIETIC_AUTH_URL: ${(error as Error).message}`, { cause: error });
+  }
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const terminals = list(env.SYNC_TERMINALS);
   return {
     agentToken: required(env, 'POIETIC_AGENT_TOKEN'),
+    authUrl: authOrigin(env.POIETIC_AUTH_URL),
     githubToken: required(env, 'GITHUB_TOKEN'),
     trackerUrl: env.POIETIC_ISSUES_SERVER || 'https://issues.poietic.tech',
     bridgeUrl: env.POIETIC_BRIDGE_URL || 'https://bridge.poietic.tech',

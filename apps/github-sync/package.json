@@ -10,7 +10,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@poietic-tech/auth": "^0.4.2",
+    "@poietic-tech/auth": "^0.8.0",
     "@poietic-tech/bridge": "^0.1.0",
     "@poietic-tech/issues-client": "workspace:*"
   },
