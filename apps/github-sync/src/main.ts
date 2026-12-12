@@ -14,7 +14,10 @@ const log = jsonLogger();
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const agent = agentFromEnv({ POIETIC_AGENT_TOKEN: config.agentToken });
+  const agent = agentFromEnv(
+    { POIETIC_AGENT_TOKEN: config.agentToken },
+    { baseUrl: config.authUrl },
+  );
   if (!agent) throw new Error('POIETIC_AGENT_TOKEN is not set.');
 
   const tracker = new Tracker(

@@ -81,8 +81,8 @@ importers:
   apps/github-sync:
     dependencies:
       '@poietic-tech/auth':
-        specifier: ^0.4.2
-        version: 0.4.2
+        specifier: ^0.8.0
+        version: 0.8.0
       '@poietic-tech/bridge':
         specifier: ^0.1.0
         version: 0.1.0(@poietic-tech/cli@0.2.1)
@@ -112,8 +112,8 @@ importers:
         specifier: ^1.6.3
         version: 1.6.3(hono@4.13.9)(zod@4.6.5)
       '@poietic-tech/auth':
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.8.0
+        version: 0.8.0
       '@poietic-tech/issues-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -275,8 +275,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
       '@poietic-tech/auth':
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.8.0
+        version: 0.8.0
       '@poietic-tech/issues-db':
         specifier: workspace:*
         version: link:../db
@@ -893,12 +893,12 @@ packages:
       '@poietic-tech/cli':
         optional: true
 
-  '@poietic-tech/auth@0.4.2':
-    resolution: {integrity: sha512-C+ZkKaI4O/FDBCbNADvyGNVOVsX9kwKkb1yjZ6tSEshg8yNz4A8QtO0sE4Y/vM3pMFp46kHUWCTX/oAGjumxBw==}
-    engines: {node: '>=20'}
-
   '@poietic-tech/auth@0.5.0':
     resolution: {integrity: sha512-TapD4i8j7zx4GDhZcL1nez4yhnCkQn4+UtlLIZmDhZqeyyeAZJwjq+U7h/BZHAcLVzyuBQBZJXMOUGDv8p6HXQ==}
+    engines: {node: '>=20'}
+
+  '@poietic-tech/auth@0.8.0':
+    resolution: {integrity: sha512-H6LR1QEn005xKgXhXqC/VWmxQcnvLYzu/+p2sUNp4IuQa+3rBtqwUt8yFoWbl/e3yCkG0wEe5615zgSDuJ6M8w==}
     engines: {node: '>=20'}
 
   '@poietic-tech/bridge@0.1.0':
@@ -3580,9 +3580,9 @@ snapshots:
 
   '@poietic-tech/artifacts@0.4.0': {}
 
-  '@poietic-tech/auth@0.4.2': {}
-
   '@poietic-tech/auth@0.5.0': {}
+
+  '@poietic-tech/auth@0.8.0': {}
 
   '@poietic-tech/bridge@0.1.0(@poietic-tech/cli@0.2.1)':
     optionalDependencies:

@@ -41,6 +41,7 @@ POIETIC_AGENT_TOKEN=pat_… GITHUB_TOKEN=github_pat_… SYNC_STATE_FILE=./sync.d
 | Variable                   | Default                          | Meaning                                                          |
 | -------------------------- | -------------------------------- | ---------------------------------------------------------------- |
 | `POIETIC_AGENT_TOKEN`      | (required)                       | The `github-sync` agent's token from auth.poietic.tech           |
+| `POIETIC_AUTH_URL`         | `https://auth.poietic.tech`      | The auth server the agent token is exchanged at                  |
 | `GITHUB_TOKEN`             | (required)                       | Fine-grained token: Issues read/write on the synced repositories |
 | `POIETIC_ISSUES_SERVER`    | `https://issues.poietic.tech`    | The tracker                                                      |
 | `POIETIC_BRIDGE_URL`       | `https://bridge.poietic.tech`    | The bridge                                                       |

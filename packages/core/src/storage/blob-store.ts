@@ -229,13 +229,21 @@ export function s3FromEnv(env: Record<string, string | undefined>, why: string):
 
 export const DEFAULT_ARTIFACTS_COLLECTION = 'issues-attachments';
 
-/** The artifacts store, acting as the agent whose token is POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN. */
+/**
+ * The artifacts store, acting as the agent whose token is POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN. The agent exchanges
+ * its token at the SSO issuer's origin (POIETIC_ISSUES_SSO_ISSUER), the auth server the tracker trusts, and at
+ * auth.poietic.tech when no issuer is set.
+ */
 export function artifactsFromEnv(
   env: Record<string, string | undefined>,
   why = 'POIETIC_ISSUES_BLOB_STORE=artifacts',
 ): ArtifactsBlobStore {
   const token = need(env, 'POIETIC_ISSUES_ARTIFACTS_AGENT_TOKEN', why);
-  const agent = agentFromEnv({ POIETIC_AGENT_TOKEN: token })!;
+  const issuer = env.POIETIC_ISSUES_SSO_ISSUER;
+  const agent = agentFromEnv(
+    { POIETIC_AGENT_TOKEN: token },
+    issuer ? { baseUrl: new URL(issuer).origin } : {},
+  )!;
   const client = new ArtifactsClient({
     fetch: (input, init) => agent.fetch(input, init),
     ...(env.POIETIC_ISSUES_ARTIFACTS_ORIGIN && { origin: env.POIETIC_ISSUES_ARTIFACTS_ORIGIN }),
