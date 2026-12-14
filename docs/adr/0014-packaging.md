@@ -11,7 +11,7 @@ Inside the monorepo, packages export TypeScript source and Node runs it directly
 
 - **Bundling.** `pnpm build` bundles `apps/server/src/main.ts` and the CLI with **tsdown** into `dist/server.mjs` and `dist/tracker.mjs`. Every workspace package and pure-JS dependency is inlined. Only native or optional modules stay external (`better-sqlite3`, `pg-native`).
 - **Image.** The Docker image runs one process: API, SPA and webhook worker. There are no separate worker images; any replica can deliver webhooks (ADR 0013). The CLI is included for admin tasks.
-- **Logging.** Logs use **pino**: JSON in production, and a small built-in pretty printer for terminals (no `pino-pretty` dependency). Embedded apps (tests, CLI local mode) use a silent logger by default.
+- **Logging.** Logs use **pino**: JSON in production, and a small built-in pretty printer for terminals (no `pino-pretty` dependency). Embedded apps (tests, CLI local mode) use a silent logger by default. _(Since replaced by `@poietic-tech/log`, the logger shared by every Poietic service, which keeps the JSON and pretty formats and the silent default.)_
 - **Health probes.** `/healthz` is liveness. `/readyz` checks the database and fails during shutdown.
 - **Shutdown.** Graceful shutdown ends SSE streams with a `shutdown` event (clients reconnect with `Last-Event-ID`) and drains requests up to a timeout. It then stops the webhook worker and tailer and closes the database.
 - **Example stack.** The compose file uses **SeaweedFS** as its S3-compatible store, because the MinIO images are no longer published on Docker Hub. Any S3 service works.

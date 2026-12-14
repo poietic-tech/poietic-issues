@@ -27,7 +27,7 @@ export function retryOnUnknownHandle<H extends Handler>(handler: H, directory: S
         logger,
       );
       if (!refreshed) throw error;
-      logger.debug({ handle: unknownHandleOf(error) }, 'Unknown handle: refreshed users, retrying');
+      logger.debug('Unknown handle: refreshed users, retrying', { handle: unknownHandleOf(error) });
       return handler(c, next);
     }
   };

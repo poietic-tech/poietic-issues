@@ -26,10 +26,9 @@ import { testDialect } from '@poietic-tech/issues-db/testing';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Writable } from 'node:stream';
-import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
+import { createLogger } from './logger.ts';
 import { testSso } from './testing.ts';
 
 let t: TestContext;
@@ -507,13 +506,6 @@ describe(`SSE /events/stream (${testDialect()})`, () => {
 
   it('logs a failed access read with the request id before closing', async () => {
     const lines: Record<string, unknown>[] = [];
-    const sink = new Writable({
-      write(chunk: Buffer, _enc, done) {
-        for (const line of chunk.toString().split('\n'))
-          if (line) lines.push(JSON.parse(line) as Record<string, unknown>);
-        done();
-      },
-    });
     const broken = new Proxy(t.db, {
       get(target, prop, receiver) {
         if (prop === 'kysely') throw new Error('database unavailable');
@@ -524,18 +516,22 @@ describe(`SSE /events/stream (${testDialect()})`, () => {
     const logged = createApp({
       db: broken,
       tailer: manual,
-      logger: pino({ level: 'error' }, sink),
+      logger: createLogger({
+        level: 'error',
+        sink: (_level, line) => void lines.push(JSON.parse(line) as Record<string, unknown>),
+      }),
     });
     const res = await logged.request('http://t/api/v1/events/stream', {
       headers: { 'x-request-id': 'req-stream-1' },
     });
     const reader = res.body!.getReader();
     while (!(await reader.read()).done);
-    const errors = lines.filter((l) => l.level === 50);
+    const errors = lines.filter((l) => l.level === 'error');
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatchObject({
-      requestId: 'req-stream-1',
-      err: { message: 'database unavailable' },
+      service: 'issues',
+      request_id: 'req-stream-1',
+      error_message: 'database unavailable',
     });
   });
 

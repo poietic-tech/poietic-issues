@@ -1,5 +1,6 @@
 import { applyLegacyEnv, legacyEnvWarning } from '@poietic-tech/issues-core';
 import { loadConfig } from './config.ts';
+import { errFields } from './logger.ts';
 import { startServer } from './server.ts';
 
 const legacyWarning = legacyEnvWarning(applyLegacyEnv(process.env));
@@ -19,11 +20,11 @@ const server = await startServer(config).catch((error: unknown) => {
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
-    server.logger.info({ signal }, 'signal received');
+    server.logger.info('signal received', { signal });
     server.close().then(
       () => process.exit(0),
       (error: unknown) => {
-        server.logger.error({ err: error }, 'shutdown failed');
+        server.logger.error('shutdown failed', errFields(error));
         process.exit(1);
       },
     );

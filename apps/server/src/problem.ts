@@ -7,6 +7,7 @@ import {
 } from '@poietic-tech/issues-schema';
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { errFields, type Logger } from './logger.ts';
 import type { ZodError } from 'zod';
 
 export function problemBody(
@@ -67,8 +68,8 @@ export function problemFromError(c: Context, error: unknown): Response {
   const status = (error as { status?: number }).status;
   if (status === 413) return problem(c, 'PAYLOAD_TOO_LARGE', 'Request body too large');
   if (error instanceof SyntaxError) return problem(c, 'VALIDATION_FAILED', 'Malformed JSON body');
-  const log = c.get('logger') as { error: (o: object, m: string) => void } | undefined;
-  if (log) log.error({ err: error }, 'unhandled error');
+  const log = c.get('logger') as Logger | undefined;
+  if (log) log.error('unhandled error', errFields(error));
   else console.error(`[${c.get('requestId') ?? '-'}] unhandled error`, error);
   return problem(c, 'INTERNAL', 'An unexpected error occurred');
 }

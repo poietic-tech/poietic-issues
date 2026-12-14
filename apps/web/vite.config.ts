@@ -11,7 +11,6 @@ const shim = (file: string) => fileURLToPath(new URL(`./src/demo/shims/${file}`,
 const demoAliases = [
   { find: /^node:crypto$/, replacement: shim('node-crypto.ts') },
   { find: 'better-sqlite3', replacement: shim('better-sqlite3.ts') },
-  { find: /^pino$/, replacement: shim('pino.ts') },
   {
     find: /^(node:(fs|fs\/promises|path|os|url|util|http|https|dns|net|stream)|pg|@hono\/node-server(\/serve-static)?)$/,
     replacement: shim('node-stubs.ts'),

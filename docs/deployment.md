@@ -116,7 +116,7 @@ All settings are environment variables, validated at startup. An invalid value s
 - **Health probes:**
   - `GET /healthz` is liveness (the process is serving).
   - `GET /readyz` is readiness: it checks the database, and returns `503` once shutdown has begun.
-- **Logs** are JSON lines on stdout in production. There is one `request` entry per API call, with `reqId`, `method`, `path`, `status`, `ms` and `actor`. `reqId` matches the `X-Request-Id` response header and the `requestId` in problem responses.
+- **Logs** are JSON lines in production, in the shared Poietic shape from `@poietic-tech/log` (`ts`, `level`, `service: "issues"`, `msg`); info and debug go to stdout, warnings and errors to stderr. There is one `request` entry per API call, with `request_id`, `method`, `path`, `status`, `duration_ms`, `trace_id` and `span_id` (continuing a caller's `traceparent`), and `actor_id`/`actor_kind` when someone is signed in. `request_id` matches the `X-Request-Id` response header and the `requestId` in problem responses. Errors carry `error_name`, `error_message` and `error_stack`.
 - **Shutdown.** On `SIGTERM`/`SIGINT` the server:
   1. stops accepting connections and fails readiness;
   2. ends live event streams with a `shutdown` event, so browsers reconnect elsewhere and resume with `Last-Event-ID`;

@@ -89,7 +89,7 @@ How it differs from the normal build ([ADR 0015](adr/0015-browser-demo.md)):
 - **Routing.** It uses SvelteKit's hash router (`index.html#/p/ENG`), because a static host may serve the page from any path. Internal links therefore go through `$lib/nav.ts` everywhere.
 - **Startup.** `src/hooks.client.ts` boots `src/demo/` before the app starts.
 - **Requests.** The demo layer answers `fetch` and `EventSource` calls to `/api` with `createApp(…)`. Each signed-in user gets the app's trusted mode, because pages can't set cookies on in-page requests.
-- **Node-only modules.** `node:crypto`, `better-sqlite3`, `pg`, `pino` and the rest are aliased to small browser stand-ins in `src/demo/shims/` (see `vite.config.ts`).
+- **Node-only modules.** `node:crypto`, `better-sqlite3`, `pg` and the rest are aliased to small browser stand-ins in `src/demo/shims/` (see `vite.config.ts`).
 - **Storage.** Data is saved to the viewer's `localStorage` after writes and when the page is hidden. The badge's **Reset data** button starts over.
 - **What's missing.** Webhooks are delivered to a pretend receiver that always answers 200. Attachments live in memory and in the saved snapshot.
 
