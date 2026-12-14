@@ -20,7 +20,7 @@ import {
 import { createApp } from './app.ts';
 import { ssoOptionsFromConfig, type ServerConfig } from './config.ts';
 import type { AppExtension } from './env.ts';
-import { createLogger, type Logger } from './logger.ts';
+import { createLogger, errFields, type Logger } from './logger.ts';
 
 export interface RunningServer {
   url: string;
@@ -39,7 +39,7 @@ export async function prepareDatabase(
 ) {
   if (config.POIETIC_ISSUES_AUTO_MIGRATE) {
     const applied = await migrateToLatest(db);
-    if (applied.length) logger.info({ migrations: applied }, 'applied migrations');
+    if (applied.length) logger.info('applied migrations', { migrations: applied });
   } else {
     const status = await migrationStatus(db);
     if (!status.upToDate)
@@ -84,7 +84,7 @@ export async function startServer(
   const runner = config.POIETIC_ISSUES_WEBHOOKS
     ? new WebhookRunner(db, {
         policy: webhooks,
-        onError: (error) => logger.error({ err: error }, 'webhook runner failed'),
+        onError: (error) => logger.error('webhook runner failed', errFields(error)),
       })
     : undefined;
   runner?.start(tailer);
@@ -114,16 +114,13 @@ export async function startServer(
       { fetch: app.fetch, hostname: config.POIETIC_ISSUES_HOST, port: config.POIETIC_ISSUES_PORT },
       (info) => {
         const url = `http://${info.address.includes(':') ? `[${info.address}]` : info.address}:${info.port}`;
-        logger.info(
-          {
-            url,
-            dialect: db.dialect,
-            auth: config.POIETIC_ISSUES_AUTH_MODE,
-            webhooks: Boolean(runner),
-            web: Boolean(config.POIETIC_ISSUES_WEB_DIR),
-          },
-          'tracker listening',
-        );
+        logger.info('tracker listening', {
+          url,
+          dialect: db.dialect,
+          auth: config.POIETIC_ISSUES_AUTH_MODE,
+          webhooks: Boolean(runner),
+          web: Boolean(config.POIETIC_ISSUES_WEB_DIR),
+        });
         let closing: Promise<void> | undefined;
         const http = server as unknown as {
           close(cb: () => void): void;

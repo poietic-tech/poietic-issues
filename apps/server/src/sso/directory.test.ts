@@ -1,7 +1,7 @@
 import { createTestContext, type TestContext } from '@poietic-tech/issues-core/testing';
 import { SYSTEM_ACTOR, withActor } from '@poietic-tech/issues-core';
 import { testDialect } from '@poietic-tech/issues-db/testing';
-import { pino } from 'pino';
+import { createLogger } from '../logger.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSsoDirectory } from './directory.ts';
 
@@ -47,7 +47,10 @@ function clock(start: number) {
 
 const logLines = () => {
   const lines: string[] = [];
-  return { lines, logger: pino({ level: 'info' }, { write: (l: string) => void lines.push(l) }) };
+  return {
+    lines,
+    logger: createLogger({ level: 'info', sink: (_level, l) => void lines.push(l) }),
+  };
 };
 
 describe(`createSsoDirectory (${testDialect()})`, () => {

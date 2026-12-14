@@ -24,6 +24,7 @@ import {
   type TrackerApp,
 } from '../env.ts';
 import { errorResponses, json, jsonBody, noContent } from './common.ts';
+import { errFields } from '../logger.ts';
 
 const tags = ['Auth'];
 
@@ -196,7 +197,7 @@ export function registerAuthRoutes(app: TrackerApp, deps: ResolvedDeps) {
         try {
           claims = await sso.verifier.verify(token);
         } catch (error) {
-          c.get('logger').warn({ err: error }, 'SSO token verification failed');
+          c.get('logger').warn('SSO token verification failed', errFields(error));
           throw new DomainError('UNAVAILABLE', `Could not reach ${sso.name} to verify the sign-in`);
         }
       }

@@ -15,7 +15,8 @@ import { authenticate, changeReason, requestId, requireActor } from './middlewar
 import { cors } from './middleware/cors.ts';
 import { idempotency } from './middleware/idempotency.ts';
 import { retryOnUnknownHandle } from './middleware/unknown-handle.ts';
-import { silentLogger } from './logger.ts';
+import { childSpan, parseTraceparent, traceFields } from '@poietic-tech/log';
+import { errFields, silentLogger } from './logger.ts';
 import { sql } from '@poietic-tech/issues-db';
 import { problem, problemFromError } from './problem.ts';
 import { registerAttachmentRoutes } from './routes/attachments.ts';
@@ -145,21 +146,23 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
   // Access log (health probes and static assets only at debug level).
   root.use('*', async (c, next) => {
     const started = performance.now();
-    const log = logger.child({ reqId: c.get('requestId') });
+    // A trace id that continues the caller's `traceparent`, so a request can be followed across services.
+    const span = childSpan(parseTraceparent(c.req.header('traceparent')));
+    const log = logger.child({ request_id: c.get('requestId'), ...traceFields(span) });
     c.set('logger', log);
     await next();
     const path = c.req.path;
     const quiet = path === '/healthz' || path === '/readyz' || !path.startsWith('/api/');
-    log[quiet ? 'debug' : 'info'](
-      {
-        method: c.req.method,
-        path,
-        status: c.res.status,
-        ms: Math.round(performance.now() - started),
-        actor: c.var.actor?.handle,
-      },
-      'request',
-    );
+    const actor = c.var.actor;
+    log[quiet ? 'debug' : 'info']('request', {
+      method: c.req.method,
+      path,
+      status: c.res.status,
+      duration_ms: Math.round(performance.now() - started),
+      ...(actor && actor.kind !== 'anonymous'
+        ? { actor_id: actor.id, actor_kind: actor.kind === 'system' ? 'service' : actor.kind }
+        : {}),
+    });
   });
   // Liveness: the process is serving. Readiness: it can reach the database and is not shutting down.
   root.get('/healthz', (c) => c.json({ ok: true }));
@@ -169,7 +172,7 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
       await sql`select 1`.execute(resolved.getDb().kysely);
       return c.json({ ok: true });
     } catch (error) {
-      c.get('logger').warn({ err: error }, 'readiness check failed');
+      c.get('logger').warn('readiness check failed', errFields(error));
       return c.json({ ok: false, reason: 'database unavailable' }, 503);
     }
   });

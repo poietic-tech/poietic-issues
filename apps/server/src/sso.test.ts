@@ -1,6 +1,6 @@
 import { createTestContext, type TestContext } from '@poietic-tech/issues-core/testing';
 import { testDialect } from '@poietic-tech/issues-db/testing';
-import { pino } from 'pino';
+import { createLogger } from './logger.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import type { SsoOptions } from './env.ts';
@@ -268,7 +268,7 @@ describe(`SSO sign-in (${testDialect()})`, () => {
 
   it('logs a warning when the verifier fails', async () => {
     const lines: string[] = [];
-    const logger = pino({ level: 'warn' }, { write: (l: string) => void lines.push(l) });
+    const logger = createLogger({ level: 'warn', sink: (_level, l) => void lines.push(l) });
     const app = createApp({ db: t.db, auth: { mode: 'standard', sso: sso() }, logger });
     await post(app, 'down');
     expect(lines.join('')).toContain('JWKS unavailable');
@@ -447,7 +447,7 @@ describe(`SSO sign-in (${testDialect()})`, () => {
 
       it('fails closed with 503 when the issuer cannot be asked, and logs it', async () => {
         const lines: string[] = [];
-        const logger = pino({ level: 'warn' }, { write: (l: string) => void lines.push(l) });
+        const logger = createLogger({ level: 'warn', sink: (_level, l) => void lines.push(l) });
         const { liveness } = live();
         const app = createApp({
           db: t.db,

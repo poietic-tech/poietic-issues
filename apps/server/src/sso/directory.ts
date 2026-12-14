@@ -19,7 +19,7 @@ import {
   type ServiceContext,
 } from '@poietic-tech/issues-core';
 import { z } from 'zod';
-import type { Logger } from '../logger.ts';
+import { errFields, type Logger } from '../logger.ts';
 
 const DirectoryUserSchema = z.object({
   id: z.string().min(1),
@@ -92,14 +92,14 @@ export function createSsoDirectory(opts: {
         memberGroup: opts.memberGroup,
       });
       if (created.length || updated.length)
-        logger.info(
-          { created: created.length, updated: updated.length },
-          'Refreshed users from the SSO directory',
-        );
+        logger.info('Refreshed users from the SSO directory', {
+          created: created.length,
+          updated: updated.length,
+        });
       nextAt = started + ttlMs;
       return true;
     } catch (error) {
-      logger.warn({ err: error }, 'SSO directory refresh failed; serving local users');
+      logger.warn('SSO directory refresh failed; serving local users', errFields(error));
       nextAt = started + retryMs;
       return false;
     }

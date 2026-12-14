@@ -19,7 +19,7 @@ import {
   SESSION_COOKIE,
   type SsoOptions,
 } from '../env.ts';
-import type { Logger } from '../logger.ts';
+import { errFields, type Logger } from '../logger.ts';
 import { problem } from '../problem.ts';
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -166,7 +166,7 @@ async function identityActor(
   try {
     claims = await sso.verifier.verify(token);
   } catch (error) {
-    logger.warn({ err: error }, 'SSO identity token verification failed');
+    logger.warn('SSO identity token verification failed', errFields(error));
     throw new DomainError('UNAVAILABLE', `Could not reach ${sso.name} to verify the token`);
   }
   if (!claims) return null;
@@ -208,7 +208,7 @@ export async function sessionIsLive(
   try {
     return await sso.liveness!.isLive(token, now);
   } catch (error) {
-    logger.warn({ err: error }, 'SSO session liveness check failed');
+    logger.warn('SSO session liveness check failed', errFields(error));
     throw new DomainError('UNAVAILABLE', `Could not reach ${sso.name} to check the session`);
   }
 }

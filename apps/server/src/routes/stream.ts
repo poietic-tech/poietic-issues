@@ -12,7 +12,7 @@ import {
 import type { TrackerEvent } from '@poietic-tech/issues-schema';
 import { streamSSE } from 'hono/streaming';
 import type { ResolvedDeps, TrackerApp } from '../env.ts';
-import { silentLogger } from '../logger.ts';
+import { errFields, silentLogger } from '../logger.ts';
 import { problem } from '../problem.ts';
 
 const HEARTBEAT_MS = 15_000;
@@ -270,10 +270,10 @@ export function registerStreamRoute(
           await stream.writeSSE({ event: 'shutdown', data: '{}', retry: 1000 });
         }
       } catch (error) {
-        (deps.logger ?? silentLogger).error(
-          { err: error, requestId: ctx.requestId },
-          'live event stream failed; closing it',
-        );
+        (deps.logger ?? silentLogger).error('live event stream failed; closing it', {
+          ...errFields(error),
+          request_id: ctx.requestId,
+        });
       } finally {
         deps.shutdownSignal?.removeEventListener('abort', onShutdown);
         unsubscribe();
