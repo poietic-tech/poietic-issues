@@ -89,6 +89,9 @@ importers:
       '@poietic-tech/issues-client':
         specifier: workspace:*
         version: link:../../packages/client
+      '@poietic-tech/log':
+        specifier: ^0.1.0
+        version: 0.1.0
     devDependencies:
       '@poietic-tech/issues-core':
         specifier: workspace:*
