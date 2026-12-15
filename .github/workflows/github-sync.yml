@@ -50,7 +50,6 @@ jobs:
       - name: Build the image
         run: docker build --platform linux/amd64 -f apps/github-sync/Dockerfile -t github-sync-check .
 
-  # Build and deploy are one job, so a rerun can't deploy an image from an older run.
   deploy:
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -70,10 +69,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # What main holds now, not the commit that started this run: a rerun of an old run, or one that was
-          # overtaken, must not bring it back.
-          ref: main
+          fetch-depth: 0 # main as it is now, for the next step
           persist-credentials: false
+      # This job deploys the commit that `check` tested. If main has moved on in a way that matters here, a rerun
+      # of an old run, or one that was overtaken, must not bring the old version back.
+      - name: Refuse to deploy an old version
+        run: |
+          set -euo pipefail
+          # The same paths as `paths` above.
+          git diff --quiet HEAD origin/main -- apps/github-sync packages/client packages/schema \
+            deploy/k3s/github-sync.yaml deploy/k3s/cluster-ca.crt package.json pnpm-lock.yaml pnpm-workspace.yaml \
+            tsconfig.base.json .dockerignore .github/workflows/github-sync.yml ||
+            { echo "::error::main has a newer version, which its own run deploys. Nothing was deployed."; exit 1; }
       - name: Install kubectl
         env:
           VERSION: v1.36.2

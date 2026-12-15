@@ -14,8 +14,8 @@ Merging a change to the sync, a package it bundles or its manifest deploys it
 3. checks that the cluster can pull it, logs `kubectl diff`, applies `github-sync.yaml` with the image's exact
    digest, and waits for the rollout.
 
-Every run deploys what `main` holds at that moment, so rerunning an old one does not roll back. To deploy again
-without a change, run the workflow by hand on `main`. Pull requests build the image and check the manifest only.
+A run deploys the commit it tested. If the sync has changed on `main` since, the run stops instead of rolling back.
+To deploy again without a change, run the workflow by hand on `main`. Pull requests build the image and check the manifest only.
 
 The job stores no credential. GitHub gives it a short-lived identity token, and the cluster lets this repository
 deploy to this one namespace. That access and the namespace are in poietic-dot-tech (`deploy/k3s/cluster/`), where
