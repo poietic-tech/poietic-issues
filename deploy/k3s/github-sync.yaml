@@ -1,15 +1,8 @@
 # The GitHub ↔ Poietic Issues sync on the local K3s cluster (see README.md). One replica only: the sync's state
 # (links, snapshots, the tracker cursor) is a SQLite file on its volume, and two writers would race.
-# The image tag is set by deploy.sh; the Secret `github-sync-runtime` is created out of band by set-secret.sh.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: poietic-issues-sync
-  annotations:
-    poietic.tech/identity-name: github-sync
-  labels:
-    pod-security.kubernetes.io/enforce: restricted
----
+# CI deploys it (.github/workflows/github-sync.yml) and puts the image it just built in place of the zero digest.
+# The namespace is in poietic-dot-tech's deploy/k3s/cluster/github-sync.yaml; the Secret `github-sync-runtime` is
+# created out of band by set-secret.sh.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -45,8 +38,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sync
-          image: localhost/poietic-issues-github-sync:unset
-          imagePullPolicy: Never
+          image: ghcr.io/poietic-tech/poietic-issues-github-sync@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
           env:
             - name: SYNC_STATE_FILE
               value: /data/sync.db

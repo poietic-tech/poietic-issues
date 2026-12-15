@@ -17,6 +17,8 @@ which records `poietic.github.url` on the issues it creates.
   calls no `packages/core` code; it acts as its own auth.poietic.tech agent (`github-sync`), which must be a tracker
   admin (it creates projects) and a member of `bridge-admins` (terminal readers cannot be changed after creation).
   It runs on the local K3s cluster (`deploy/k3s/`), not in the issues.poietic.tech container, which sleeps when idle.
+  - _Amended 2026-12-15._ CI deploys it on a change to `main`, from a public image on GHCR, using the job's GitHub
+    identity token. No cluster or registry credential is stored. See [deploy/k3s](../../deploy/k3s/README.md).
 - **GitHub → tracker** reads `github.issues.*` and `github.issue_comment.*` from every `github` terminal it can see,
   through one subscription per terminal (`issues-sync`). Each event is handled against the issue as GitHub has it
   now (a REST read), so late or out-of-order deliveries never roll anything back.

@@ -4,6 +4,34 @@ The [GitHub sync](../../apps/github-sync/README.md) runs on the local K3s cluste
 in the namespace `poietic-issues-sync`: one StatefulSet replica, a 1 Gi `local-path` volume for its SQLite state,
 a non-root read-only container, and network policy that allows only DNS and public HTTPS out.
 
+## Deploying
+
+Merging a change to the sync, a package it bundles or its manifest deploys it
+(`.github/workflows/github-sync.yml`). The job:
+
+1. runs the sync's typecheck and tests;
+2. builds the image and pushes it to `ghcr.io/poietic-tech/poietic-issues-github-sync`, tagged with the commit;
+3. checks that the cluster can pull it, logs `kubectl diff`, applies `github-sync.yaml` with the image's exact
+   digest, and waits for the rollout.
+
+Every run deploys what `main` holds at that moment, so rerunning an old one does not roll back. To deploy again
+without a change, run the workflow by hand on `main`. Pull requests build the image and check the manifest only.
+
+The job stores no credential. GitHub gives it a short-lived identity token, and the cluster lets this repository
+deploy to this one namespace. That access and the namespace are in poietic-dot-tech (`deploy/k3s/cluster/`), where
+an administrator applies them. `cluster-ca.crt` is the cluster's public CA certificate, not a secret. It expires in
+August 2036.
+
+This repository is public, so the job's log is too: it shows pod status and events, never the sync's own log.
+
+**A failed rollout** leaves the sync stopped, and Kubernetes does not replace a StatefulSet pod that never became
+ready, even after a fix is deployed. Deploy the fix (or go back to the previous version), then delete the pod:
+
+```sh
+ssh papa sudo k3s kubectl -n poietic-issues-sync rollout undo statefulset/github-sync   # only to go back
+ssh papa sudo k3s kubectl -n poietic-issues-sync delete pod github-sync-0
+```
+
 ## First deployment
 
 1. Set up the identity and the GitHub token ([apps/github-sync/README.md](../../apps/github-sync/README.md#identity-and-access)).
@@ -15,13 +43,13 @@ a non-root read-only container, and network policy that allows only DNS and publ
    deploy/k3s/set-secret.sh
    ```
 
-3. Build, import and roll out (from a clean tree; the image is tagged with the commit):
+   The namespace must exist first: install poietic-dot-tech's `deploy/k3s/cluster/`.
 
-   ```sh
-   deploy/k3s/deploy.sh
-   ```
+3. Run the workflow on `main`. The first run pushes the image as a private package and stops before touching the
+   cluster. Make the package public once (organization → Packages → `poietic-issues-github-sync` → Package settings
+   → Change visibility), then rerun it. The image holds only this repository's public code.
 
-Every later deployment is step 3 again. To rotate a token, update it in Infisical, run `set-secret.sh`, then
+To rotate a token, update it in Infisical, run `set-secret.sh`, then
 `ssh papa sudo k3s kubectl -n poietic-issues-sync rollout restart statefulset/github-sync`.
 
 ## Operating

@@ -21,8 +21,7 @@ github_token="$(secret GITHUB_API_KEY)"
 [ -n "$agent_token" ] && [ -n "$github_token" ] || { echo 'Both tokens must be set in Infisical.' >&2; exit 1; }
 
 printf 'POIETIC_AGENT_TOKEN=%s\nGITHUB_TOKEN=%s\n' "$agent_token" "$github_token" |
-  ssh "$host" 'sudo k3s kubectl create namespace poietic-issues-sync --dry-run=client -o yaml | sudo k3s kubectl apply -f - >/dev/null &&
-    sudo k3s kubectl -n poietic-issues-sync create secret generic github-sync-runtime --from-env-file=/dev/stdin \
+  ssh "$host" 'sudo k3s kubectl -n poietic-issues-sync create secret generic github-sync-runtime --from-env-file=/dev/stdin \
       --dry-run=client -o yaml | sudo k3s kubectl apply -f -'
 echo 'Secret poietic-issues-sync/github-sync-runtime is set. A running pod picks it up on restart:'
 echo "  ssh $host sudo k3s kubectl -n poietic-issues-sync rollout restart statefulset/github-sync"
