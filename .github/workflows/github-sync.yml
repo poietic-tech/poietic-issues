@@ -26,6 +26,12 @@ on:
 permissions:
   contents: read
 
+# Whole runs queue, not just their deploy jobs, so on main they deploy in the
+# order they were merged. A deploy is never stopped half way.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     # Pull requests from forks run on GitHub-hosted runners, as in ci.yml.
@@ -60,10 +66,6 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    # One at a time, and never stopped half way.
-    concurrency:
-      group: deploy-github-sync
-      cancel-in-progress: false
     env:
       IMAGE: ghcr.io/poietic-tech/poietic-issues-github-sync
     steps:
