@@ -36,6 +36,9 @@ ssh papa sudo k3s kubectl -n poietic-issues-sync rollout undo statefulset/github
 ssh papa sudo k3s kubectl -n poietic-issues-sync delete pod github-sync-0
 ```
 
+K3s removes unused images when the disk fills up. If the pod then reports `ErrImageNeverPull`, check out the commit
+in the image tag and run `deploy.sh` from there: it builds and imports that version again.
+
 ## Operating
 
 ```sh
