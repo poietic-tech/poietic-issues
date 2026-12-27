@@ -39,6 +39,42 @@ ssh papa sudo k3s kubectl -n poietic-issues-sync delete pod github-sync-0
 K3s removes unused images when the disk fills up. If the pod then reports `ErrImageNeverPull`, check out the commit
 in the image tag and run `deploy.sh` from there: it builds and imports that version again.
 
+## After the tracker is restored
+
+A restored tracker numbers its events from where the backup ended. The sync's saved cursor is then ahead of it, so the
+sync silently skips new tracker changes until the numbers catch up. Its links can also name tracker issues that no
+longer exist. So start it with an empty store, which it rebuilds (see "Lost volume" below). This follows from the
+code; nobody has practised it yet.
+
+1. Stop the sync, before the tracker moves if you can:
+
+   ```sh
+   ssh big-pappa sudo k3s kubectl -n poietic-issues-sync scale statefulset/github-sync --replicas=0
+   ssh big-pappa sudo k3s kubectl -n poietic-issues-sync wait --for=delete pod/github-sync-0 --timeout=60s
+   ```
+
+2. Once the restored tracker is up, move the store aside:
+
+   ```sh
+   ssh big-pappa 'sudo sh -c "cd /var/lib/rancher/k3s/storage/*_poietic-issues-sync_state-github-sync-0 && mkdir before-restore && mv sync.db* before-restore/"'
+   ```
+
+3. To bring back what GitHub sent since the backup, replay it from the bridge (below) while the sync is stopped. The
+   empty store has no comment links, so a replayed edit to a comment the tracker already has can add a duplicate, or
+   be refused and leave the old text. Check edited comments afterwards.
+
+4. Start it. The log must show `store.rebuilt`, then `tracker.cursor_started`:
+
+   ```sh
+   ssh big-pappa sudo k3s kubectl -n poietic-issues-sync scale statefulset/github-sync --replicas=1
+   ssh big-pappa sudo k3s kubectl -n poietic-issues-sync logs statefulset/github-sync -f
+   ```
+
+The cursor starts at the newest event, so tracker changes made between step 2 and step 4 are not sent to GitHub. Keep
+that short. To send an issue's fields later, edit it again; a comment has to be posted again. For lack of comment links,
+later edits and deletions of older comments may not reach the other side.
+Delete `before-restore` once the sync works.
+
 ## Operating
 
 ```sh
