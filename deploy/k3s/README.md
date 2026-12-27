@@ -59,7 +59,9 @@ code; nobody has practised it yet.
    ssh big-pappa 'sudo sh -c "cd /var/lib/rancher/k3s/storage/*_poietic-issues-sync_state-github-sync-0 && mkdir before-restore && mv sync.db* before-restore/"'
    ```
 
-3. To bring back what GitHub sent since the backup, replay it from the bridge (below) while the sync is stopped.
+3. To bring back what GitHub sent since the backup, replay it from the bridge (below) while the sync is stopped. The
+   empty store has no comment links, so a replayed edit to a comment the tracker already has can add a duplicate, or
+   be refused and leave the old text. Check edited comments afterwards.
 
 4. Start it. The log must show `store.rebuilt`, then `tracker.cursor_started`:
 
@@ -68,7 +70,9 @@ code; nobody has practised it yet.
    ssh big-pappa sudo k3s kubectl -n poietic-issues-sync logs statefulset/github-sync -f
    ```
 
-The new store has no comment links, so later edits and deletions of older comments may not reach the other side.
+The cursor starts at the newest event, so tracker changes made between step 2 and step 4 are not sent to GitHub. Keep
+that short. To send an issue's fields later, edit it again; a comment has to be posted again. For lack of comment links,
+later edits and deletions of older comments may not reach the other side.
 Delete `before-restore` once the sync works.
 
 ## Operating
