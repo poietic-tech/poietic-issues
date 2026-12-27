@@ -91,6 +91,8 @@ All settings are environment variables, validated at startup. An invalid value s
 | `POIETIC_ISSUES_SSO_LIVENESS_URL`                                               | —                                | Optional: the issuer's `/session/live`. Checked on identity-token requests and SSO sign-in.                                                                                                                       |
 | `POIETIC_ISSUES_SSO_SESSION_MINUTES`                                            | `15`                             | Lifetime of a session from SSO sign-in (2–1440); the web app renews it.                                                                                                                                           |
 
+`POIETIC_ISSUES_ARTIFACTS_AUTH_URL` must name an auth server with the RFC 8693 token exchange. poietic auth has had it since December 2026; with an older one, the tracker can't store or read attachments in artifacts.
+
 ## Database and migrations
 
 - **Postgres 14+** is the production database. The server needs a normal user that owns its schema. Timestamps are `timestamptz`, and all times are UTC.
