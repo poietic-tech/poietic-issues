@@ -39,7 +39,7 @@ describe('the built module', () => {
       version: '0.4.3',
       files: ['dist', 'README.md', 'LICENSE'],
       engines: { node: '>=22.12' },
-      peerDependencies: { '@poietic-tech/cli': '>=0.2.0 <1' },
+      peerDependencies: { '@poietic-tech/cli': '>=0.4.0 <1' },
       'poietic-tech': {
         command: 'issues',
         entry: './dist/poietic-tech.js',

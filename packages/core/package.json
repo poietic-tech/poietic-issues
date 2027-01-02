@@ -14,7 +14,7 @@
   "dependencies": {
     "@poietic-tech/access": "^1.0.0",
     "@poietic-tech/artifacts": "^0.4.0",
-    "@poietic-tech/auth": "^0.9.1",
+    "@poietic-tech/auth": "^0.10.0",
     "@poietic-tech/issues-db": "workspace:*",
     "@poietic-tech/issues-schema": "workspace:*",
     "aws4fetch": "^1.0.20",
