@@ -20,7 +20,7 @@ export interface SsoIdentity {
   groups: readonly string[];
   /** A person, or an agent acting for one (ADR 0023). */
   kind: 'human' | 'agent';
-  /** For an agent, the owner's subject at the same issuer; null for a person. */
+  /** For an agent, the owner's subject at the same issuer; null for a person, and for a system bot: nobody owns it. */
   owner: string | null;
 }
 
@@ -76,6 +76,9 @@ export async function freeHandle(tx: Tx, name: string): Promise<string> {
  * An agent becomes a `kind: 'agent'` member owned by the user its `owner` subject maps to, active exactly when that
  * owner is. An agent whose owner has never signed in is refused, so there are no orphan agents. A known agent may act
  * only while both it and its owner are active.
+ *
+ * A system bot is an agent without an `owner`. A new one is an active member at once. One that is known here keeps its
+ * user as it is, with the owner that it has here.
  */
 export async function signInWithSso(
   ctx: ServiceContext,
@@ -99,7 +102,8 @@ export async function signInWithSso(
     }
 
     let owner: { id: string; deactivated_at: string | null } | undefined;
-    if (identity.kind === 'agent') {
+    const systemBot = identity.kind === 'agent' && identity.owner === null;
+    if (identity.kind === 'agent' && !systemBot) {
       owner = await tx
         .selectFrom('user_identities')
         .innerJoin('users', 'users.id', 'user_identities.user_id')
@@ -123,10 +127,10 @@ export async function signInWithSso(
       identity.kind === 'human' &&
       opts.memberGroup !== undefined &&
       identity.groups.includes(opts.memberGroup);
-    const active = owner ? !owner.deactivated_at : admin || member;
+    const active = owner ? !owner.deactivated_at : systemBot || admin || member;
     const data = CreateUserInputSchema.parse({
       handle,
-      name: identity.name.trim().slice(0, 100) || (owner ? 'Agent' : 'User'),
+      name: identity.name.trim().slice(0, 100) || (identity.kind === 'agent' ? 'Agent' : 'User'),
       kind: identity.kind,
       role: admin ? 'admin' : 'member',
     });

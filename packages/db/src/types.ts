@@ -41,6 +41,15 @@ export interface SessionsTable {
   expires_at: Timestamp;
   /** JSON array of the auth groups the session was signed in with; `'[]'` when none. */
   groups: string;
+  /**
+   * From the identity token that the session was made from: the issuer's role (not the tracker's), its session, when
+   * the token expires, and when the person last signed in. Null if the session wasn't made from one, or is older than
+   * migration 0014. `auth_time` is also null if the token had none.
+   */
+  auth_role: string | null;
+  auth_session_id: string | null;
+  auth_expires_at: Timestamp | null;
+  auth_time: Timestamp | null;
 }
 
 export interface UserIdentitiesTable {

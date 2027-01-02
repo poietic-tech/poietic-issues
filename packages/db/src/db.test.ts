@@ -299,6 +299,8 @@ describe(`migrations (${dialect})`, () => {
   it('migrate down removes everything and migrate up restores it', async () => {
     const db = await createTestDb();
     try {
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
+      await expect(sql`select auth_role from sessions`.execute(db.kysely)).rejects.toThrow();
       expect(await migrateDown(db)).toEqual(['0013_agent_inherits_owner_access']);
       await expect(
         sql`select inherits_owner_access from users`.execute(db.kysely),
@@ -347,6 +349,7 @@ describe(`migrations (${dialect})`, () => {
         '0011_issue_types',
         '0012_project_default_type',
         '0013_agent_inherits_owner_access',
+        '0014_session_identity',
       ]);
       expect(await migrateToLatest(db)).toEqual([
         '0001_init',
@@ -362,6 +365,7 @@ describe(`migrations (${dialect})`, () => {
         '0011_issue_types',
         '0012_project_default_type',
         '0013_agent_inherits_owner_access',
+        '0014_session_identity',
       ]);
       expect((await migrationStatus(db)).upToDate).toBe(true);
     } finally {
@@ -372,6 +376,7 @@ describe(`migrations (${dialect})`, () => {
   it('0004 makes active non-admin users editors of existing projects', async () => {
     const db = await createTestDb();
     try {
+      await migrateDown(db);
       await migrateDown(db);
       await migrateDown(db);
       await migrateDown(db);
@@ -430,6 +435,7 @@ describe(`migrations (${dialect})`, () => {
       await migrateDown(db);
       await migrateDown(db);
       await migrateDown(db);
+      await migrateDown(db);
       await migrateDown(db); // back to 0003
       const ts = '2026-01-01T00:00:00.000Z';
       // Even a system user whose role is `member` (the built-in one is an admin) must be skipped.
@@ -457,6 +463,7 @@ describe(`migration 0011 (${dialect})`, () => {
   it('seeds Feature, Bug and Task in every existing project, and issues start with no type', async () => {
     const db = await createTestDb();
     try {
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
       expect(await migrateDown(db)).toEqual(['0013_agent_inherits_owner_access']);
       expect(await migrateDown(db)).toEqual(['0012_project_default_type']);
       expect(await migrateDown(db)).toEqual(['0011_issue_types']);
@@ -471,6 +478,7 @@ describe(`migration 0011 (${dialect})`, () => {
         '0011_issue_types',
         '0012_project_default_type',
         '0013_agent_inherits_owner_access',
+        '0014_session_identity',
       ]);
       const rows = await sql<{ project_id: string; name: string; position: number; id: string }>`
         select project_id, name, position, id from issue_types order by project_id, position`.execute(
@@ -499,6 +507,7 @@ describe(`migration 0012 (${dialect})`, () => {
   it('leaves existing projects without a default type, and deleting the type clears it', async () => {
     const db = await createTestDb();
     try {
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
       expect(await migrateDown(db)).toEqual(['0013_agent_inherits_owner_access']);
       expect(await migrateDown(db)).toEqual(['0012_project_default_type']);
       const ts = '2026-01-01T00:00:00.000Z';
@@ -509,6 +518,7 @@ describe(`migration 0012 (${dialect})`, () => {
       expect(await migrateToLatest(db)).toEqual([
         '0012_project_default_type',
         '0013_agent_inherits_owner_access',
+        '0014_session_identity',
       ]);
       const read = async () =>
         (
@@ -538,13 +548,17 @@ describe(`migration 0013 (${dialect})`, () => {
   it("leaves every existing user not inheriting their owner's access", async () => {
     const db = await createTestDb();
     try {
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
       expect(await migrateDown(db)).toEqual(['0013_agent_inherits_owner_access']);
       const ts = '2026-01-01T00:00:00.000Z';
       await sql`insert into users (id, handle, name, email, kind, role, avatar_url, created_at, updated_at, deactivated_at)
         values ('usr_bot', 'bot', 'Bot', null, 'agent', 'member', null, ${ts}, ${ts}, null)`.execute(
         db.kysely,
       );
-      expect(await migrateToLatest(db)).toEqual(['0013_agent_inherits_owner_access']);
+      expect(await migrateToLatest(db)).toEqual([
+        '0013_agent_inherits_owner_access',
+        '0014_session_identity',
+      ]);
       const row = await db.kysely
         .selectFrom('users')
         .select('inherits_owner_access')
@@ -568,10 +582,65 @@ describe(`migration 0013 (${dialect})`, () => {
   });
 });
 
+describe(`migration 0014 (${dialect})`, () => {
+  it('keeps every session, going up and down, and says nothing about who it is in auth', async () => {
+    const db = await createTestDb();
+    try {
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
+      const ts = '2026-01-01T00:00:00.000Z';
+      const later = '2026-02-01T00:00:00.000Z';
+      await sql`insert into users (id, handle, name, email, kind, role, avatar_url, created_at, updated_at, deactivated_at)
+        values ('usr_a', 'a', 'A', null, 'human', 'member', null, ${ts}, ${ts}, null)`.execute(
+        db.kysely,
+      );
+      // As the release before this migration writes a session.
+      await sql`insert into sessions (id, user_id, created_at, expires_at, groups)
+        values ('ses_old', 'usr_a', ${ts}, ${later}, '["team"]')`.execute(db.kysely);
+      expect(await migrateToLatest(db)).toEqual(['0014_session_identity']);
+      const old = {
+        id: 'ses_old',
+        user_id: 'usr_a',
+        created_at: ts,
+        expires_at: later,
+        groups: '["team"]',
+      };
+      const none = {
+        auth_role: null,
+        auth_session_id: null,
+        auth_expires_at: null,
+        auth_time: null,
+      };
+      const known = {
+        auth_role: 'user',
+        auth_session_id: 's1',
+        auth_expires_at: '2026-01-01T00:10:00.000Z',
+        auth_time: '2025-12-31T23:00:00.000Z',
+      };
+      const sessions = () =>
+        db.kysely.selectFrom('sessions').selectAll().orderBy('id', 'desc').execute();
+      expect(await sessions()).toEqual([{ ...old, ...none }]);
+      await db.kysely
+        .insertInto('sessions')
+        .values({ ...old, id: 'ses_new', ...known })
+        .execute();
+      expect(await sessions()).toEqual([
+        { ...old, ...none },
+        { ...old, id: 'ses_new', ...known },
+      ]);
+      expect(await migrateDown(db)).toEqual(['0014_session_identity']);
+      const back = await sql`select * from sessions order by id desc`.execute(db.kysely);
+      expect(back.rows).toEqual([old, { ...old, id: 'ses_new' }]);
+    } finally {
+      await db.destroy();
+    }
+  });
+});
+
 describe(`migration 0006 (${dialect})`, () => {
   it('ends the sessions of users with an SSO identity, and keeps the rest', async () => {
     const db = await createTestDb();
     try {
+      await migrateDown(db);
       await migrateDown(db);
       await migrateDown(db);
       await migrateDown(db);
@@ -605,6 +674,7 @@ describe(`migration 0006 (${dialect})`, () => {
         '0011_issue_types',
         '0012_project_default_type',
         '0013_agent_inherits_owner_access',
+        '0014_session_identity',
       ]);
       const rows = await sql<{ id: string }>`select id from sessions order by id`.execute(
         db.kysely,

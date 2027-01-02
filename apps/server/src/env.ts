@@ -94,8 +94,10 @@ export interface AppEnv {
     changeReason?: string;
     logger: Logger;
     actor: Actor | null;
-    /** `identity`: an SSO identity token in the Authorization header (ADR 0023). */
+    /** `identity`: a token from the SSO issuer in the Authorization header (ADR 0023). */
     authVia: 'identity' | 'session' | 'trusted' | null;
+    /** Which kind of token an agent sent: one for this app, or today's identity token. For the request log. */
+    agentVia?: 'app' | 'todays';
     /** When the credential this request authenticated with stops working (a session or identity token), else null. */
     credentialExpiresAt: Date | null;
     /** Re-asks the issuer whether an identity token's session is still live (cached); null when there is no check. */

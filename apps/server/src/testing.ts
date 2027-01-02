@@ -1,8 +1,36 @@
 import type { TestContext } from '@poietic-tech/issues-core/testing';
 import type { SsoOptions } from './env.ts';
-import type { SsoClaims } from './sso/verifier.ts';
+import type { SsoClaims, SsoVerifier } from './sso/verifier.ts';
 
 const ISS = 'https://auth.example.test';
+
+/** A fake verifier that reads a Bearer token as it reads the cookie's, with `verify`. */
+export function fakeVerifier(verify: SsoVerifier['verify']): SsoVerifier {
+  return {
+    verify,
+    callerOf: async (request) => {
+      const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+      const claims = token ? await verify(token) : null;
+      if (!claims) return null;
+      const { sub, name, handle, role, groups, kind, owner, sid, exp, auth_time } = claims;
+      return {
+        type: kind === 'agent' ? 'todays-agent' : 'person',
+        visitor: {
+          id: sub,
+          name,
+          ...(handle !== undefined && { handle }),
+          role,
+          groups,
+          kind,
+          owner,
+          sessionId: sid,
+          expiresAt: exp,
+          authenticatedAt: auth_time ?? null,
+        },
+      };
+    },
+  };
+}
 
 /**
  * Tests authenticate with identity tokens through a fake verifier: the token is the subject, except that `bad` and
@@ -21,24 +49,23 @@ export function testSso(t: TestContext): {
     issuer: ISS,
     loginUrl: `${ISS}/login`,
     adminRole: 'admin',
-    verifier: {
-      verify: async (token) =>
-        token === 'bad' || token.startsWith('trk_')
-          ? null
-          : ({
-              iss: ISS,
-              aud: 'x',
-              sub: token,
-              name: `Person ${token}`,
-              role: 'user',
-              groups: token.includes('+') ? token.split('+')[1]!.split(',') : [],
-              kind: 'human',
-              owner: null,
-              sid: 's1',
-              iat: 0,
-              exp: Math.floor(Date.now() / 1000) + 3600,
-            } satisfies SsoClaims),
-    },
+    verifier: fakeVerifier(async (token) =>
+      token === 'bad' || token.startsWith('trk_')
+        ? null
+        : ({
+            iss: ISS,
+            aud: 'x',
+            sub: token,
+            name: `Person ${token}`,
+            role: 'user',
+            groups: token.includes('+') ? token.split('+')[1]!.split(',') : [],
+            kind: 'human',
+            owner: null,
+            sid: 's1',
+            iat: 0,
+            exp: Math.floor(Date.now() / 1000) + 3600,
+          } satisfies SsoClaims),
+    ),
     liveness: { isLive: async () => true },
     directory: { refresh: async () => {}, refreshForUnknownHandle: async () => false },
   };

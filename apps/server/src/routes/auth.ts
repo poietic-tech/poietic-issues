@@ -7,6 +7,7 @@ import {
   getMe,
   getUser,
   listUsers,
+  type SessionAuth,
   signInWithSso,
   SYSTEM_ACTOR,
   withActor,
@@ -87,9 +88,10 @@ export function registerAuthRoutes(app: TrackerApp, deps: ResolvedDeps) {
     userId: string,
     ttlMs?: number,
     groups: readonly string[] = [],
+    auth: SessionAuth | null = null,
   ) {
     const ctx = c.get('ctx');
-    const session = await createSession(ctx, userId, ttlMs, groups);
+    const session = await createSession(ctx, userId, ttlMs, groups, auth);
     setCookie(c, SESSION_COOKIE, session.cookie, {
       httpOnly: true,
       sameSite: 'Lax',
@@ -237,7 +239,12 @@ export function registerAuthRoutes(app: TrackerApp, deps: ResolvedDeps) {
         );
       // A renewal replaces the session it renews, so the old cookie stops working at once.
       await dropSessions(c);
-      await startSession(c, user.id, sso.sessionTtlMs ?? SSO_SESSION_TTL_MS, claims.groups);
+      await startSession(c, user.id, sso.sessionTtlMs ?? SSO_SESSION_TTL_MS, claims.groups, {
+        role: claims.role,
+        sessionId: claims.sid,
+        expiresAt: claims.exp,
+        authTime: claims.auth_time ?? null,
+      });
       return c.json(user, 200);
     },
   );

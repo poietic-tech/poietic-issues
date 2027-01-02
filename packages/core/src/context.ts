@@ -1,3 +1,4 @@
+import type { RequestCaller } from '@poietic-tech/auth';
 import type { Db } from '@poietic-tech/issues-db';
 import { type EntityKind, newId } from '@poietic-tech/issues-schema';
 import { ownPermissions } from './access/own.ts';
@@ -13,6 +14,13 @@ export interface Actor {
   /** The auth.poietic.tech groups the credential carries; `[]` when it has none or the transport has no groups. */
   groups: readonly string[];
 }
+
+/**
+ * Who sent the request, as authorize is told. Null is somebody signed out, 'system' the tracker itself, and 'unknown'
+ * somebody of whom auth's facts aren't known: a session from before migration 0014, or no auth here. It decides
+ * nothing: that is `permissions`.
+ */
+export type Caller = RequestCaller | null | 'system' | 'unknown';
 
 export interface Clock {
   now(): Date;
@@ -30,6 +38,8 @@ export interface IdGenerator {
 export interface ServiceContext {
   db: Db;
   actor: Actor;
+  /** Who sent the request. Like `permissions`, never copied to another actor's context. */
+  caller: Caller;
   clock: Clock;
   ids: IdGenerator;
   /** What `actor` may do. Made with the context, never copied to another actor's: use `withActor`. */
@@ -68,6 +78,9 @@ export function isAnonymous(ctx: Pick<ServiceContext, 'actor'>): boolean {
   return ctx.actor.kind === 'anonymous';
 }
 
+/** All that an actor says about the caller. */
+const callerFor = (actor: Actor): Caller => (actor === SYSTEM_ACTOR ? 'system' : 'unknown');
+
 export function createContext(
   db: Db,
   actor: Actor,
@@ -76,6 +89,7 @@ export function createContext(
   return {
     db,
     actor,
+    caller: callerFor(actor),
     clock: systemClock,
     ids: newId,
     ...overrides,
@@ -83,9 +97,14 @@ export function createContext(
   };
 }
 
-/** Returns a copy of the context acting as a different actor, with that actor's permissions. */
+/** Returns a copy of the context acting as a different actor: with that actor's permissions, and without the caller. */
 export function withActor(ctx: ServiceContext, actor: Actor): ServiceContext {
-  return { ...ctx, actor, permissions: ownPermissions({ db: ctx.db, actor }) };
+  return {
+    ...ctx,
+    actor,
+    caller: callerFor(actor),
+    permissions: ownPermissions({ db: ctx.db, actor }),
+  };
 }
 
 export function nowIso(ctx: Pick<ServiceContext, 'clock'>): string {

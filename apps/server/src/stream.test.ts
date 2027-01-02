@@ -20,6 +20,7 @@ import {
   updateUser,
   uploadAttachment,
 } from '@poietic-tech/issues-core';
+import type { DelegatedClaims } from '@poietic-tech/auth';
 import type { TrackerEvent } from '@poietic-tech/issues-schema';
 import { createTestContext, type TestContext } from '@poietic-tech/issues-core/testing';
 import { testDialect } from '@poietic-tech/issues-db/testing';
@@ -29,7 +30,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { createLogger } from './logger.ts';
-import { testSso } from './testing.ts';
+import { fakeVerifier, testSso } from './testing.ts';
 
 let t: TestContext;
 let tailer: EventTailer;
@@ -422,21 +423,19 @@ describe(`SSE /events/stream (${testDialect()})`, () => {
           issuer: ISS,
           loginUrl: `${ISS}/login`,
           adminRole: 'admin',
-          verifier: {
-            verify: async (token) => ({
-              iss: ISS,
-              aud: 'x',
-              sub: token,
-              name: 'Streamer',
-              role: 'admin',
-              groups: [],
-              kind: 'human',
-              owner: null,
-              sid: 's1',
-              iat: 0,
-              exp: Math.floor(Date.now() / 1000) + 600,
-            }),
-          },
+          verifier: fakeVerifier(async (token) => ({
+            iss: ISS,
+            aud: 'x',
+            sub: token,
+            name: 'Streamer',
+            role: 'admin',
+            groups: [],
+            kind: 'human',
+            owner: null,
+            sid: 's1',
+            iat: 0,
+            exp: Math.floor(Date.now() / 1000) + 600,
+          })),
           liveness: { isLive: async () => alive },
         },
       },
@@ -455,6 +454,58 @@ describe(`SSE /events/stream (${testDialect()})`, () => {
     expect(messages.ended).toBe(true);
     expect(messages.map((m) => m.event)).toEqual(['ready']);
   });
+
+  it.each(['its session ends', 'it expires'])(
+    'ends a stream opened with a token for the app once %s',
+    async (when) => {
+      const revoked = when === 'its session ends';
+      let alive = true;
+      const claims: DelegatedClaims = {
+        iss: sso.options.issuer,
+        aud: 'poietic:app:issues',
+        sid: 's1',
+        iat: 0,
+        exp: Date.now() / 1000 + (revoked ? 600 : 0.4),
+        sub: 'stream-bot',
+        kind: 'bot',
+        role: 'user',
+        groups: [],
+        name: 'Stream bot',
+        act: { sub: 'stream-bot', kind: 'bot', name: 'Stream bot', groups: [] },
+      };
+      const botApp = createApp({
+        db: t.db,
+        tailer,
+        auth: {
+          mode: 'standard',
+          sso: {
+            ...sso.options,
+            verifier: {
+              verify: async () => null,
+              callerOf: async () => ({ type: 'delegated', claims }),
+            },
+            liveness: { isLive: async () => alive },
+          },
+        },
+      });
+      const started = Date.now();
+      const messages = await collect(
+        '?project=PUB',
+        {},
+        () => false,
+        async () => {
+          if (!revoked) return;
+          alive = false;
+          await createIssue(t.ctx, 'PUB', { title: 'after revocation' });
+        },
+        'app-token',
+        botApp,
+      );
+      expect(messages.ended).toBe(true);
+      expect(messages.map((m) => m.event)).toEqual(['ready']);
+      expect(Date.now() - started).toBeLessThan(4000);
+    },
+  );
 
   it("closes the viewer's stream when a user.updated event names them", async () => {
     const messages = await collect(
