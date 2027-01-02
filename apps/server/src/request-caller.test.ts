@@ -108,10 +108,10 @@ const systemBot = (sub: string, over: object = {}) => ({
 const service = (over: object = {}) => ({
   ...common(),
   aud: APP_AUDIENCE,
-  sub: 'svc_newsroom',
+  sub: 'svc_reports',
   kind: 'service',
-  slug: 'newsroom',
-  name: 'Newsroom',
+  slug: 'reports',
+  name: 'Reports',
   ...over,
 });
 
@@ -396,13 +396,13 @@ describe(`who is calling (${testDialect()})`, () => {
       const tr = await tracker();
       await tr.signIn(admin('own10'));
       for (const claims of [
-        delegated('ag10', 'own10', { aud: 'poietic:app:newsroom' }),
+        delegated('ag10', 'own10', { aud: 'poietic:app:reports' }),
         delegated('ag10', 'own10', { iss: 'https://evil.test' }),
         delegated('ag10', 'own10', { exp: now() - 1 }),
         delegated('ag10', 'own10', { act: undefined }),
-        systemBot('ag10', { aud: 'poietic:app:newsroom' }),
+        systemBot('ag10', { aud: 'poietic:app:reports' }),
         service(),
-        service({ aud: 'poietic:app:newsroom' }),
+        service({ aud: 'poietic:app:reports' }),
       ]) {
         const res = await tr.bearer(claims);
         expect(res.status).toBe(401);
@@ -412,7 +412,7 @@ describe(`who is calling (${testDialect()})`, () => {
       const forged = await (await issuer()).sign(delegated('ag10', 'own10'));
       expect((await tr.get('/probe', { authorization: `Bearer ${forged}` })).status).toBe(401);
       expect(await userOf('ag10')).toBeUndefined();
-      expect(await userOf('svc_newsroom')).toBeUndefined();
+      expect(await userOf('svc_reports')).toBeUndefined();
     });
 
     it('asks whether the session is live, on every request and again in a stream', async () => {
@@ -725,7 +725,7 @@ describe(`who is calling (${testDialect()})`, () => {
         [200, undefined],
       ]);
       const text = lines.join('\n');
-      for (const secret of ['eyJ', 'Person log1', 'Agent log', 'h-log', 'issues:read', 'Newsroom'])
+      for (const secret of ['eyJ', 'Person log1', 'Agent log', 'h-log', 'issues:read', 'Reports'])
         expect(text).not.toContain(secret);
     });
 
