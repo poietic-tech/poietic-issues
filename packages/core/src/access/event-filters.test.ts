@@ -9,6 +9,7 @@ import {
   eventFilters,
   filterEventsForViewer,
   listEvents,
+  type ListEventsInput,
 } from '../services/events.ts';
 import { countQueries } from '../testing.ts';
 import { createEventWorld, EVENTS, type Shown, VIEWERS, whoGetsWhat } from './event-world.ts';
@@ -116,14 +117,39 @@ describe(`filters for events (${testDialect()})`, () => {
     });
   });
 
-  it('cost the same number of queries for one event and for all', async () => {
+  /** What a page costs for a viewer, and how many events are on it. */
+  async function page(viewer: string, input: ListEventsInput) {
+    const { db: counted, queries } = countQueries(db);
+    const { data } = await listEvents(createContext(counted, VIEWERS[viewer]!.actor), input);
+    return { queries: queries(), events: data.length };
+  }
+
+  // In one project, so that the viewer sees either all there is in it or not, and of one kind, which needs the same
+  // lookups for each event.
+  it.each([
+    ['issue.', 'prj_pub'],
+    ['comment.', 'prj_pub'],
+    ['attachment.', 'prj_pub'],
+    ['link.', 'prj_pub'],
+    ['project.', 'prj_pub'],
+    ['user.', undefined],
+  ])('cost the same number of queries for one event and for many: %s', async (kind, project) => {
+    const types = EVENT_TYPES.filter((type) => type.startsWith(kind));
     for (const viewer of Object.keys(VIEWERS)) {
-      const { db: counted, queries } = countQueries(db);
-      const ctx = createContext(counted, VIEWERS[viewer]!.actor);
-      await listEvents(ctx, { limit: 1000 });
+      const one = await page(viewer, { types, project, limit: 1 });
+      const many = await page(viewer, { types, project, limit: 1000 });
+      expect(many.queries, viewer).toBe(one.queries);
+      const none = kind === 'user.' && viewer === 'anonymous';
+      expect(one.events, viewer).toBe(none ? 0 : 1);
+      if (!none) expect(many.events, viewer).toBeGreaterThan(1);
+    }
+  });
+
+  it('cost no more for all events than a lookup for each kind of thing', async () => {
+    for (const viewer of Object.keys(VIEWERS)) {
       // The page, a lookup each for issues, comments and attachments, and what the caller's access is read from.
       const access = VIEWERS[viewer]!.actor.kind === 'agent' ? 12 : 8;
-      expect(queries(), viewer).toBeLessThanOrEqual(4 + access);
+      expect((await page(viewer, { limit: 1000 })).queries, viewer).toBeLessThanOrEqual(4 + access);
     }
   });
 

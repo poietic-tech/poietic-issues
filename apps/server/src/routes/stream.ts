@@ -75,13 +75,13 @@ const withoutContent = (e: TrackerEvent, actorId: string): TrackerEvent => ({
  * and send `Last-Event-ID`; the server replays what was missed (up to 1000 events — beyond that it sends a
  * `reset` event, telling the client to refetch). Optional `?project=` filters to one project.
  *
- * The tailer fans out every event, so each connection applies its viewer's access (the same rules as
- * `GET /events`), as filters that are asked for again when memberships or a project's visibility change. A connection with more than 1000 events waiting gets `reset` and is closed, and a viewer's
- * stream (with or without `?project=`) is closed after delivering a `user.updated` event about them; the client
- * reconnects as who they are now and resumes. Replay runs on the identity the reconnect authenticated as, so it
- * never closes the stream. A stream also ends when the credential it authenticated with expires (a short SSO session,
- * an identity token), or when the issuer says an identity token's session has ended, so access ended at the issuer
- * does not outlive it here.
+ * The tailer fans out every event, so each connection applies its viewer's access (the same rules as `GET /events`),
+ * as filters that are asked for again when memberships or a project's visibility change. A connection with more than
+ * 1000 events waiting gets `reset` and is closed, and a viewer's stream (with or without `?project=`) is closed
+ * after delivering a `user.updated` event about them; the client reconnects as who they are now and resumes. Replay
+ * runs on the identity the reconnect authenticated as, so it never closes the stream. A stream also ends when the
+ * credential it authenticated with expires (a short SSO session, an identity token), or when the issuer says an
+ * identity token's session has ended, so access ended at the issuer does not outlive it here.
  *
  * Who doesn't see deleted content gets `issue.deleted` and `attachment.deleted` as content-free tombstones, live and on
  * replay, so open views drop the row. An event that ends the viewer's read access to its project is delivered without its

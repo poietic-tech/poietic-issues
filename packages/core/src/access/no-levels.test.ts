@@ -29,6 +29,15 @@ describe('the sources of core and the server', () => {
     expect(using.sort()).toEqual(['access.ts', 'access/own.ts', 'permissions.ts']);
   });
 
+  it('only what is named here imports own.ts', () => {
+    const importing = sources.filter(([, text]) => /['"][^'"]*\bown\.ts['"]/.test(text));
+    expect(importing.map(([f]) => f).sort()).toEqual([
+      'context.ts', // makes the caller's permissions
+      // For `assignableUsers`. It goes when authorize answers who can be assigned.
+      'services/schema.ts',
+    ]);
+  });
+
   it('the package exports none of them', () => {
     expect(Object.keys(core).filter((name) => LEVELS.test(name))).toEqual([]);
   });

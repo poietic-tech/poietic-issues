@@ -80,7 +80,7 @@ export interface ListIssuesInput {
   sort?: SortSpec[] | undefined;
   limit?: number | undefined;
   cursor?: string | null | undefined;
-  /** Include trashed issues, in projects where the actor has `write` only. */
+  /** Include trashed issues, but only those that the actor can see (`issue.view`). */
   includeDeleted?: boolean | undefined;
 }
 
