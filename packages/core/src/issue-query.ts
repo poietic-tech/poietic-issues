@@ -23,7 +23,7 @@ import {
 import { readableProjectIds, unrestricted, whereReadable, writableProjectIds } from './access.ts';
 import type { ServiceContext } from './context.ts';
 import { DomainError, validationError, withUnknownHandle } from './errors.ts';
-import { getIssueRow, parseRepoRef } from './refs.ts';
+import { findIssueFor, parseRepoRef } from './refs.ts';
 import {
   customFieldSql,
   loadCustomFieldValues,
@@ -481,7 +481,7 @@ export async function resolveFilterRefs(
         }
         case 'parent': {
           try {
-            return [(await getIssueRow(ctx, db, v, 'read')).id];
+            return [(await findIssueFor(ctx, db, v, 'issue.view')).id];
           } catch (error) {
             if (error instanceof DomainError && error.code === 'NOT_FOUND')
               throw validationError(`Unknown issue "${v}"`);

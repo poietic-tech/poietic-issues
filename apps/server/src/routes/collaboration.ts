@@ -29,7 +29,7 @@ import {
   UpdateViewInputSchema,
   ViewSchema,
 } from '@poietic-tech/issues-schema';
-import { getIssueRow, getProjectRow } from '@poietic-tech/issues-core';
+import { findIssueFor, findProjectFor } from '@poietic-tech/issues-core';
 import type { TrackerApp } from '../env.ts';
 import { BooleanQuery, errorResponses, json, jsonBody, noContent, refParam } from './common.ts';
 
@@ -287,10 +287,10 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       const q = c.req.valid('query');
       const ctx = c.get('ctx');
       const project = q.project
-        ? (await getProjectRow(ctx, ctx.db.kysely, q.project, 'read')).id
+        ? (await findProjectFor(ctx, ctx.db.kysely, q.project, 'project.view')).id
         : undefined;
       const issue = q.issue
-        ? (await getIssueRow(ctx, ctx.db.kysely, q.issue, 'read')).id
+        ? (await findIssueFor(ctx, ctx.db.kysely, q.issue, 'issue.view')).id
         : undefined;
       const types = q.types?.split(',').map((t) => t.trim()) as
         (typeof EVENT_TYPES)[number][] | undefined;

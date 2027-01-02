@@ -1,4 +1,4 @@
-import { type Tx, withWriteTx } from '@poietic-tech/issues-db';
+import type { Database, Selectable, Tx } from '@poietic-tech/issues-db';
 import {
   type CreateIssueTypeInput,
   CreateIssueTypeInputSchema,
@@ -7,11 +7,12 @@ import {
   type UpdateIssueTypeInput,
   UpdateIssueTypeInputSchema,
 } from '@poietic-tech/issues-schema';
+import { type Target, writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
-import { conflict, isUniqueViolation, notFound, parseInput, validationError } from '../errors.ts';
+import { conflict, isUniqueViolation, parseInput, validationError } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toIssueType, toProject } from '../mappers.ts';
-import { getIssueTypeRow, getProjectRow, requireProjectId } from '../refs.ts';
+import { aProject, findProjectFor, getIssueTypeRow } from '../refs.ts';
 import { reposOf } from './repos.ts';
 
 /** Defined in the schema package so the web app's create-project dialog can offer them (ADR 0040). */
@@ -22,7 +23,7 @@ export async function listIssueTypes(
   ctx: ServiceContext,
   projectRef: string,
 ): Promise<IssueType[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   const rows = await ctx.db.kysely
     .selectFrom('issue_types')
     .selectAll()
@@ -33,15 +34,12 @@ export async function listIssueTypes(
   return rows.map(toIssueType);
 }
 
-async function typeRowById(db: Tx, id: string) {
-  const row = await db
-    .selectFrom('issue_types')
-    .selectAll()
-    .where('id', '=', id)
-    .executeTakeFirst();
-  if (!row) throw notFound('IssueType', id);
-  return row;
-}
+const aType = (id: string): Target<Selectable<Database['issue_types']>> => ({
+  kind: 'IssueType',
+  ref: id,
+  find: (db) => db.selectFrom('issue_types').selectAll().where('id', '=', id).executeTakeFirst(),
+  question: (row) => ({ in: row.project_id }),
+});
 
 /**
  * Inserts the default types into a new project, recording `issue_type.created` for each. `presetIds` gives
@@ -82,8 +80,7 @@ export async function createIssueType(
 ): Promise<IssueType> {
   const data = parseInput(CreateIssueTypeInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'write');
+    return await writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
       const existing = await tx
         .selectFrom('issue_types')
         .select('id')
@@ -132,9 +129,7 @@ export async function updateIssueType(
 ): Promise<IssueType> {
   const patch = parseInput(UpdateIssueTypeInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const row = await typeRowById(tx, typeId);
-      await requireProjectId(ctx, tx, row.project_id, 'write', 'IssueType', typeId);
+    return await writeTo(ctx, 'project.edit', aType(typeId), async (tx, row) => {
       const before = toIssueType(row);
       const updated = await tx
         .updateTable('issue_types')
@@ -167,9 +162,7 @@ export async function deleteIssueType(
   typeId: string,
   opts: { moveIssuesTo?: string } = {},
 ): Promise<IssueType> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await typeRowById(tx, typeId);
-    await requireProjectId(ctx, tx, row.project_id, 'write', 'IssueType', typeId);
+  return writeTo(ctx, 'project.edit', aType(typeId), async (tx, row) => {
     let targetId: string | null = null;
     if (opts.moveIssuesTo) {
       const target = await getIssueTypeRow(tx, row.project_id, opts.moveIssuesTo);
@@ -248,8 +241,7 @@ export async function reorderIssueTypes(
   projectRef: string,
   ids: string[],
 ): Promise<IssueType[]> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'write');
+  return writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
     const rows = await tx
       .selectFrom('issue_types')
       .selectAll()

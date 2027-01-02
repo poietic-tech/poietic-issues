@@ -1,4 +1,4 @@
-import { type Tx, withWriteTx } from '@poietic-tech/issues-db';
+import type { Database, Selectable } from '@poietic-tech/issues-db';
 import {
   type CreateLabelInput,
   CreateLabelInputSchema,
@@ -7,14 +7,15 @@ import {
   type UpdateLabelInput,
   UpdateLabelInputSchema,
 } from '@poietic-tech/issues-schema';
+import { type Target, writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
-import { conflict, isUniqueViolation, notFound, parseInput } from '../errors.ts';
+import { conflict, isUniqueViolation, parseInput } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toLabel } from '../mappers.ts';
-import { getProjectRow, requireProjectId } from '../refs.ts';
+import { aProject, findProjectFor } from '../refs.ts';
 
 export async function listLabels(ctx: ServiceContext, projectRef: string): Promise<Label[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   const rows = await ctx.db.kysely
     .selectFrom('labels')
     .selectAll()
@@ -32,8 +33,7 @@ export async function createLabel(
 ): Promise<Label> {
   const data = parseInput(CreateLabelInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'write');
+    return await writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
       const now = nowIso(ctx);
       const row = await tx
         .insertInto('labels')
@@ -60,12 +60,15 @@ export async function createLabel(
   }
 }
 
-async function labelRow(db: Tx, id: string) {
-  if (!isIdOf('label', id)) throw notFound('Label', id);
-  const row = await db.selectFrom('labels').selectAll().where('id', '=', id).executeTakeFirst();
-  if (!row) throw notFound('Label', id);
-  return row;
-}
+const aLabel = (id: string): Target<Selectable<Database['labels']>> => ({
+  kind: 'Label',
+  ref: id,
+  find: async (db) =>
+    isIdOf('label', id)
+      ? db.selectFrom('labels').selectAll().where('id', '=', id).executeTakeFirst()
+      : undefined,
+  question: (row) => ({ in: row.project_id }),
+});
 
 export async function updateLabel(
   ctx: ServiceContext,
@@ -74,9 +77,7 @@ export async function updateLabel(
 ): Promise<Label> {
   const patch = parseInput(UpdateLabelInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const row = await labelRow(tx, labelId);
-      await requireProjectId(ctx, tx, row.project_id, 'write', 'Label', labelId);
+    return await writeTo(ctx, 'project.edit', aLabel(labelId), async (tx, row) => {
       const before = toLabel(row);
       const updated = await tx
         .updateTable('labels')
@@ -102,9 +103,7 @@ export async function updateLabel(
 
 /** Deletes a label and removes it from all issues. */
 export async function deleteLabel(ctx: ServiceContext, labelId: string): Promise<Label> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await labelRow(tx, labelId);
-    await requireProjectId(ctx, tx, row.project_id, 'write', 'Label', labelId);
+  return writeTo(ctx, 'project.edit', aLabel(labelId), async (tx, row) => {
     await tx.deleteFrom('labels').where('id', '=', row.id).execute();
     const label = toLabel(row);
     await recordEvent(tx, ctx, 'label.deleted', { projectId: label.projectId, data: { label } });

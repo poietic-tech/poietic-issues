@@ -1,11 +1,12 @@
-import { type Tx, withWriteTx } from '@poietic-tech/issues-db';
+import { sql, type Tx } from '@poietic-tech/issues-db';
 import { type Attachment, formatIssueKey, isIdOf } from '@poietic-tech/issues-schema';
+import { findFor, type Target, writeTo } from '../access/targets.ts';
+import { whereAllowed } from '../access/where-allowed.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
-import { conflict, DomainError, forbidden, notFound } from '../errors.ts';
+import { conflict, DomainError, notFound } from '../errors.ts';
 import { recordEvent } from '../events.ts';
 import { toUserOwner, toUserSummary } from '../mappers.ts';
-import { atLeast, requireLevel } from '../access.ts';
-import { getIssueAccess, getIssueRow, requireProjectAccess } from '../refs.ts';
+import { anIssue, findIssueFor } from '../refs.ts';
 import { type BlobStore, newBlobKey, sha256Hex } from '../storage/blob-store.ts';
 import { sanitizeFilename, sniffContentType } from '../storage/content-type.ts';
 
@@ -104,7 +105,8 @@ export interface UploadInput {
 
 /**
  * Stores a file and attaches it to an issue (optionally to one of its comments). The bytes are written to the
- * blob store *before* the (short) write transaction, and removed again if the transaction fails.
+ * blob store *before* the (short) write transaction, and removed again if the transaction fails. That can take a while,
+ * so the caller is asked about twice: before anything is stored, and again for the write.
  * The content type is detected from the bytes, never taken from the client.
  */
 export async function uploadAttachment(
@@ -121,14 +123,17 @@ export async function uploadAttachment(
       'PAYLOAD_TOO_LARGE',
       `Files are limited to ${Math.round(maxBytes / 1024 / 1024)} MB`,
     );
-  const issue = await getIssueRow(ctx, ctx.db.kysely, issueRefOrId, 'write');
-  if (issue.deleted_at) throw conflict('Cannot attach files to a deleted issue');
+  const requireLive = (row: { deleted_at: string | null }) => {
+    if (row.deleted_at) throw conflict('Cannot attach files to a deleted issue');
+  };
+  requireLive(await findIssueFor(ctx, ctx.db.kysely, issueRefOrId, 'issue.edit'));
   const filename = sanitizeFilename(input.filename);
   const contentType = sniffContentType(input.data, filename);
   const key = newBlobKey();
   await blobs.put(key, input.data, contentType);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
+    return await writeTo(ctx, 'issue.edit', anIssue(issueRefOrId), async (tx, issue) => {
+      requireLive(issue);
       if (input.commentId) {
         const comment = await tx
           .selectFrom('comments')
@@ -171,15 +176,16 @@ export async function uploadAttachment(
 
 /**
  * Attachments of an issue, oldest first. Attachments of a deleted comment (like those of a trashed issue) are
- * deleted content: only actors with `write` on the project see them.
+ * deleted content: `attachment.view` takes `write` on the project for them.
  */
 export async function listAttachments(
   ctx: ServiceContext,
   issueRefOrId: string,
 ): Promise<Attachment[]> {
-  const { row: issue, level } = await getIssueAccess(ctx, ctx.db.kysely, issueRefOrId, 'read');
-  let q = ctx.db.kysely
+  const issue = await findIssueFor(ctx, ctx.db.kysely, issueRefOrId, 'issue.view');
+  const rows = await ctx.db.kysely
     .selectFrom('attachments as a')
+    .innerJoin('issues as i', 'i.id', 'a.issue_id')
     .innerJoin('users as u', 'u.id', 'a.uploader_id')
     .leftJoin('users as o', 'o.id', 'u.owner_id')
     .leftJoin('comments as c', 'c.id', 'a.comment_id')
@@ -194,27 +200,54 @@ export async function listAttachments(
     ])
     .where('a.issue_id', '=', issue.id)
     .where('a.deleted_at', 'is', null)
-    .orderBy('a.created_at');
-  // No comment, or a comment that isn't deleted (the left join yields null for both).
-  if (!atLeast(level, 'write')) q = q.where('c.deleted_at', 'is', null);
-  return (await q.execute()).map((r) => publicView(toAttachment(r)));
+    .where(
+      whereAllowed(await ctx.permissions.filter('attachment.view'), {
+        project: 'i.project_id',
+        people: { uploader: 'a.uploader_id' },
+        flags: {
+          // Without a comment, the left join yields null, as for a comment that isn't deleted.
+          on_removed_comment: sql<boolean>`c.deleted_at is not null`,
+          'issue.deleted': sql<boolean>`i.deleted_at is not null`,
+        },
+      }),
+    )
+    .orderBy('a.created_at')
+    .execute();
+  return rows.map((r) => publicView(toAttachment(r)));
 }
+
+/** An attachment whose file is still there. A deleted one isn't found by anybody. */
+const anAttachment = (
+  id: string,
+): Target<{
+  attachment: Attachment & { storageKey: string };
+  issue: Awaited<ReturnType<typeof issueRef>>;
+  onRemovedComment: boolean;
+}> => ({
+  kind: 'Attachment',
+  ref: id,
+  async find(db) {
+    const attachment = await loadAttachment(db, id);
+    if (!attachment || attachment.deletedAt) return undefined;
+    return {
+      attachment,
+      issue: await issueRef(db, attachment.issueId),
+      onRemovedComment: await commentDeleted(db, attachment.commentId),
+    };
+  },
+  question: ({ attachment, issue, onRemovedComment }) => ({
+    in: issue.projectId,
+    uploader: attachment.uploader.id,
+    on_removed_comment: onRemovedComment,
+    'issue.deleted': issue.issueDeleted,
+  }),
+});
 
 export async function getAttachment(
   ctx: ServiceContext,
   id: string,
 ): Promise<Attachment & { storageKey: string }> {
-  const db = ctx.db.kysely;
-  const attachment = await loadAttachment(db, id);
-  if (!attachment || attachment.deletedAt) throw notFound('Attachment', id);
-  const { projectId, issueDeleted } = await issueRef(db, attachment.issueId);
-  const { level } = await requireProjectAccess(ctx, db, projectId, 'read', 'Attachment', id);
-  if (
-    !atLeast(level, 'write') &&
-    (issueDeleted || (await commentDeleted(db, attachment.commentId)))
-  )
-    throw notFound('Attachment', id);
-  return attachment;
+  return (await findFor(ctx, ctx.db.kysely, 'attachment.view', anAttachment(id))).attachment;
 }
 
 async function commentDeleted(db: Tx, commentId: string | null): Promise<boolean> {
@@ -227,34 +260,21 @@ async function commentDeleted(db: Tx, commentId: string | null): Promise<boolean
   return row?.deleted_at != null;
 }
 
-/** Deletes an attachment (uploader or admin). The row is kept for history; the bytes are removed. */
+/** Deletes an attachment (its uploader, or a manager). The row is kept for history; the bytes are removed. */
 export async function deleteAttachment(
   ctx: ServiceContext,
   blobs: BlobStore,
   id: string,
 ): Promise<Attachment> {
-  const deleted = await withWriteTx(ctx.db, async (tx) => {
-    const attachment = await loadAttachment(tx, id);
-    if (!attachment || attachment.deletedAt) throw notFound('Attachment', id);
-    const { ref, projectId, issueDeleted } = await issueRef(tx, attachment.issueId);
-    const { level } = await requireProjectAccess(ctx, tx, projectId, 'read', 'Attachment', id);
-    // Below write, an attachment of a trashed issue or a deleted comment does not exist (as in getAttachment),
-    // so trying to delete it is NOT_FOUND rather than FORBIDDEN or UNAUTHENTICATED.
-    if (
-      !atLeast(level, 'write') &&
-      (issueDeleted || (await commentDeleted(tx, attachment.commentId)))
-    )
-      throw notFound('Attachment', id);
-    requireLevel(ctx, level, 'write', 'Attachment', id);
-    if (attachment.uploader.id !== ctx.actor.id && !atLeast(level, 'manage'))
-      throw forbidden('You can only delete your own attachments');
+  const deleted = await writeTo(ctx, 'attachment.delete', anAttachment(id), async (tx, found) => {
+    const { attachment, issue } = found;
     const now = nowIso(ctx);
     await tx.updateTable('attachments').set({ deleted_at: now }).where('id', '=', id).execute();
     const view = { ...publicView(attachment), deletedAt: now };
     await recordEvent(tx, ctx, 'attachment.deleted', {
-      projectId,
+      projectId: issue.projectId,
       issueId: attachment.issueId,
-      data: { attachment: view, issue: ref },
+      data: { attachment: view, issue: issue.ref },
     });
     return { view, key: attachment.storageKey };
   });

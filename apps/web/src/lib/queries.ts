@@ -1,7 +1,7 @@
 import type { Schemas } from '@poietic-tech/issues-client';
 import {
+  type AppAction,
   type IssueFilter,
-  isAdminRole,
   issuesPolicy,
   type SortSpec,
 } from '@poietic-tech/issues-schema';
@@ -10,13 +10,13 @@ import { api, call, type Issue, type Project } from './api.ts';
 /** `GET /me`: the signed-in user, or `{ anonymous: true }` for a signed-out visitor. */
 export type Me = Schemas['Me'];
 
-export function isSignedIn(me: Me | undefined): me is Schemas['User'] {
+export function isSignedIn(me: Me | undefined): me is Schemas['SignedInMe'] {
   return !!me && !('anonymous' in me);
 }
 
-/** A signed-in global admin, by the access policy's admin role (UI only: the server enforces it). */
-export function isAdmin(me: Me | undefined): boolean {
-  return isSignedIn(me) && isAdminRole(me.role);
+/** Whether the viewer can do something in the tracker as a whole (`me.can`; UI only: the server enforces it). */
+export function canInApp(me: Me | undefined, action: AppAction): boolean {
+  return isSignedIn(me) && me.can.includes(action);
 }
 
 /** The caller's level on a project (`myAccess`); anything below `write` is read-only (ADR 0021). */

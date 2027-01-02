@@ -183,15 +183,65 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
   }
 
   const can = async (action: IssuesAction, q?: Question) => (await check(action, q)) === 'ok';
+  async function filter(action: IssuesAction): Promise<Filter> {
+    if (isSystem) return true;
+    engine.filter(action);
+    return isByRole(action) ? BY_ROLE[action](who) : BY_PROJECT[action](everywhere);
+  }
+
   return {
     check,
     can,
+    filter,
     hint: can,
-    async filter(action) {
-      if (isSystem) return true;
-      engine.filter(action);
-      return isByRole(action) ? BY_ROLE[action](who) : BY_PROJECT[action](everywhere);
+    async hints(action, projectIds) {
+      if (projectIds.length === 0) return new Set();
+      const allowed = await filter(action);
+      return new Set(projectIds.filter((id) => matches(allowed, { in: id })));
     },
     goodUntil: async () => null,
   };
+}
+
+/**
+ * Handles of the people and agents that an issue in the project can be assigned to, in order: those who can write there,
+ * its editors and managers, and admins.
+ */
+export async function assignableUsers(
+  ctx: Pick<ServiceContext, 'db'>,
+  projectId: string,
+): Promise<string[]> {
+  const users = await ctx.db.kysely
+    .selectFrom('users')
+    .select('handle')
+    .where('kind', '!=', 'system')
+    .where('deactivated_at', 'is', null)
+    .where((eb) => {
+      const writers = eb
+        .selectFrom('project_members')
+        .select('user_id')
+        .where('project_id', '=', projectId)
+        .where('role', 'in', ['editor', 'manager']);
+      return eb.or([
+        eb('role', '=', 'admin'),
+        eb('id', 'in', writers),
+        // An agent inheriting the project access of an active admin or writer (ADR 0046).
+        eb.and([
+          eb('kind', '=', 'agent'),
+          eb('inherits_owner_access', '=', true),
+          eb(
+            'owner_id',
+            'in',
+            eb
+              .selectFrom('users as o')
+              .select('o.id')
+              .where('o.deactivated_at', 'is', null)
+              .where((o) => o.or([o('o.role', '=', 'admin'), o('o.id', 'in', writers)])),
+          ),
+        ]),
+      ]);
+    })
+    .orderBy('handle')
+    .execute();
+  return users.map((u) => u.handle);
 }

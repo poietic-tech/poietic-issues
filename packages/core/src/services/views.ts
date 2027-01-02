@@ -1,4 +1,4 @@
-import { type Tx, toJson, withWriteTx } from '@poietic-tech/issues-db';
+import { type Database, type Selectable, sql, toJson } from '@poietic-tech/issues-db';
 import {
   type CreateViewInput,
   CreateViewInputSchema,
@@ -8,37 +8,56 @@ import {
   UpdateViewInputSchema,
   type View,
 } from '@poietic-tech/issues-schema';
-import { isAnonymous, nowIso, type ServiceContext } from '../context.ts';
-import { DomainError, forbidden, notFound, parseInput } from '../errors.ts';
+import { guardedWrite } from '../access/guarded-write.ts';
+import { requireAction } from '../access/permissions.ts';
+import { factsOf, findFor, requireOn, rowOf, type Target, writeTo } from '../access/targets.ts';
+import { whereAllowed } from '../access/where-allowed.ts';
+import { nowIso, type ServiceContext } from '../context.ts';
+import { parseInput } from '../errors.ts';
 import { toView } from '../mappers.ts';
-import { isAdmin } from '../permissions.ts';
-import { getProjectRow, requireProjectId } from '../refs.ts';
+import { aProject, findProjectFor } from '../refs.ts';
+
+/**
+ * The tracker's own actor may do everything, and nobody is asked about it. But somebody's personal view is theirs alone,
+ * so it isn't there for that actor either.
+ */
+const isHidden = ({ actor }: ServiceContext, view: { owner_id: string | null }) =>
+  actor.kind === 'system' && view.owner_id !== null && view.owner_id !== actor.id;
 
 /** Views visible to the actor in a project: shared ones plus the actor's personal ones. */
 export async function listViews(ctx: ServiceContext, projectRef: string): Promise<View[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   const rows = await ctx.db.kysely
-    .selectFrom('views')
-    .selectAll()
-    .where('project_id', '=', project.id)
-    .where((eb) => eb.or([eb('owner_id', 'is', null), eb('owner_id', '=', ctx.actor.id)]))
-    .orderBy('position')
-    .orderBy('created_at')
+    .selectFrom('views as v')
+    .selectAll('v')
+    .where('v.project_id', '=', project.id)
+    .where(
+      whereAllowed(await ctx.permissions.filter('saved_view.view'), {
+        project: 'v.project_id',
+        people: { owner: 'v.owner_id' },
+        flags: { shared: sql<boolean>`v.owner_id is null` },
+      }),
+    )
+    .orderBy('v.position')
+    .orderBy('v.created_at')
     .execute();
-  return rows.map(toView);
+  return rows.filter((row) => !isHidden(ctx, row)).map(toView);
 }
 
-async function visibleViewRow(ctx: ServiceContext, id: string, db: Tx = ctx.db.kysely) {
-  const row = isIdOf('view', id)
-    ? await db.selectFrom('views').selectAll().where('id', '=', id).executeTakeFirst()
-    : undefined;
-  if (!row || (row.owner_id !== null && row.owner_id !== ctx.actor.id)) throw notFound('View', id);
-  await requireProjectId(ctx, db, row.project_id, 'read', 'View', id);
-  return row;
-}
+const aView = (ctx: ServiceContext, id: string): Target<Selectable<Database['views']>> => ({
+  kind: 'View',
+  ref: id,
+  async find(db) {
+    const row = isIdOf('view', id)
+      ? await db.selectFrom('views').selectAll().where('id', '=', id).executeTakeFirst()
+      : undefined;
+    return row && !isHidden(ctx, row) ? row : undefined;
+  },
+  question: (row) => ({ in: row.project_id, owner: row.owner_id, shared: row.owner_id === null }),
+});
 
 export async function getView(ctx: ServiceContext, id: string): Promise<View> {
-  return toView(await visibleViewRow(ctx, id));
+  return toView(await findFor(ctx, ctx.db.kysely, 'saved_view.view', aView(ctx, id)));
 }
 
 export async function createView(
@@ -47,11 +66,9 @@ export async function createView(
   input: CreateViewInput,
 ): Promise<View> {
   const data = parseInput(CreateViewInputSchema, input);
-  return withWriteTx(ctx.db, async (tx) => {
-    // Personal views only need read access; shared views change the project for everyone.
-    const project = await getProjectRow(ctx, tx, projectRef, data.shared ? 'manage' : 'read');
-    // Anonymous actors own nothing, so even personal views need a signed-in user.
-    if (isAnonymous(ctx)) throw new DomainError('UNAUTHENTICATED', 'Sign in to make changes');
+  // A personal view is for anybody signed in who can see the project; a shared one changes the project for everyone.
+  const action = data.shared ? 'project.configure' : 'project.save_view';
+  return writeTo(ctx, action, aProject(projectRef), async (tx, project) => {
     const count = await tx
       .selectFrom('views')
       .select((eb) => eb.fn.countAll<number>().as('n'))
@@ -83,10 +100,7 @@ export async function updateView(
   input: UpdateViewInput,
 ): Promise<View> {
   const patch = parseInput(UpdateViewInputSchema, input);
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await visibleViewRow(ctx, id, tx);
-    if (row.owner_id === null)
-      await requireProjectId(ctx, tx, row.project_id, 'manage', 'View', id);
+  return writeTo(ctx, 'saved_view.edit', aView(ctx, id), async (tx, row) => {
     const updated = await tx
       .updateTable('views')
       .set({
@@ -103,21 +117,29 @@ export async function updateView(
 }
 
 export async function deleteView(ctx: ServiceContext, id: string): Promise<View> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await visibleViewRow(ctx, id, tx);
-    if (row.owner_id === null)
-      await requireProjectId(ctx, tx, row.project_id, 'manage', 'View', id);
-    if (row.owner_id === null && !isAdmin(ctx)) {
-      const others = await tx
+  const target = aView(ctx, id);
+  return guardedWrite(ctx, {
+    async facts(db) {
+      const view = await factsOf(db, target);
+      if (!view?.shared) return { view, last: false };
+      const other = await db
         .selectFrom('views')
         .select('id')
-        .where('project_id', '=', row.project_id)
+        .where('project_id', '=', view.in!)
         .where('owner_id', 'is', null)
-        .where('id', '!=', row.id)
-        .execute();
-      if (others.length === 0) throw forbidden('Cannot delete the last shared view of a project');
-    }
-    await tx.deleteFrom('views').where('id', '=', row.id).execute();
-    return toView(row);
+        .where('id', '!=', id)
+        .limit(1)
+        .executeTakeFirst();
+      return { view, last: !other };
+    },
+    async decide({ view, last }) {
+      await requireOn(ctx, 'saved_view.edit', view, target);
+      if (view && last) await requireAction(ctx, 'saved_view.delete_last_shared', view, target);
+    },
+    async write(tx) {
+      const row = await rowOf(tx, target);
+      await tx.deleteFrom('views').where('id', '=', row.id).execute();
+      return toView(row);
+    },
   });
 }

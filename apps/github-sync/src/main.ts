@@ -8,7 +8,7 @@ import { describeError, jsonLogger } from './log.ts';
 import { onReady, Runner } from './runner.ts';
 import { Store } from './store.ts';
 import { Sync } from './sync.ts';
-import { Tracker } from './tracker.ts';
+import { canCreateProjects, Tracker } from './tracker.ts';
 
 const log = jsonLogger();
 
@@ -24,7 +24,7 @@ async function main(): Promise<void> {
     createClient({ baseUrl: config.trackerUrl, fetch: (request) => agent.fetch(request) }),
   );
   const me = await tracker.me();
-  if (me.role !== 'admin')
+  if (!canCreateProjects(me))
     log.warn('tracker.not_admin', {
       handle: me.handle,
       note: 'repositories without a project will fail',

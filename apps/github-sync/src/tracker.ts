@@ -12,7 +12,12 @@ export type Comment = Schemas['Comment'];
 export type Project = Schemas['ProjectWithAccess'];
 export type Status = Schemas['Status'];
 export type TrackerEvent = Schemas['Event'];
-export type Me = Schemas['User'];
+/** `can` is missing from a tracker that is older than this sync, which may be updated first. */
+export type Me = Schemas['User'] & Partial<Pick<Schemas['SignedInMe'], 'can'>>;
+
+/** Whether the sync can give a repository a project of its own. */
+export const canCreateProjects = (me: Pick<Me, 'role' | 'can'>): boolean =>
+  me.can?.includes('app.create_project') ?? me.role === 'admin';
 
 /** What the sync needs to know about a GitHub repository to give it a project. */
 export interface RepoInfo {

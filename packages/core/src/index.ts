@@ -19,7 +19,20 @@ export * from './services/auth.ts';
 export * from './services/bootstrap.ts';
 export * from './services/comments.ts';
 export * from './services/events.ts';
-export * from './services/issues.ts';
+// By name: `clearIssueRepo` checks no permission, so it is for the package alone.
+export {
+  bulkUpdateIssues,
+  createIssue,
+  deleteIssue,
+  getIssue,
+  listChildren,
+  listIssueActivity,
+  listIssues,
+  type ListIssuesInput,
+  moveIssue,
+  restoreIssue,
+  updateIssue,
+} from './services/issues.ts';
 export * from './services/labels.ts';
 export * from './services/links.ts';
 export * from './services/members.ts';

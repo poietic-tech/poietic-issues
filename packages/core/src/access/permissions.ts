@@ -1,5 +1,5 @@
 import type { Filter, Outcome, Question } from '@poietic-tech/access';
-import type { IssuesAction } from '@poietic-tech/issues-schema';
+import type { AppAction, IssuesAction } from '@poietic-tech/issues-schema';
 import type { ServiceContext } from '../context.ts';
 import { DomainError, forbidden, notFound } from '../errors.ts';
 
@@ -18,6 +18,11 @@ export interface Permissions {
   filter(action: IssuesAction): Promise<Filter>;
   /** For a button only. */
   hint(action: IssuesAction, q?: Question): Promise<boolean>;
+  /**
+   * `hint` for many projects at once: those of `projectIds` in which a `project.*` action is allowed. It costs the same
+   * however many there are.
+   */
+  hints(action: IssuesAction, projectIds: readonly string[]): Promise<Set<string>>;
   /** When an open stream has to ask again, in Unix seconds. Null: only when an event says so. */
   goodUntil(): Promise<number | null>;
 }
@@ -46,6 +51,10 @@ export async function requireAction(
     throw new DomainError('UNAUTHENTICATED', `Sign in to ${DOING[action] ?? 'make changes'}`);
   throw forbidden(await whyForbidden(ctx, action, q));
 }
+
+/** `requireAction` for the app itself, which is always there. */
+export const requireAppAction = (ctx: ServiceContext, action: AppAction): Promise<void> =>
+  requireAction(ctx, action, undefined, { kind: 'App', ref: 'issues' });
 
 async function whyForbidden(
   ctx: ServiceContext,

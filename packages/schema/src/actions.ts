@@ -30,3 +30,16 @@ export const ISSUES_ACTIONS = [
 ] as const;
 
 export type IssuesAction = (typeof ISSUES_ACTIONS)[number];
+
+/** Those about the app itself, which `GET /me` says whether the caller may do. */
+export const APP_ACTIONS = [
+  'app.see_people',
+  'app.create_project',
+  'app.manage_users',
+  'app.manage_webhooks',
+] as const satisfies readonly IssuesAction[];
+
+export type AppAction = (typeof APP_ACTIONS)[number];
+
+/** Those about a project itself, and not something in it. */
+export const PROJECT_ACTIONS = ISSUES_ACTIONS.filter((a) => a.startsWith('project.'));

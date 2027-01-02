@@ -52,7 +52,7 @@ export function registerProjectRoutes(app: TrackerApp) {
       summary: 'List projects',
       description:
         'Projects the caller can read: public ones (also for signed-out visitors), private ones they are a ' +
-        "member of, and every project for admins. `myAccess` is the caller's level on each.",
+        "member of, and every project for admins. `myAccess` is the caller's level on each, and `can` what they can do in it.",
       request: { query: z.object({ includeArchived: BooleanQuery }) },
       responses: {
         200: json(z.object({ data: z.array(ProjectWithAccessSchema) }), 'Projects'),

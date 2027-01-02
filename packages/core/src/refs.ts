@@ -1,68 +1,39 @@
 import type { Kysely, Database, Selectable } from '@poietic-tech/issues-db';
-import { isIdOf, parseIssueKey } from '@poietic-tech/issues-schema';
-import { type AccessLevel, atLeast, projectLevel, requireLevel } from './access.ts';
+import { type IssuesAction, isIdOf, parseIssueKey } from '@poietic-tech/issues-schema';
+import { findFor, type Target } from './access/targets.ts';
 import type { ServiceContext } from './context.ts';
 import { notFound, validationError, withUnknownHandle } from './errors.ts';
 
 type Exec = Kysely<Database>;
-type Need = Exclude<AccessLevel, 'none'>;
+type ProjectRow = Selectable<Database['projects']>;
+type IssueRow = Selectable<Database['issues']>;
 
 /** Resolves a project by id (`prj_…`) or key (`ENG`, case-insensitive). */
-export async function findProject(
-  db: Exec,
-  ref: string,
-): Promise<Selectable<Database['projects']> | undefined> {
+export async function findProject(db: Exec, ref: string): Promise<ProjectRow | undefined> {
   const q = db.selectFrom('projects').selectAll();
   return isIdOf('project', ref)
     ? q.where('id', '=', ref).executeTakeFirst()
     : q.where('key', '=', ref.trim().toUpperCase()).executeTakeFirst();
 }
 
-/** Resolves a project the actor may access at `level`; unreadable projects are NOT_FOUND (ADR 0021). */
-export async function getProjectRow(ctx: ServiceContext, db: Exec, ref: string, level: Need) {
-  const row = await findProject(db, ref);
-  if (!row) throw notFound('Project', ref);
-  requireLevel(ctx, await projectLevel(ctx, db, row), level, 'Project', ref);
-  return row;
-}
+/** A project, for a question about it or a write in it. */
+export const aProject = (ref: string): Target<ProjectRow> => ({
+  kind: 'Project',
+  ref,
+  find: (db) => findProject(db, ref),
+  question: (row) => ({ in: row.id }),
+});
 
-/**
- * Access check for a row found by its own id (a label, a comment, …) that belongs to `projectId`.
- * Failures are reported about the row (`what` and `ref`, e.g. `'Label'`, `lbl_…`), never the project, so an
- * unreadable row is indistinguishable from one that doesn't exist.
- */
-export async function requireProjectId(
+/** Finds a project to read, if the caller may. One that they can't see is NOT_FOUND (ADR 0021). */
+export const findProjectFor = (
   ctx: ServiceContext,
   db: Exec,
-  projectId: string,
-  level: Need,
-  what: string,
   ref: string,
-) {
-  return (await requireProjectAccess(ctx, db, projectId, level, what, ref)).project;
-}
-
-/** `requireProjectId` that also returns the actor's level, for callers that check more than `need`. */
-export async function requireProjectAccess(
-  ctx: ServiceContext,
-  db: Exec,
-  projectId: string,
-  need: Need,
-  what: string,
-  ref: string,
-) {
-  const project = await findProject(db, projectId);
-  if (!project) throw notFound(what, ref);
-  const level = await projectLevel(ctx, db, project);
-  requireLevel(ctx, level, need, what, ref);
-  return { project, level };
-}
+  action: IssuesAction,
+): Promise<ProjectRow> => findFor(ctx, db, action, aProject(ref));
 
 /** Resolves an issue by id (`iss_…`) or key (`ENG-42`). Includes soft-deleted issues. */
-export async function findIssue(
-  db: Exec,
-  ref: string,
-): Promise<Selectable<Database['issues']> | undefined> {
+export async function findIssue(db: Exec, ref: string): Promise<IssueRow | undefined> {
   if (isIdOf('issue', ref))
     return db.selectFrom('issues').selectAll().where('id', '=', ref).executeTakeFirst();
   const key = parseIssueKey(ref);
@@ -76,24 +47,21 @@ export async function findIssue(
     .executeTakeFirst();
 }
 
-/**
- * Resolves an issue whose project the actor may access at `level`. Soft-deleted issues are included for actors
- * with `write` on the project (restore, delete); below that a trashed issue is NOT_FOUND, whatever `level` asks.
- */
-export async function getIssueRow(ctx: ServiceContext, db: Exec, ref: string, level: Need) {
-  return (await getIssueAccess(ctx, db, ref, level)).row;
-}
+/** An issue, live or in the trash, for a question about it or a write to it. */
+export const anIssue = (ref: string): Target<IssueRow> => ({
+  kind: 'Issue',
+  ref,
+  find: (db) => findIssue(db, ref),
+  question: (row) => ({ in: row.project_id, deleted: row.deleted_at !== null }),
+});
 
-/** `getIssueRow` that also returns the actor's level on the issue's project. */
-export async function getIssueAccess(ctx: ServiceContext, db: Exec, ref: string, need: Need) {
-  const row = await findIssue(db, ref);
-  if (!row) throw notFound('Issue', ref);
-  const project = await findProject(db, row.project_id);
-  const level = await projectLevel(ctx, db, project!);
-  if (row.deleted_at && !atLeast(level, 'write')) throw notFound('Issue', ref);
-  requireLevel(ctx, level, need, 'Issue', ref);
-  return { row, level };
-}
+/** Finds an issue to read, if the caller may. One in the trash is NOT_FOUND for those who can't restore it. */
+export const findIssueFor = (
+  ctx: ServiceContext,
+  db: Exec,
+  ref: string,
+  action: IssuesAction,
+): Promise<IssueRow> => findFor(ctx, db, action, anIssue(ref));
 
 /**
  * Resolves a user by id (`usr_…`), handle (`ada` or `@ada`, case-insensitive) or `me`.

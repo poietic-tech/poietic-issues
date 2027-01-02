@@ -3,7 +3,7 @@ import {
   ContentRulesMemo,
   type EventTailer,
   filterEventsForViewer,
-  getProjectRow,
+  findProjectFor,
   listEvents,
   type ProjectIdSet,
   readableProjectIds,
@@ -130,7 +130,7 @@ export function registerStreamRoute(
     const ctx = c.get('ctx');
     const projectRef = c.req.query('project');
     const projectId = projectRef
-      ? (await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read')).id
+      ? (await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view')).id
       : undefined;
     const resumeRaw = c.req.header('last-event-id') ?? c.req.query('after');
     const resume =

@@ -24,12 +24,15 @@ import {
   toEventNotice,
   webhookMatchesType,
 } from '@poietic-tech/issues-schema';
+import { guardedWrite } from '../access/guarded-write.ts';
+import { requireAppAction } from '../access/permissions.ts';
+import { factsOf, requireOn } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
 import { notFound, parseInput, validationError } from '../errors.ts';
 import { toUserSummary } from '../mappers.ts';
 import { getEventsBySeq } from './events.ts';
-import { requireAdmin } from '../permissions.ts';
-import { getProjectRow } from '../refs.ts';
+import type { KnownActor } from '../permissions.ts';
+import { aProject } from '../refs.ts';
 import {
   assertWebhookUrl,
   sendWebhookRequest,
@@ -83,7 +86,7 @@ async function webhookRow(db: Tx, id: string): Promise<WebhookRow> {
 }
 
 export async function listWebhooks(ctx: ServiceContext): Promise<Webhook[]> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   const rows = await ctx.db.kysely
     .selectFrom('webhooks')
     .selectAll()
@@ -93,7 +96,7 @@ export async function listWebhooks(ctx: ServiceContext): Promise<Webhook[]> {
 }
 
 export async function getWebhook(ctx: ServiceContext, id: string): Promise<Webhook> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   return toWebhook(await webhookRow(ctx.db.kysely, id));
 }
 
@@ -103,34 +106,40 @@ export async function createWebhook(
   input: CreateWebhookInput,
   policy: WebhookPolicy,
 ): Promise<WebhookWithSecret> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   const data = parseInput(CreateWebhookInputSchema, input);
   checkUrl(data.url, policy);
-  return withWriteTx(ctx.db, async (tx) => {
-    const project = data.project ? await getProjectRow(ctx, tx, data.project, 'read') : null;
-    const now = nowIso(ctx);
-    await ensureDispatchCursor(tx, now);
-    const secret = data.secret ?? generateWebhookSecret();
-    const row = await tx
-      .insertInto('webhooks')
-      .values({
-        id: ctx.ids('webhook'),
-        url: data.url,
-        secret,
-        description: data.description,
-        event_types: toJson(data.eventTypes),
-        project_id: project?.id ?? null,
-        active: data.active,
-        payload: data.payload,
-        failure_count: 0,
-        created_by: ctx.actor.id,
-        created_at: now,
-        updated_at: now,
-        disabled_at: null,
-      })
-      .returningAll()
-      .executeTakeFirstOrThrow();
-    return { ...toWebhook(row), secret };
+  const project = data.project ? aProject(data.project) : null;
+  return guardedWrite(ctx, {
+    facts: async (db) => (project ? factsOf(db, project) : null),
+    async decide(found) {
+      if (project) await requireOn(ctx, 'project.view', found, project);
+    },
+    async write(tx, found) {
+      const now = nowIso(ctx);
+      await ensureDispatchCursor(tx, now);
+      const secret = data.secret ?? generateWebhookSecret();
+      const row = await tx
+        .insertInto('webhooks')
+        .values({
+          id: ctx.ids('webhook'),
+          url: data.url,
+          secret,
+          description: data.description,
+          event_types: toJson(data.eventTypes),
+          project_id: found?.in ?? null,
+          active: data.active,
+          payload: data.payload,
+          failure_count: 0,
+          created_by: ctx.actor.id,
+          created_at: now,
+          updated_at: now,
+          disabled_at: null,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return { ...toWebhook(row), secret };
+    },
   });
 }
 
@@ -141,33 +150,41 @@ export async function updateWebhook(
   input: UpdateWebhookInput,
   policy: WebhookPolicy,
 ): Promise<Webhook> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   const patch = parseInput(UpdateWebhookInputSchema, input);
   if (patch.url !== undefined) checkUrl(patch.url, policy);
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await webhookRow(tx, id);
-    const set: Partial<Selectable<Database['webhooks']>> = { updated_at: nowIso(ctx) };
-    if (patch.url !== undefined) set.url = patch.url;
-    if (patch.description !== undefined) set.description = patch.description;
-    if (patch.eventTypes !== undefined) set.event_types = toJson(patch.eventTypes);
-    if (patch.payload !== undefined) set.payload = patch.payload;
-    if (patch.project !== undefined)
-      set.project_id =
-        patch.project === null ? null : (await getProjectRow(ctx, tx, patch.project, 'read')).id;
-    if (patch.active !== undefined) {
-      set.active = patch.active;
-      if (patch.active && !toBool(row.active)) {
-        set.failure_count = 0;
-        set.disabled_at = null;
+  const project = patch.project != null ? aProject(patch.project) : null;
+  return guardedWrite(ctx, {
+    facts: async (db) => {
+      await webhookRow(db, id); // without the webhook, that is what isn't found
+      return project ? factsOf(db, project) : null;
+    },
+    async decide(found) {
+      if (project) await requireOn(ctx, 'project.view', found, project);
+    },
+    async write(tx, found) {
+      const row = await webhookRow(tx, id);
+      const set: Partial<Selectable<Database['webhooks']>> = { updated_at: nowIso(ctx) };
+      if (patch.url !== undefined) set.url = patch.url;
+      if (patch.description !== undefined) set.description = patch.description;
+      if (patch.eventTypes !== undefined) set.event_types = toJson(patch.eventTypes);
+      if (patch.payload !== undefined) set.payload = patch.payload;
+      if (patch.project !== undefined) set.project_id = found?.in ?? null;
+      if (patch.active !== undefined) {
+        set.active = patch.active;
+        if (patch.active && !toBool(row.active)) {
+          set.failure_count = 0;
+          set.disabled_at = null;
+        }
       }
-    }
-    const updated = await tx
-      .updateTable('webhooks')
-      .set(set)
-      .where('id', '=', row.id)
-      .returningAll()
-      .executeTakeFirstOrThrow();
-    return toWebhook(updated);
+      const updated = await tx
+        .updateTable('webhooks')
+        .set(set)
+        .where('id', '=', row.id)
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return toWebhook(updated);
+    },
   });
 }
 
@@ -175,7 +192,7 @@ export async function rotateWebhookSecret(
   ctx: ServiceContext,
   id: string,
 ): Promise<WebhookWithSecret> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   return withWriteTx(ctx.db, async (tx) => {
     const row = await webhookRow(tx, id);
     const secret = generateWebhookSecret();
@@ -191,7 +208,7 @@ export async function rotateWebhookSecret(
 
 /** Deletes a webhook and its delivery log. */
 export async function deleteWebhook(ctx: ServiceContext, id: string): Promise<Webhook> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   return withWriteTx(ctx.db, async (tx) => {
     const row = await webhookRow(tx, id);
     await tx.deleteFrom('webhook_deliveries').where('webhook_id', '=', row.id).execute();
@@ -209,7 +226,7 @@ export async function testWebhook(
   id: string,
   policy: WebhookPolicy,
 ): Promise<WebhookTestResult> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   const row = await webhookRow(ctx.db.kysely, id);
   const now = ctx.clock.now();
   const owner = await ctx.db.kysely
@@ -223,8 +240,8 @@ export async function testWebhook(
     id: newId('event'),
     type: 'webhook.ping',
     actorId: ctx.actor.id,
-    // requireAdmin above narrows the actor to a stored user kind (never anonymous).
-    actor: toUserSummary({ ...ctx.actor, avatarUrl: null }, owner ?? null),
+    // Whoever may manage webhooks is signed in, so this is a stored user.
+    actor: toUserSummary({ ...(ctx.actor as KnownActor), avatarUrl: null }, owner ?? null),
     projectId: row.project_id,
     issueId: null,
     data: { webhook: { id: row.id, url: row.url } },
@@ -299,7 +316,7 @@ export async function listWebhookDeliveries(
   webhookId: string,
   input: ListDeliveriesInput = {},
 ): Promise<Page<WebhookDelivery>> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   const hook = await webhookRow(ctx.db.kysely, webhookId);
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
   let q = deliveryQuery(ctx.db.kysely)
@@ -324,7 +341,7 @@ export async function getWebhookDelivery(
   ctx: ServiceContext,
   id: string,
 ): Promise<WebhookDelivery> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   if (!isIdOf('webhookDelivery', id)) throw notFound('Webhook delivery', id);
   const row = await deliveryQuery(ctx.db.kysely).where('d.id', '=', id).executeTakeFirst();
   if (!row) throw notFound('Webhook delivery', id);
@@ -336,7 +353,7 @@ export async function redeliverWebhook(
   ctx: ServiceContext,
   deliveryId: string,
 ): Promise<WebhookDelivery> {
-  requireAdmin(ctx, 'manage webhooks');
+  await requireAppAction(ctx, 'app.manage_webhooks');
   if (!isIdOf('webhookDelivery', deliveryId)) throw notFound('Webhook delivery', deliveryId);
   return withWriteTx(ctx.db, async (tx) => {
     const now = nowIso(ctx);
