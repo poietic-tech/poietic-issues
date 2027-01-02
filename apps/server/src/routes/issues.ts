@@ -254,7 +254,7 @@ export function registerIssueRoutes(app: TrackerApp) {
       },
       responses: {
         200: json(IssueSchema, 'The deleted issue'),
-        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'VERSION_MISMATCH'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'VERSION_MISMATCH', 'CONFLICT'),
       },
     }),
     async (c) => {
@@ -274,7 +274,7 @@ export function registerIssueRoutes(app: TrackerApp) {
       tags,
       summary: 'Restore an issue from the trash',
       request: { params: issueParam },
-      responses: { 200: json(IssueSchema, 'Restored'), ...errorResponses('NOT_FOUND') },
+      responses: { 200: json(IssueSchema, 'Restored'), ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => c.json(await restoreIssue(c.get('ctx'), c.req.valid('param').issue), 200),
   );
@@ -350,7 +350,7 @@ export function registerIssueRoutes(app: TrackerApp) {
             .openapi('ChangeLabelsInput'),
         ),
       },
-      responses: { 200: json(IssueSchema, 'Updated'), ...errorResponses('NOT_FOUND') },
+      responses: { 200: json(IssueSchema, 'Updated'), ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => {
       const { add, remove } = c.req.valid('json');

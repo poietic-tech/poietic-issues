@@ -103,7 +103,7 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       },
       responses: {
         200: json(CommentSchema, 'Updated'),
-        ...errorResponses('NOT_FOUND', 'FORBIDDEN'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'CONFLICT'),
       },
     }),
     async (c) =>
@@ -118,7 +118,7 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       request: { params: idParam('cmt_01h455vb4pex5vsknk084sn02q') },
       responses: {
         200: json(CommentSchema, 'Deleted'),
-        ...errorResponses('NOT_FOUND', 'FORBIDDEN'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'CONFLICT'),
       },
     }),
     async (c) => c.json(await deleteComment(c.get('ctx'), c.req.valid('param').id), 200),
@@ -178,7 +178,7 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       tags,
       summary: 'Remove a link',
       request: { params: idParam('lnk_01h455vb4pex5vsknk084sn02q') },
-      responses: { 204: noContent, ...errorResponses('NOT_FOUND') },
+      responses: { 204: noContent, ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => {
       await deleteLink(c.get('ctx'), c.req.valid('param').id);
@@ -209,7 +209,7 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       tags,
       summary: 'Save a view',
       request: { params: projectParam, body: jsonBody(CreateViewInputSchema) },
-      responses: { 201: json(ViewSchema, 'Created'), ...errorResponses('NOT_FOUND') },
+      responses: { 201: json(ViewSchema, 'Created'), ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) =>
       c.json(
@@ -238,7 +238,7 @@ export function registerCollaborationRoutes(app: TrackerApp) {
         params: idParam('viw_01h455vb4pex5vsknk084sn02q'),
         body: jsonBody(UpdateViewInputSchema),
       },
-      responses: { 200: json(ViewSchema, 'Updated'), ...errorResponses('NOT_FOUND') },
+      responses: { 200: json(ViewSchema, 'Updated'), ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) =>
       c.json(await updateView(c.get('ctx'), c.req.valid('param').id, c.req.valid('json')), 200),
@@ -250,7 +250,10 @@ export function registerCollaborationRoutes(app: TrackerApp) {
       tags,
       summary: 'Delete a view',
       request: { params: idParam('viw_01h455vb4pex5vsknk084sn02q') },
-      responses: { 200: json(ViewSchema, 'Deleted'), ...errorResponses('NOT_FOUND', 'FORBIDDEN') },
+      responses: {
+        200: json(ViewSchema, 'Deleted'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'CONFLICT'),
+      },
     }),
     async (c) => c.json(await deleteView(c.get('ctx'), c.req.valid('param').id), 200),
   );

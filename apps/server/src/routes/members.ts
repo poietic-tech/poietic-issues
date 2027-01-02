@@ -84,7 +84,7 @@ export function registerMemberRoutes(app: TrackerApp) {
       request: { params: memberParam, body: jsonBody(UpdateProjectMemberInputSchema) },
       responses: {
         200: json(ProjectMemberSchema, 'Updated'),
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) => {
@@ -100,7 +100,7 @@ export function registerMemberRoutes(app: TrackerApp) {
       summary: 'Remove a project member',
       description: 'Needs manage on the project.',
       request: { params: memberParam },
-      responses: { 204: deleted, ...errorResponses('FORBIDDEN', 'NOT_FOUND') },
+      responses: { 204: deleted, ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => {
       const { project, user } = c.req.valid('param');
@@ -138,7 +138,7 @@ export function registerMemberRoutes(app: TrackerApp) {
       request: { params: groupParam, body: jsonBody(SetProjectGroupGrantInputSchema) },
       responses: {
         200: json(ProjectGroupGrantSchema, 'The grant'),
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'VALIDATION_FAILED'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'VALIDATION_FAILED', 'CONFLICT'),
       },
     }),
     async (c) => {
@@ -156,7 +156,7 @@ export function registerMemberRoutes(app: TrackerApp) {
       request: { params: groupParam },
       responses: {
         204: deleted,
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'VALIDATION_FAILED'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'VALIDATION_FAILED', 'CONFLICT'),
       },
     }),
     async (c) => {
@@ -192,7 +192,7 @@ export function registerMemberRoutes(app: TrackerApp) {
       summary: 'Unlink a repository from a project',
       description: 'Needs manage on the project. Issues that named the repository have it cleared.',
       request: { params: repoParam },
-      responses: { 204: deleted, ...errorResponses('FORBIDDEN', 'NOT_FOUND') },
+      responses: { 204: deleted, ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => {
       const { project, repo } = c.req.valid('param');

@@ -59,7 +59,7 @@ export function registerWebhookRoutes(app: TrackerApp, policy: WebhookPolicy) {
       request: { body: jsonBody(CreateWebhookInputSchema) },
       responses: {
         201: json(WebhookWithSecretSchema, 'Created'),
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) => c.json(await createWebhook(c.get('ctx'), c.req.valid('json'), policy), 201),
@@ -88,7 +88,7 @@ export function registerWebhookRoutes(app: TrackerApp, policy: WebhookPolicy) {
       request: { params: idParam, body: jsonBody(UpdateWebhookInputSchema) },
       responses: {
         200: json(WebhookSchema, 'Updated'),
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) =>

@@ -78,7 +78,10 @@ export function registerFieldRoutes(app: TrackerApp) {
         params: idParam('fld_01h455vb4pex5vsknk084sn02q'),
         body: jsonBody(UpdateCustomFieldInputSchema),
       },
-      responses: { 200: json(CustomFieldSchema, 'Updated'), ...errorResponses('NOT_FOUND') },
+      responses: {
+        200: json(CustomFieldSchema, 'Updated'),
+        ...errorResponses('NOT_FOUND', 'CONFLICT'),
+      },
     }),
     async (c) =>
       c.json(
@@ -95,7 +98,7 @@ export function registerFieldRoutes(app: TrackerApp) {
       request: { params: idParam('fld_01h455vb4pex5vsknk084sn02q') },
       responses: {
         200: json(CustomFieldSchema, 'Deleted'),
-        ...errorResponses('NOT_FOUND', 'FORBIDDEN'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'CONFLICT'),
       },
     }),
     async (c) => c.json(await deleteCustomField(c.get('ctx'), c.req.valid('param').id), 200),
@@ -130,7 +133,7 @@ export function registerFieldRoutes(app: TrackerApp) {
       },
       responses: {
         200: json(CustomFieldSchema, 'The updated field'),
-        ...errorResponses('NOT_FOUND'),
+        ...errorResponses('NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) =>
