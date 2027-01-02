@@ -15,8 +15,13 @@ describe('canInApp', () => {
     expect(canInApp(undefined, 'app.create_project')).toBe(false);
   });
 
-  it('is no when the server is older than the page, and sends no `can`', () => {
-    const { can: _none, ...older } = me('admin', []) as { can?: unknown };
-    expect(canInApp(older as Me, 'app.create_project')).toBe(false);
+  it('goes by their role when the server is older than the page, and sends no `can`', () => {
+    const older = (role: 'admin' | 'member') => {
+      const { can: _none, ...rest } = me(role, []) as { can?: unknown };
+      return rest as Me;
+    };
+    expect(canInApp(older('admin'), 'app.create_project')).toBe(true);
+    expect(canInApp(older('member'), 'app.create_project')).toBe(false);
+    expect(canInApp({ anonymous: true }, 'app.create_project')).toBe(false);
   });
 });

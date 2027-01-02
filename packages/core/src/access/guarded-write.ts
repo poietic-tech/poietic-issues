@@ -1,6 +1,6 @@
 import { type Database, type Kysely, type Tx, withWriteTx } from '@poietic-tech/issues-db';
 import type { ServiceContext } from '../context.ts';
-import { conflict } from '../errors.ts';
+import { DomainError } from '../errors.ts';
 
 const TRIES = 3;
 
@@ -40,5 +40,10 @@ export async function guardedWrite<F extends Json<F>, T>(
     if (result.done) return result.value;
     facts = result.now;
   }
-  throw conflict('This kept changing while your access was being checked. Try again');
+  throw new DomainError(
+    'CONFLICT',
+    'This kept changing while your access was being checked. Try again',
+    undefined,
+    { retry: true },
+  );
 }

@@ -101,6 +101,8 @@ export interface AppEnv {
     /** Re-asks the issuer whether an identity token's session is still live (cached); null when there is no check. */
     credentialStillLive: (() => Promise<boolean>) | null;
     ctx: ServiceContext;
+    /** Set for an error that says to try again (`DomainError.retry`): its response isn't kept for replay. */
+    retry?: boolean;
   };
 }
 

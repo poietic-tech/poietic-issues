@@ -132,7 +132,7 @@ describe(`guardedWrite (${testDialect()})`, () => {
         },
         write: rename,
       }),
-    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    ).rejects.toMatchObject({ code: 'CONFLICT', retry: true });
     expect(decisions).toBe(3);
     expect((await row()).title).toBe('before');
   });
