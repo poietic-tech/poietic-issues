@@ -193,7 +193,7 @@ export function registerAttachmentRoutes(
       request: { params: idParam },
       responses: {
         200: json(AttachmentSchema, 'Deleted'),
-        ...errorResponses('NOT_FOUND', 'FORBIDDEN'),
+        ...errorResponses('NOT_FOUND', 'FORBIDDEN', 'CONFLICT'),
       },
     }),
     async (c) =>

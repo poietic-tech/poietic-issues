@@ -107,7 +107,7 @@ export function registerProjectRoutes(app: TrackerApp) {
       request: { params: projectParam, body: jsonBody(UpdateProjectInputSchema) },
       responses: {
         200: json(ProjectWithAccessSchema, 'Updated'),
-        ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+        ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) =>
@@ -192,7 +192,7 @@ export function registerProjectRoutes(app: TrackerApp) {
       },
       responses: {
         200: json(z.object({ data: z.array(StatusSchema) }), 'Reordered'),
-        ...errorResponses('NOT_FOUND'),
+        ...errorResponses('NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) =>
@@ -294,7 +294,7 @@ export function registerProjectRoutes(app: TrackerApp) {
       },
       responses: {
         200: json(z.object({ data: z.array(IssueTypeSchema) }), 'Reordered'),
-        ...errorResponses('NOT_FOUND'),
+        ...errorResponses('NOT_FOUND', 'CONFLICT'),
       },
     }),
     async (c) =>
@@ -342,7 +342,10 @@ export function registerProjectRoutes(app: TrackerApp) {
         params: idParam('typ_01h455vb4pex5vsknk084sn02q'),
         query: z.object({ moveIssuesTo: z.string().optional() }),
       },
-      responses: { 200: json(IssueTypeSchema, 'Deleted'), ...errorResponses('NOT_FOUND') },
+      responses: {
+        200: json(IssueTypeSchema, 'Deleted'),
+        ...errorResponses('NOT_FOUND', 'CONFLICT'),
+      },
     }),
     async (c) =>
       c.json(
@@ -404,7 +407,7 @@ export function registerProjectRoutes(app: TrackerApp) {
       tags,
       summary: 'Delete a label (removes it from all issues)',
       request: { params: idParam('lbl_01h455vb4pex5vsknk084sn02q') },
-      responses: { 200: json(LabelSchema, 'Deleted'), ...errorResponses('NOT_FOUND') },
+      responses: { 200: json(LabelSchema, 'Deleted'), ...errorResponses('NOT_FOUND', 'CONFLICT') },
     }),
     async (c) => c.json(await deleteLabel(c.get('ctx'), c.req.valid('param').id), 200),
   );
