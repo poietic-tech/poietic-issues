@@ -165,6 +165,21 @@ describe('createSsoVerifier', () => {
     await expect(verifier.verify(token)).rejects.toThrow();
   });
 
+  it("times out a JWKS fetch that never answers for a request's caller too", async () => {
+    const fetchImpl = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      })) as unknown as typeof fetch;
+    const verifier = await verifierWith({ fetchImpl, fetchTimeoutMs: 20 });
+    const { privateKey } = await keypair('k1');
+    const token = await sign(privateKey, { alg: 'ES256', kid: 'k1' }, claims());
+    const request = new Request(ISS, { headers: { authorization: `Bearer ${token}` } });
+    const started = performance.now();
+    await expect(verifier.callerOf(request)).rejects.toThrow();
+    // The package waits 5 seconds by itself.
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it('serves cached keys while the JWKS endpoint is failing', async () => {
     const k = await keypair('k1');
     let down = false;

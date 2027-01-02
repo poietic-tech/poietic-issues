@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import { SYSTEM_ACTOR, withActor } from '../context.ts';
-import { createTestContext, type TestContext } from '../testing.ts';
+import { countQueries, createTestContext, type TestContext } from '../testing.ts';
 import { createComment, listComments } from './comments.ts';
 import { listEvents } from './events.ts';
 import { createIssue, getIssue } from './issues.ts';
@@ -421,6 +421,48 @@ describe(`signInWithSso (${testDialect()})`, () => {
       const { user } = await signInWithSso(sys(), bot('sb4'), opts);
       await updateUser(t.ctx, user.id, { deactivated: true });
       expect((await signInWithSso(sys(), bot('sb4'), opts)).status).toBe('pending');
+    });
+
+    it('looks up the owner that a token names if the row has none, at every sign-in', async () => {
+      await signInWithSso(sys(), bot('sb6'), opts);
+      await expect(
+        signInWithSso(sys(), bot('sb6', { owner: 'sb6-owner' }), opts),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      const owner = await signInWithSso(
+        sys(),
+        { ...bot('sb6-owner', { name: 'Ola', role: 'admin' }), kind: 'human' },
+        opts,
+      );
+      const owned = () => signInWithSso(sys(), bot('sb6', { owner: 'sb6-owner' }), opts);
+      expect(await owned()).toMatchObject({ status: 'active', user: { ownerId: null } });
+      await updateUser(t.ctx, owner.user.id, { deactivated: true });
+      expect(await owned()).toMatchObject({ status: 'owner_inactive', user: { ownerId: null } });
+      // A new handle changes nothing about that.
+      const renamed = await signInWithSso(
+        sys(),
+        bot('sb6', { owner: 'sb6-owner', handle: 'sb-six' }),
+        opts,
+      );
+      expect(renamed).toMatchObject({ status: 'owner_inactive', user: { handle: 'sb-six' } });
+    });
+
+    it('costs one more query for that bot alone', async () => {
+      const person = {
+        ...bot('sb7-owner', { name: 'Uma', role: 'admin' }),
+        kind: 'human',
+      } as const;
+      const owned = bot('sb7-owned', { owner: 'sb7-owner' });
+      const ownerless = bot('sb7');
+      for (const identity of [person, owned, ownerless]) await signInWithSso(sys(), identity, opts);
+      const queries = async (identity: Parameters<typeof signInWithSso>[1]) => {
+        const counted = countQueries(t.db);
+        await signInWithSso({ ...sys(), db: counted.db }, identity, opts);
+        return counted.queries();
+      };
+      expect(await queries(person)).toBe(1);
+      expect(await queries(owned)).toBe(1);
+      expect(await queries(ownerless)).toBe(1);
+      expect(await queries(bot('sb7', { owner: 'sb7-owner' }))).toBe(2);
     });
 
     it('leaves the row of one that is known here as it is, its owner too', async () => {

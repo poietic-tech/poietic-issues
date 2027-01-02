@@ -274,6 +274,56 @@ describe(`who is calling (${testDialect()})`, () => {
       expect(await userOf('sys5')).toEqual(before);
     });
 
+    describe.each([
+      [
+        'a token for the app',
+        (bot: string, owner: string) => delegated(bot, owner, {}, { kind: 'bot' }),
+      ],
+      [
+        "today's token",
+        (bot: string, owner: string) => todaysAgent(bot, owner, { handle: `h-${bot}` }),
+      ],
+    ])('a bot without an owner here, when %s names one', (label, tokenFor) => {
+      const named = (id: string) => `${id}-${label === "today's token" ? 'todays' : 'app'}`;
+
+      it('is taken while that owner is active, and refused while they are deactivated', async () => {
+        const tr = await tracker();
+        const [bot, owner] = [named('r20-bot1'), named('r20-own1')];
+        await tr.signIn(admin(owner));
+        await tr.probe(systemBot(bot));
+        const before = (await userOf(bot))!;
+        expect(before.owner_id).toBeNull();
+        const claims = tokenFor(bot, owner);
+        expect((await tr.probe(claims)).actor.id).toBe(before.id);
+
+        const { id } = (await userOf(owner))!;
+        await updateUser(t.ctx, id, { deactivated: true });
+        const res = await tr.bearer(claims);
+        expect(res.status).toBe(403);
+        expect(await code(res)).toBe('PENDING_APPROVAL');
+        // As itself it has no owner to answer for it, and its row never got one.
+        await tr.probe(systemBot(bot));
+        expect(await userOf(bot)).toEqual(before);
+        await updateUser(t.ctx, id, { deactivated: false });
+        expect((await tr.bearer(claims)).status).toBe(200);
+      });
+
+      it('is refused if that owner has never signed in', async () => {
+        const tr = await tracker();
+        const [bot, owner] = [named('r20-bot2'), named('r20-stranger')];
+        await tr.probe(systemBot(bot));
+        const before = await userOf(bot);
+        const res = await tr.bearer(tokenFor(bot, owner));
+        expect(res.status).toBe(403);
+        expect(await res.json()).toMatchObject({
+          code: 'FORBIDDEN',
+          detail: expect.stringContaining('owner has never signed in here'),
+        });
+        expect(await userOf(bot)).toEqual(before);
+        expect(await userOf(owner)).toBeUndefined();
+      });
+    });
+
     it('refuses an agent whose owner has never signed in, and creates nobody', async () => {
       const tr = await tracker();
       const res = await tr.bearer(delegated('ag6', 'stranger'));
