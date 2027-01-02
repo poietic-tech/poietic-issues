@@ -8,14 +8,29 @@ const services = readdirSync(new URL('services/', here))
   .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
   .map((f) => `services/${f}`);
 
-describe('the sources of the services', () => {
-  const LEVELS =
-    /projectLevel|requireLevel|readableProjectIds|writableProjectIds|whereReadable|requireAdmin|isAdmin\(|atLeast/;
+/** Today's levels and roles, which only `access/own.ts` turns into answers. */
+const LEVELS =
+  /projectLevel|requireLevel|readableProjectIds|writableProjectIds|whereReadable|requireAdmin|isAdmin|atLeast|unrestricted\(|principalOf|inheritedOwner|issuesPolicy|actor\.role/;
+
+describe('the sources of core and the server', () => {
+  const server = new URL('../../../apps/server/src/', here);
+  const sources = [here, server].flatMap((root) =>
+    readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+      .map((f) => [root === here ? f : `server/${f}`, readFileSync(new URL(f, root), 'utf8')]),
+  ) as [string, string][];
 
   it('only own.ts uses the levels and roles of today', () => {
-    // services/events.ts is converted next, with the other lists and the stream.
-    const converted = ['refs.ts', ...services].filter((f) => f !== 'services/events.ts');
-    expect(converted.filter((f) => LEVELS.test(read(f)))).toEqual([]);
+    expect(sources.length).toBeGreaterThan(80);
+    expect(sources.map(([f]) => f)).toEqual(
+      expect.arrayContaining(['services/events.ts', 'server/routes/stream.ts']),
+    );
+    const using = sources.filter(([, text]) => LEVELS.test(text)).map(([f]) => f);
+    expect(using.sort()).toEqual(['access.ts', 'access/own.ts', 'permissions.ts']);
+  });
+
+  it('the package exports none of them', () => {
+    expect(Object.keys(core).filter((name) => LEVELS.test(name))).toEqual([]);
   });
 
   it('every function that writes is among the operations below', () => {

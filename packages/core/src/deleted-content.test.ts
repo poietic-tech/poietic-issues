@@ -11,8 +11,12 @@ import {
   uploadAttachment,
 } from './services/attachments.ts';
 import { createComment, deleteComment, listComments, updateComment } from './services/comments.ts';
-import { ContentRulesMemo, filterEventsForViewer, listEvents } from './services/events.ts';
-import { readableProjectIds, writableProjectIds } from './access.ts';
+import {
+  ContentRulesMemo,
+  eventFilters,
+  filterEventsForViewer,
+  listEvents,
+} from './services/events.ts';
 import { createLink, deleteLink, listIssueLinks } from './services/links.ts';
 import {
   createIssue,
@@ -516,18 +520,17 @@ describe(`deleted content needs write (${testDialect()})`, () => {
       return createContext(db, who.actor, { clock: who.clock, ids: who.ids });
     };
     const filterAll = async (memo?: ContentRulesMemo) => {
-      const access = await Promise.all(
-        viewers.map(async (who) => ({
-          readable: await readableProjectIds(who, who.db.kysely),
-          writable: await writableProjectIds(who, who.db.kysely),
-        })),
-      );
+      const access = await Promise.all(viewers.map((who) => eventFilters(who)));
       // The same access, so they may share: anonymous visitors and a signed-in non-member of a public project.
       expect(new Set(access.map((a) => JSON.stringify(a))).size).toBe(1);
       lookups = 0;
       const filtered = await Promise.all(
         viewers.map((who, i) =>
-          filterEventsForViewer(counted(who), events, { ...access[i], tombstones: true, memo }),
+          filterEventsForViewer(counted(who), events, {
+            filters: access[i],
+            tombstones: true,
+            memo,
+          }),
         ),
       );
       return { filtered, lookups };

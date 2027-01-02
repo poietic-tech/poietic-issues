@@ -1,13 +1,13 @@
 import { z } from '@hono/zod-openapi';
 import {
   ContentRulesMemo,
+  eventFilters,
+  type EventFilters,
   type EventTailer,
   filterEventsForViewer,
   findProjectFor,
   listEvents,
-  type ProjectIdSet,
-  readableProjectIds,
-  writableProjectIds,
+  seesProject,
 } from '@poietic-tech/issues-core';
 import type { TrackerEvent } from '@poietic-tech/issues-schema';
 import { streamSSE } from 'hono/streaming';
@@ -20,7 +20,7 @@ const MAX_REPLAY = 1000;
 /** Events a connection may have waiting; one more and it gets `reset` and is closed (the client reconnects). */
 const MAX_PENDING = 1000;
 
-/** Events after which a viewer's readable projects may differ (membership, visibility, a new project). */
+/** Events after which a viewer may see other projects, or other things in them (membership, visibility, a new project). */
 const changesAccess = (e: TrackerEvent) =>
   e.type.startsWith('project.member_') ||
   e.type.startsWith('project.group_grant_') ||
@@ -31,8 +31,14 @@ const changesAccess = (e: TrackerEvent) =>
 const namesViewer = (e: TrackerEvent, actorId: string) =>
   e.type === 'user.updated' && (e.data.user as { id?: string } | undefined)?.id === actorId;
 
-const canRead = (access: ProjectIdSet, projectId: string) =>
-  access === 'all' || access.includes(projectId);
+/** Before the first answer. */
+const NOTHING: EventFilters = {
+  project: false,
+  write: false,
+  issue: false,
+  comment: false,
+  attachment: false,
+};
 
 /**
  * An event that can end the viewer's read access to its project: the removal of their own membership, or the
@@ -70,16 +76,15 @@ const withoutContent = (e: TrackerEvent, actorId: string): TrackerEvent => ({
  * `reset` event, telling the client to refetch). Optional `?project=` filters to one project.
  *
  * The tailer fans out every event, so each connection applies its viewer's access (the same rules as
- * `GET /events`): only readable projects, and the readable set is re-read when memberships or a project's
- * visibility change. A connection with more than 1000 events waiting gets `reset` and is closed, and a viewer's
+ * `GET /events`), as filters that are asked for again when memberships or a project's visibility change. A connection with more than 1000 events waiting gets `reset` and is closed, and a viewer's
  * stream (with or without `?project=`) is closed after delivering a `user.updated` event about them; the client
  * reconnects as who they are now and resumes. Replay runs on the identity the reconnect authenticated as, so it
  * never closes the stream. A stream also ends when the credential it authenticated with expires (a short SSO session,
  * an identity token), or when the issuer says an identity token's session has ended, so access ended at the issuer
  * does not outlive it here.
  *
- * Readers below write get `issue.deleted` and `attachment.deleted` as content-free tombstones, live and on replay,
- * so open views drop the row. An event that ends the viewer's read access to its project is delivered without its
+ * Who doesn't see deleted content gets `issue.deleted` and `attachment.deleted` as content-free tombstones, live and on
+ * replay, so open views drop the row. An event that ends the viewer's read access to its project is delivered without its
  * content, and a `?project=` stream on that project is then closed. Connections with the same access share their
  * content lookups (`ContentRulesMemo`).
  */
@@ -159,11 +164,9 @@ export function registerStreamRoute(
       });
       let last = resume ?? tailer.lastSeq;
       stream.onAbort(unsubscribe);
-      let readable: Awaited<ReturnType<typeof readableProjectIds>> = [];
-      let writable: Awaited<ReturnType<typeof writableProjectIds>> = [];
+      let filters = NOTHING;
       const readAccess = async () => {
-        readable = await readableProjectIds(ctx, ctx.db.kysely);
-        writable = await writableProjectIds(ctx, ctx.db.kysely);
+        filters = await eventFilters(ctx);
       };
       /**
        * Takes the next run of queued events that share one access state, catching up on access first when the
@@ -177,13 +180,12 @@ export function registerStreamRoute(
         const lost =
           first.projectId !== null &&
           mayEndAccess(first, ctx.actor.id, ctx.actor.groups) &&
-          !canRead(readable, first.projectId);
+          !seesProject(filters, first.projectId);
         let n = 1;
         while (n < queue.length && !changesAccess(queue[n]!)) n++;
         const run = queue.splice(0, n);
         const visible = await filterEventsForViewer(ctx, run, {
-          readable,
-          writable,
+          filters,
           tombstones: true,
           memo,
         });

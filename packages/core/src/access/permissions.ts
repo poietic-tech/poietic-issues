@@ -16,6 +16,8 @@ export interface Permissions {
   can(action: IssuesAction, q?: Question): Promise<boolean>;
   /** The rows that the action is allowed on. Actions on the app itself have none: `check` those. */
   filter(action: IssuesAction): Promise<Filter>;
+  /** `filter` for actions that are needed together. Their answers come from one reading, so that they agree. */
+  filters<A extends IssuesAction>(actions: readonly A[]): Promise<Record<A, Filter>>;
   /** For a button only. */
   hint(action: IssuesAction, q?: Question): Promise<boolean>;
   /**

@@ -1,5 +1,5 @@
 import type { Principal } from '@poietic-tech/access/levels';
-import { type Database, type Kysely, type RawBuilder, sql } from '@poietic-tech/issues-db';
+import type { Database, Kysely } from '@poietic-tech/issues-db';
 import { type AccessLevel, issuesPolicy } from '@poietic-tech/issues-schema';
 import type { Actor, ServiceContext } from './context.ts';
 import { DomainError, forbidden, notFound } from './errors.ts';
@@ -283,25 +283,4 @@ export async function writableProjectIds(ctx: Who, db: Exec): Promise<'all' | st
     for (const r of viaGroup) ids.add(r.project_id);
   }
   return [...ids];
-}
-
-/**
- * Adds "the project id in `column` is readable" to a query (e.g. `'i.project_id'`). Admins and the system
- * actor are unrestricted; an actor who can read nothing gets no rows. Pass `known` to reuse a
- * `readableProjectIds` result.
- */
-export async function whereReadable<QB extends { where(expr: RawBuilder<boolean>): QB }>(
-  ctx: ServiceContext,
-  db: Exec,
-  qb: QB,
-  column: string,
-  known?: 'all' | string[],
-): Promise<QB> {
-  const readable = known ?? (await readableProjectIds(ctx, db));
-  if (readable === 'all') return qb;
-  return qb.where(
-    readable.length
-      ? sql<boolean>`${sql.ref(column)} in (${sql.join(readable.map((id) => sql`${id}`))})`
-      : sql<boolean>`1 = 0`,
-  );
 }

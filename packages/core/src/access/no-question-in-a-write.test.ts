@@ -62,6 +62,7 @@ describe(`inside a write transaction (${testDialect()})`, () => {
       can: async (action, q) => (asks(`can ${action}`), permissions.can(action, q)),
       hint: async (action, q) => (asks(`hint ${action}`), permissions.hint(action, q)),
       hints: async (actions, ids) => (asks(`hints ${actions}`), permissions.hints(actions, ids)),
+      filters: async (actions) => (asks(`filters ${actions}`), permissions.filters(actions)),
       filter: async (action) => (asks(`filter ${action}`), permissions.filter(action)),
       goodUntil: async () => (asks('goodUntil'), permissions.goodUntil()),
     };

@@ -36,9 +36,11 @@ interface Who {
   id: string | null;
 }
 
+type Level = Exclude<AccessLevel, 'none'>;
+
 interface Reach extends Who {
   /** Where the caller has at least this level. */
-  at(level: Exclude<AccessLevel, 'none'>): Promise<Filter>;
+  at(level: Level): Promise<Filter>;
 }
 
 const all = (...of: Filter[]): Filter => {
@@ -69,7 +71,7 @@ const BY_ROLE = {
   'person.see_email': selfOrAdmin,
 } satisfies Partial<Record<IssuesAction, (who: Who) => Filter>>;
 
-const level = (need: Exclude<AccessLevel, 'none'>) => (r: Reach) => r.at(need);
+const level = (need: Level) => (r: Reach) => r.at(need);
 /** What was deleted is there only for those who can write. */
 const unlessDeleted =
   (...deleted: string[]) =>
@@ -167,39 +169,56 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
     return matches(await BY_PROJECT[view](here), q) ? refused : 'not_found';
   }
 
-  const everywhere: Reach = {
-    ...who,
-    async at(need) {
-      const ids = await projectIds(need);
-      return ids === 'all' || (ids.length > 0 && { in: ids });
-    },
-  };
-
-  async function projectIds(need: Exclude<AccessLevel, 'none'>): Promise<'all' | string[]> {
-    if (need === 'read') return readableProjectIds(ctx, db.kysely);
-    const writable = await writableProjectIds(ctx, db.kysely);
-    // Whoever can write everywhere is an admin, or inherits an admin's access, and manages everything.
-    if (need === 'write' || writable === 'all' || writable.length === 0) return writable;
-    const projects = await db.kysely
-      .selectFrom('projects')
-      .select(['id', 'visibility'])
-      .where('id', 'in', writable)
-      .execute();
-    const levels = await projectLevels(ctx, db.kysely, projects);
-    return writable.filter((id) => atLeast(levels.get(id) ?? 'none', need));
+  /** The caller's levels on all projects, each read once at most. */
+  function everywhere(): Reach {
+    const known = new Map<Level, Promise<'all' | string[]>>();
+    const projectIds = (need: Level) => {
+      const ids = known.get(need) ?? read(need);
+      known.set(need, ids);
+      return ids;
+    };
+    async function read(need: Level): Promise<'all' | string[]> {
+      if (need === 'read') return readableProjectIds(ctx, db.kysely);
+      if (need === 'write') return writableProjectIds(ctx, db.kysely);
+      const writable = await projectIds('write');
+      // Whoever can write everywhere is an admin, or inherits an admin's access, and manages everything.
+      if (writable === 'all' || writable.length === 0) return writable;
+      const projects = await db.kysely
+        .selectFrom('projects')
+        .select(['id', 'visibility'])
+        .where('id', 'in', writable)
+        .execute();
+      const levels = await projectLevels(ctx, db.kysely, projects);
+      return writable.filter((id) => atLeast(levels.get(id) ?? 'none', need));
+    }
+    return {
+      ...who,
+      async at(need) {
+        const ids = await projectIds(need);
+        return ids === 'all' || (ids.length > 0 && { in: ids });
+      },
+    };
   }
 
   const can = async (action: IssuesAction, q?: Question) => (await check(action, q)) === 'ok';
-  async function filter(action: IssuesAction): Promise<Filter> {
-    if (isSystem) return true;
-    engine.filter(action);
-    return ruleOf(action, everywhere);
+
+  async function filters<A extends IssuesAction>(
+    actions: readonly A[],
+  ): Promise<Record<A, Filter>> {
+    const reach = everywhere();
+    const answers = {} as Record<A, Filter>;
+    for (const action of actions) {
+      if (!isSystem) engine.filter(action);
+      answers[action] = isSystem || (await ruleOf(action, reach));
+    }
+    return answers;
   }
 
   return {
     check,
     can,
-    filter,
+    filter: async (action) => (await filters([action]))[action],
+    filters,
     hint: can,
     async hints(actions, projectIds) {
       const hints = new Map(

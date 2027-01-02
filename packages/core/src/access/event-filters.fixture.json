@@ -1,0 +1,1688 @@
+{
+  "log": {
+    "pub: issue.created, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.created, trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.created, purged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.created, other": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.created, inTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      }
+    },
+    "pub: issue.created, inPurged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      }
+    },
+    "pub: issue.created, inLive": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.updated, inTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      }
+    },
+    "pub: issue.updated, parent from live to other": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from live to other and title": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from live to trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from live to trashed and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from live to null": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from live to null and title": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from trashed to live": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent.from": null
+      }
+    },
+    "pub: issue.updated, parent from trashed to live and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent.from": null
+      }
+    },
+    "pub: issue.updated, parent from trashed to purged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from trashed to purged and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from trashed to null": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from trashed to null and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from purged to live": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent.from": null
+      }
+    },
+    "pub: issue.updated, parent from purged to live and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.changes.parent.from": null
+      }
+    },
+    "pub: issue.updated, parent from null to live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from null to live and title": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.updated, parent from null to trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.updated, parent from null to trashed and title": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      }
+    },
+    "pub: issue.deleted, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.deleted, trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.deleted, inTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      }
+    },
+    "pub: issue.deleted, purged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.deleted, without a key": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.deleted, without an issue": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.restored, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue.restored, trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: issue.restored, purged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: comment.created, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: comment.updated, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: comment.deleted, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: comment.created, removed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": "",
+        "data.comment.deletedAt": "2026-01-02T00:00:00.000Z"
+      }
+    },
+    "pub: comment.updated, removed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": "",
+        "data.comment.deletedAt": "2026-01-02T00:00:00.000Z"
+      }
+    },
+    "pub: comment.deleted, removed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": ""
+      }
+    },
+    "pub: comment.created, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": ""
+      }
+    },
+    "pub: comment.updated, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": ""
+      }
+    },
+    "pub: comment.deleted, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data.comment.body": ""
+      }
+    },
+    "pub: comment.created, onTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: comment.updated, onTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: comment.deleted, onTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: comment.created, without a comment": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: link.created, both live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: link.created, to trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, from trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, to live in prv": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "pub: link.created, to trashed in prv": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "pub: link.created, to live in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, to trashed in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.deleted, both live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: link.deleted, to trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.deleted, from trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.deleted, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.deleted, to live in prv": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "pub: link.deleted, to trashed in prv": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "pub: link.deleted, to live in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.deleted, to trashed in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, with one end": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: link.created, without a link": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: attachment.created, onComment": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: attachment.created, onRemoved": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, deleted": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, onTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, deletedOnTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.created, without an attachment": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, live": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: attachment.deleted, onComment": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: attachment.deleted, onRemoved": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, deleted": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, onTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, deletedOnTrashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: attachment.deleted, without an attachment": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "pub: project.created, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.updated, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.updated, made private": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.member_added, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.member_changed, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.member_removed, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.group_grant_added, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.group_grant_changed, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.group_grant_removed, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.repo_added, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: project.repo_removed, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: status.created, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: status.updated, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: status.deleted, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue_type.created, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue_type.updated, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: issue_type.deleted, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: label.created, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: label.updated, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: label.deleted, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: field.created, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: field.updated, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "pub: field.deleted, ": {
+      "admin manager editor viewer nonMember anonymous removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all"
+    },
+    "prv: issue.created, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.created, trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.created, purged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.created, other": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.created, inTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.created, inPurged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.created, inLive": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.updated, inTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to other": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to other and title": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to trashed and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to null": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from live to null and title": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to live": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent.from": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to live and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent.from": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to purged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to purged and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to null": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from trashed to null and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from purged to live": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent.from": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from purged to live and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.changes.parent.from": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from null to live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from null to live and title": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from null to trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.updated, parent from null to trashed and title": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null,
+        "data.changes.parent": "(left out)"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, inTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.issue.parentId": null,
+        "data.issue.parent": null
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, purged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, without a key": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, without an issue": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.restored, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.restored, trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: issue.restored, purged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: comment.created, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.updated, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.deleted, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.created, removed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": "",
+        "data.comment.deletedAt": "2026-01-02T00:00:00.000Z"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.updated, removed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": "",
+        "data.comment.deletedAt": "2026-01-02T00:00:00.000Z"
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.deleted, removed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": ""
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.created, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": ""
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.updated, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": ""
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.deleted, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data.comment.body": ""
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: comment.created, onTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: comment.updated, onTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: comment.deleted, onTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: comment.created, without a comment": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: link.created, both live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: link.created, to trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: link.created, from trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: link.created, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.created, to live in pub": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: link.created, to trashed in pub": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.created, to live in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.created, to trashed in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.deleted, both live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: link.deleted, from trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to live in pub": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to trashed in pub": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to live in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.deleted, to trashed in oth": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.created, with one end": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: link.created, without a link": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "prv: attachment.created, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.created, onComment": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.created, onRemoved": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.created, deleted": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.created, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.created, onTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.created, deletedOnTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.created, without an attachment": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, live": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, onComment": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, onRemoved": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, deleted": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, onTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, deletedOnTrashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, without an attachment": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer nonMember anonymous removed editsOne ownedOnly": "nothing"
+    },
+    "prv: project.created, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.updated, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.updated, made private": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.member_added, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.member_changed, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.member_removed, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.group_grant_added, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.group_grant_changed, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.group_grant_removed, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.repo_added, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: project.repo_removed, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: status.created, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: status.updated, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: status.deleted, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue_type.created, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue_type.updated, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue_type.deleted, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: label.created, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: label.updated, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: label.deleted, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: field.created, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: field.updated, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: field.deleted, ": {
+      "admin manager editor viewer system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "oth: issue.created, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, other": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, inTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, inPurged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.created, inLive": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, inTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to other": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to other and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to trashed and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to null": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from live to null and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to live and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to purged and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to null": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from trashed to null and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from purged to live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from purged to live and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from null to live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from null to live and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from null to trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.updated, parent from null to trashed and title": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, inTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, without a key": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.deleted, without an issue": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.restored, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.restored, trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue.restored, purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.created, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.updated, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.deleted, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.created, removed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.updated, removed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.deleted, removed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.created, gone": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.updated, gone": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.deleted, gone": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.created, onTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.updated, onTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.deleted, onTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: comment.created, without a comment": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, both live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, from trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to live in pub": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to trashed in pub": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to live in prv": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, to trashed in prv": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, both live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, from trashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to purged": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to live in pub": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to trashed in pub": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to live in prv": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.deleted, to trashed in prv": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, with one end": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: link.created, without a link": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, onComment": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, onRemoved": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, deleted": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, gone": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, onTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, deletedOnTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.created, without an attachment": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, live": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, onComment": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, onRemoved": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, deleted": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, gone": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, onTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, deletedOnTrashed": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: attachment.deleted, without an attachment": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.created, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.updated, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.updated, made private": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.member_added, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.member_changed, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.member_removed, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.group_grant_added, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.group_grant_changed, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.group_grant_removed, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.repo_added, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: project.repo_removed, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: status.created, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: status.updated, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: status.deleted, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue_type.created, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue_type.updated, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: issue_type.deleted, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: label.created, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: label.updated, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: label.deleted, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: field.created, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: field.updated, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "oth: field.deleted, ": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "user.created, admin": {
+      "admin system": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, admin's email": {
+      "admin system": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "nothing"
+    },
+    "user.updated, admin's name": {
+      "admin system": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, admin's email and name": {
+      "admin system": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null,
+        "data.changes.email": "(left out)"
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nothing of admin": {
+      "admin system": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, admin, without changes": {
+      "admin system": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.created, viewer": {
+      "admin viewer system": "all",
+      "manager editor nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, viewer's email": {
+      "admin viewer system": "all",
+      "manager editor nonMember anonymous removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "nothing"
+    },
+    "user.updated, viewer's name": {
+      "admin viewer system": "all",
+      "manager editor nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, viewer's email and name": {
+      "admin viewer system": "all",
+      "manager editor nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null,
+        "data.changes.email": "(left out)"
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nothing of viewer": {
+      "admin viewer system": "all",
+      "manager editor nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, viewer, without changes": {
+      "admin viewer system": "all",
+      "manager editor nonMember removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.created, nonMember": {
+      "admin nonMember system": "all",
+      "manager editor viewer removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nonMember's email": {
+      "admin nonMember system": "all",
+      "manager editor viewer anonymous removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "nothing"
+    },
+    "user.updated, nonMember's name": {
+      "admin nonMember system": "all",
+      "manager editor viewer removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nonMember's email and name": {
+      "admin nonMember system": "all",
+      "manager editor viewer removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null,
+        "data.changes.email": "(left out)"
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nothing of nonMember": {
+      "admin nonMember system": "all",
+      "manager editor viewer removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nonMember, without changes": {
+      "admin nonMember system": "all",
+      "manager editor viewer removed editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.created, heirOfAdmin": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, heirOfAdmin's email": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember anonymous removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": "nothing"
+    },
+    "user.updated, heirOfAdmin's name": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, heirOfAdmin's email and name": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": {
+        "data.user.email": null,
+        "data.changes.email": "(left out)"
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, nothing of heirOfAdmin": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, heirOfAdmin, without changes": {
+      "admin system heirOfAdmin": "all",
+      "manager editor viewer nonMember removed editsOne inGroup heirOfEditor heirOfGroup ownedOnly": {
+        "data.user.email": null
+      },
+      "anonymous": "nothing"
+    },
+    "user.updated, without a user": {
+      "admin manager editor viewer nonMember removed system editsOne inGroup heirOfEditor heirOfAdmin heirOfGroup ownedOnly": "all",
+      "anonymous": "nothing"
+    }
+  },
+  "live": {
+    "pub: issue.deleted, trashed": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data": {
+          "issue": {
+            "id": "iss_pub_trashed",
+            "key": "PUB-2"
+          }
+        }
+      }
+    },
+    "pub: issue.deleted, purged": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data": {
+          "issue": {
+            "id": "iss_pub_purged",
+            "key": "PUB-3"
+          }
+        }
+      }
+    },
+    "pub: attachment.deleted, onRemoved": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data": {
+          "issue": {
+            "id": "iss_pub_live",
+            "key": "PUB-1"
+          },
+          "attachment": {
+            "id": "att_pub_onRemoved"
+          }
+        }
+      }
+    },
+    "pub: attachment.deleted, deleted": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data": {
+          "issue": {
+            "id": "iss_pub_live",
+            "key": "PUB-1"
+          },
+          "attachment": {
+            "id": "att_pub_deleted"
+          }
+        }
+      }
+    },
+    "pub: attachment.deleted, gone": {
+      "admin manager editor system editsOne heirOfEditor heirOfAdmin": "all",
+      "viewer nonMember anonymous removed inGroup heirOfGroup ownedOnly": {
+        "data": {
+          "issue": {
+            "id": "iss_pub_live",
+            "key": "PUB-1"
+          },
+          "attachment": {
+            "id": "att_pub_gone"
+          }
+        }
+      }
+    },
+    "prv: issue.deleted, trashed": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data": {
+          "issue": {
+            "id": "iss_prv_trashed",
+            "key": "PRV-2"
+          }
+        }
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: issue.deleted, purged": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data": {
+          "issue": {
+            "id": "iss_prv_purged",
+            "key": "PRV-3"
+          }
+        }
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, onRemoved": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data": {
+          "issue": {
+            "id": "iss_prv_live",
+            "key": "PRV-1"
+          },
+          "attachment": {
+            "id": "att_prv_onRemoved"
+          }
+        }
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, deleted": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data": {
+          "issue": {
+            "id": "iss_prv_live",
+            "key": "PRV-1"
+          },
+          "attachment": {
+            "id": "att_prv_deleted"
+          }
+        }
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    },
+    "prv: attachment.deleted, gone": {
+      "admin manager editor system inGroup heirOfEditor heirOfAdmin heirOfGroup": "all",
+      "viewer editsOne": {
+        "data": {
+          "issue": {
+            "id": "iss_prv_live",
+            "key": "PRV-1"
+          },
+          "attachment": {
+            "id": "att_prv_gone"
+          }
+        }
+      },
+      "nonMember anonymous removed ownedOnly": "nothing"
+    }
+  }
+}
