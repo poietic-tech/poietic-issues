@@ -77,6 +77,36 @@ describe(`guardedWrite (${testDialect()})`, () => {
     expect(written).toEqual([{ id, deleted: true }]);
   });
 
+  it('compares with what was read, whatever `decide` does to it', async () => {
+    let decisions = 0;
+    const written: Facts[] = [];
+    await guardedWrite(t.ctx, {
+      facts,
+      async decide(f) {
+        if (++decisions > 1) return;
+        await trash(true);
+        f.deleted = true; // as it is now, which isn't what was decided on
+      },
+      async write(_tx, f) {
+        written.push(f);
+      },
+    });
+    expect(decisions).toBe(2);
+    expect(written).toEqual([{ id, deleted: true }]);
+  });
+
+  it('takes only facts that are plain JSON', () => {
+    const steps = { decide: async () => {}, write: async () => {} };
+    // Never run: these are for the type check.
+    const wrong = () => [
+      // @ts-expect-error a Set is `{}` in JSON
+      guardedWrite(t.ctx, { ...steps, facts: async () => ({ ids: new Set(['a']) }) }),
+      // @ts-expect-error a Map is, too
+      guardedWrite(t.ctx, { ...steps, facts: async () => new Map([['a', 1]]) }),
+    ];
+    expect(wrong).toBeTypeOf('function');
+  });
+
   it('writes nothing if the second decision is no', async () => {
     await expect(
       guardedWrite(t.ctx, {

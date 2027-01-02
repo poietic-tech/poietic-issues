@@ -36,7 +36,7 @@ flowchart LR
 ## Request lifecycle
 
 1. **Request context.** `requestId` middleware assigns `X-Request-Id`.
-2. **Authentication.** `authenticate` resolves the actor (identity-token bearer, session cookie, or the trusted local actor) and builds a `ServiceContext { db, actor, clock, ids, requestId }`.
+2. **Authentication.** `authenticate` resolves the actor (identity-token bearer, session cookie, or the trusted local actor) and builds a `ServiceContext { db, actor, permissions, clock, ids, requestId }`.
 3. **Idempotency.** For POSTs with `Idempotency-Key`, the `idempotency` middleware claims the key or replays the stored response.
 4. **Validation.** The route validates input with Zod (`defaultHook` → problem+json) and calls a core service.
 5. **Write transaction.** The service runs in `withWriteTx` ([ADR 0003](adr/0003-write-transactions.md)). It validates and resolves refs, writes, and appends an event, all in one transaction.

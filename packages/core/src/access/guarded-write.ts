@@ -4,6 +4,9 @@ import { conflict } from '../errors.ts';
 
 const TRIES = 3;
 
+/** What JSON keeps as it is. A `Set`, a `Map` or a `Date` isn't, and two of them would look the same. */
+type Json<F> = { [K in keyof F]: F[K] extends (...args: never[]) => unknown ? never : Json<F[K]> };
+
 type Result<F, T> = { done: true; value: T } | { done: false; now: F };
 
 /**
@@ -11,12 +14,12 @@ type Result<F, T> = { done: true; value: T } | { done: false; now: F };
  * reads the same facts again. If they are no longer those that were decided on, it writes nothing and the decision is
  * made again, on what is there now.
  */
-export async function guardedWrite<F, T>(
+export async function guardedWrite<F extends Json<F>, T>(
   ctx: ServiceContext,
   steps: {
     /**
      * Ids, states and owners that the decision needs. Never a whole row, or any edit starts it over. They are compared
-     * as JSON, so a list needs an order.
+     * as JSON, so they are plain JSON, and a list needs an order.
      */
     facts(db: Kysely<Database>): Promise<F>;
     /** Asks `ctx.permissions`. Writes nothing. */

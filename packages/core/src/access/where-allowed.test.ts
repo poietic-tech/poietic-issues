@@ -86,8 +86,8 @@ describe(`whereAllowed (${testDialect()})`, () => {
   );
 
   it('throws for a fact that has no column', () => {
-    expect(() => whereAllowed({ fact: 'x', is: true }, { project: 'p' })).toThrow('x');
-    expect(() => whereAllowed({ person: 'y', oneOf: [ada] }, { project: 'p' })).toThrow('y');
+    expect(() => whereAllowed({ fact: 'x', is: true }, { project: 'p' })).toThrow('"x"');
+    expect(() => whereAllowed({ person: 'y', oneOf: [ada] }, { project: 'p' })).toThrow('"y"');
     // Even where the rest would decide, and for a name that every object has.
     expect(() =>
       whereAllowed({ any: [true, { fact: 'constructor', is: true }] }, { project: 'p', flags: {} }),

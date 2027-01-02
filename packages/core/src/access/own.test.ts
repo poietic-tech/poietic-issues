@@ -151,6 +151,13 @@ describe(`today's rules (${testDialect()})`, () => {
 
   const live = (id: string): Question => ({ in: id, deleted: false });
   const as = (actor: Actor) => withActor(t.ctx, actor).permissions;
+  /** Takes back what these tests `grant` the member, and nobody else's membership. */
+  const leave = () =>
+    t.db.kysely
+      .deleteFrom('project_members')
+      .where('project_id', '=', hidden)
+      .where('user_id', '=', t.member.actor.id)
+      .execute();
 
   beforeAll(async () => {
     t = await createTestContext();
@@ -235,7 +242,7 @@ describe(`today's rules (${testDialect()})`, () => {
   it('a question that leaves something out is a mistake, never an answer', async () => {
     const { permissions } = t.ctx;
     await expect(permissions.check('issue.view', { in: open })).rejects.toThrow('deleted');
-    await expect(permissions.check('project.view')).rejects.toThrow('in');
+    await expect(permissions.check('project.view')).rejects.toThrow('needs `in`');
     await expect(
       permissions.check('comment.view', { in: open, author: null, removed: false }),
     ).rejects.toThrow('issue.deleted');
@@ -248,7 +255,7 @@ describe(`today's rules (${testDialect()})`, () => {
     await grant(t, hidden, t.member, 'viewer');
     expect(await permissions.can('project.view', { in: hidden })).toBe(true);
     expect(matches(await permissions.filter('issue.view'), live(hidden))).toBe(true);
-    await t.db.kysely.deleteFrom('project_members').execute();
+    await leave();
     expect(await permissions.can('project.view', { in: hidden })).toBe(false);
     expect(matches(await permissions.filter('issue.view'), live(hidden))).toBe(false);
   });
@@ -308,6 +315,6 @@ describe(`today's rules (${testDialect()})`, () => {
       'forbidden',
     );
     expect(await heir.check('comment.edit', { ...comment, author: user.id })).toBe('ok');
-    await t.db.kysely.deleteFrom('project_members').execute();
+    await leave();
   });
 });
