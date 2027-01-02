@@ -43,7 +43,10 @@ export function problem(
 }
 
 export function problemFromError(c: Context, error: unknown): Response {
-  if (error instanceof DomainError) return problem(c, error.code, error.message, error.errors);
+  if (error instanceof DomainError) {
+    if (error.retry) c.set('retry', true); // for the `idempotency` middleware
+    return problem(c, error.code, error.message, error.errors);
+  }
   if (isZodError(error)) {
     const errors = zodIssuesToFieldErrors(error);
     return problem(

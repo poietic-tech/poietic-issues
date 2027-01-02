@@ -1,6 +1,5 @@
 import {
   type Database,
-  type Kysely,
   type Selectable,
   type Tx,
   toJson,
@@ -11,19 +10,23 @@ import {
   CreateProjectInputSchema,
   DEFAULT_ISSUE_TYPES,
   defaultViewConfig,
-  type ProjectRepo,
+  type IssuesAction,
+  PROJECT_ACTIONS,
+  type ProjectAction,
+  type ProjectAccess,
   type ProjectWithAccess,
   type StatusCategory,
   type UpdateProjectInput,
   UpdateProjectInputSchema,
 } from '@poietic-tech/issues-schema';
-import { type AccessLevel, projectLevel, projectLevels, whereReadable } from '../access.ts';
+import { requireAppAction } from '../access/permissions.ts';
+import { writeTo } from '../access/targets.ts';
+import { whereAllowed } from '../access/where-allowed.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
 import { conflict, isUniqueViolation, notFound, parseInput } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toProject, toStatus } from '../mappers.ts';
-import { requireAdmin } from '../permissions.ts';
-import { getIssueTypeRow, getProjectRow } from '../refs.ts';
+import { aProject, findProjectFor, getIssueTypeRow } from '../refs.ts';
 import { createDefaultIssueTypes } from './issue-types.ts';
 import { reposOf } from './repos.ts';
 
@@ -41,44 +44,45 @@ export const DEFAULT_STATUSES: ReadonlyArray<{
   { name: 'Canceled', category: 'canceled', color: '#95a2b3' },
 ];
 
-type Exec = Kysely<Database>;
+type ProjectRow = Selectable<Database['projects']>;
+
+/** Sums up what somebody can do in a project that they can see. */
+function accessOf(can: readonly ProjectAction[]): ProjectAccess {
+  if (can.includes('project.configure')) return 'manage';
+  return can.includes('project.edit') ? 'write' : 'read';
+}
 
 /**
- * The project plus the actor's access to it (pass `known` to skip the lookup). A readable project never has
- * level `none`; `read` is the type-only fallback.
+ * Projects with what the actor can do in each. It costs the same number of queries for any number of them.
+ * Never in a write transaction: it asks for permissions.
  */
-async function withAccess(
-  ctx: ServiceContext,
-  db: Exec,
-  row: Selectable<Database['projects']>,
-  repos?: ProjectRepo[],
-  known?: AccessLevel,
-): Promise<ProjectWithAccess> {
-  const level = known ?? (await projectLevel(ctx, db, row));
-  const linked = repos ?? (await reposOf(db, [row.id])).get(row.id) ?? [];
-  return { ...toProject(row, linked), myAccess: level === 'none' ? 'read' : level };
+async function withAccess(ctx: ServiceContext, rows: ProjectRow[]): Promise<ProjectWithAccess[]> {
+  const ids = rows.map((r) => r.id);
+  const repos = await reposOf(ctx.db.kysely, ids);
+  const allowed = await ctx.permissions.hints(PROJECT_ACTIONS, ids);
+  return rows.map((r) => {
+    const can = PROJECT_ACTIONS.filter((action) => allowed.get(r.id)?.has(action));
+    return { ...toProject(r, repos.get(r.id) ?? []), myAccess: accessOf(can), can };
+  });
 }
 
 export async function listProjects(
   ctx: ServiceContext,
   opts: { includeArchived?: boolean } = {},
 ): Promise<ProjectWithAccess[]> {
-  let q = ctx.db.kysely.selectFrom('projects').selectAll().orderBy('key');
-  if (!opts.includeArchived) q = q.where('archived_at', 'is', null);
-  q = await whereReadable(ctx, ctx.db.kysely, q, 'id');
-  const rows = await q.execute();
-  const repos = await reposOf(
-    ctx.db.kysely,
-    rows.map((r) => r.id),
-  );
-  const levels = await projectLevels(ctx, ctx.db.kysely, rows);
-  return Promise.all(
-    rows.map((r) => withAccess(ctx, ctx.db.kysely, r, repos.get(r.id) ?? [], levels.get(r.id))),
-  );
+  let q = ctx.db.kysely
+    .selectFrom('projects as p')
+    .selectAll('p')
+    .where(whereAllowed(await ctx.permissions.filter('project.view'), { project: 'p.id' }))
+    .orderBy('p.key');
+  if (!opts.includeArchived) q = q.where('p.archived_at', 'is', null);
+  return withAccess(ctx, await q.execute());
 }
 
 export async function getProject(ctx: ServiceContext, ref: string): Promise<ProjectWithAccess> {
-  return withAccess(ctx, ctx.db.kysely, await getProjectRow(ctx, ctx.db.kysely, ref, 'read'));
+  const row = await findProjectFor(ctx, ctx.db.kysely, ref, 'project.view');
+  const [project] = await withAccess(ctx, [row]);
+  return project!;
 }
 
 /**
@@ -101,12 +105,13 @@ export async function createProject(
   ctx: ServiceContext,
   input: CreateProjectInput,
 ): Promise<ProjectWithAccess> {
-  requireAdmin(ctx, 'create projects');
+  await requireAppAction(ctx, 'app.create_project');
   const data = parseInput(CreateProjectInputSchema, input);
   const defaultTypeName = data.defaultType == null ? null : seededDefaultType(data.defaultType);
   const now = nowIso(ctx);
+  let made: ProjectRow;
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
+    made = await withWriteTx(ctx.db, async (tx) => {
       const row = await tx
         .insertInto('projects')
         .values({
@@ -139,12 +144,14 @@ export async function createProject(
           .set({ default_type_id: created.default_type_id })
           .where('id', '=', row.id)
           .execute();
-      return withAccess(ctx, tx, created, project.repos);
+      return created;
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw conflict(`A project with key "${data.key}" already exists`);
     throw error;
   }
+  const [project] = await withAccess(ctx, [made]);
+  return project!;
 }
 
 async function createDefaults(
@@ -200,12 +207,14 @@ export async function updateProject(
   input: UpdateProjectInput,
 ): Promise<ProjectWithAccess> {
   const patch = parseInput(UpdateProjectInputSchema, input);
-  if (patch.archived !== undefined) requireAdmin(ctx, 'archive projects');
-  return withWriteTx(ctx.db, async (tx) => {
-    const needsManage =
-      patch.name !== undefined || patch.description !== undefined || patch.visibility !== undefined;
-    // The default type is part of managing the project's types, which editors do (ADR 0040).
-    const row = await getProjectRow(ctx, tx, ref, needsManage ? 'manage' : 'write');
+  const actions: IssuesAction[] = [];
+  if (patch.archived !== undefined) actions.push('project.archive');
+  if (patch.name !== undefined || patch.description !== undefined)
+    actions.push('project.configure');
+  if (patch.visibility !== undefined) actions.push('project.share');
+  // The default type is part of managing the project's types, which editors do (ADR 0040).
+  if (patch.defaultType !== undefined || actions.length === 0) actions.push('project.edit');
+  const updated = await writeTo(ctx, actions, aProject(ref), async (tx, row) => {
     const defaultTypeId =
       patch.defaultType === undefined
         ? undefined
@@ -243,6 +252,8 @@ export async function updateProject(
         projectId: project.id,
         data: { project, changes },
       });
-    return withAccess(ctx, tx, updated, repos);
+    return updated;
   });
+  const [project] = await withAccess(ctx, [updated]);
+  return project!;
 }

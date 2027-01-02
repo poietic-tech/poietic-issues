@@ -491,11 +491,127 @@
       "Me": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/User"
+            "$ref": "#/components/schemas/SignedInMe"
           },
           {
             "$ref": "#/components/schemas/AnonymousMe"
           }
+        ]
+      },
+      "SignedInMe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "usr_01h455vb4pex5vsknk084sn02q"
+          },
+          "handle": {
+            "type": "string",
+            "example": "ada"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ada Lovelace"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent",
+              "system"
+            ],
+            "description": "Humans and AI agents are both first-class actors; `system` is internal."
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserOwner"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 UTC timestamp.",
+            "example": "2026-09-26T13:49:00.123Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 UTC timestamp.",
+            "example": "2026-09-26T13:49:00.123Z"
+          },
+          "deactivatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO-8601 UTC timestamp.",
+            "example": "2026-09-26T13:49:00.123Z"
+          },
+          "ownerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For an agent signed in through SSO, the user it acts for; null otherwise."
+          },
+          "inheritsOwnerAccess": {
+            "type": "boolean",
+            "description": "Whether this agent also gets its owner's project access (ADR 0046): on each project, the higher of its own level and its owner's. Never the owner's global admin role. Always false for humans."
+          },
+          "can": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "app.see_people",
+                "app.create_project",
+                "app.manage_users",
+                "app.manage_webhooks"
+              ]
+            },
+            "description": "What the caller can do in the tracker as a whole, for showing or hiding controls. What they can do in a project is in `ProjectWithAccess.can`."
+          }
+        },
+        "required": [
+          "id",
+          "handle",
+          "name",
+          "kind",
+          "avatarUrl",
+          "email",
+          "role",
+          "createdAt",
+          "updatedAt",
+          "deactivatedAt",
+          "ownerId",
+          "inheritsOwnerAccess",
+          "can"
         ]
       },
       "AnonymousMe": {
@@ -667,6 +783,29 @@
               "manage"
             ],
             "description": "The caller's access to this project."
+          },
+          "can": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "project.view",
+                "project.comment",
+                "project.edit",
+                "project.moderate",
+                "project.configure",
+                "project.share",
+                "project.archive",
+                "project.save_view"
+              ]
+            },
+            "description": "What the caller can do in this project, for showing or hiding controls. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.",
+            "example": [
+              "project.view",
+              "project.comment",
+              "project.edit",
+              "project.save_view"
+            ]
           }
         },
         "required": [
@@ -680,7 +819,8 @@
           "createdAt",
           "updatedAt",
           "archivedAt",
-          "myAccess"
+          "myAccess",
+          "can"
         ]
       },
       "ProjectVisibility": {
@@ -3595,7 +3735,7 @@
           "Auth"
         ],
         "summary": "The authenticated user",
-        "description": "Signed-out visitors get `{ \"anonymous\": true }` instead of a user.",
+        "description": "Signed-out visitors get `{ \"anonymous\": true }` instead of a user. `can` is what the caller can do in the tracker as a whole.",
         "responses": {
           "200": {
             "description": "Current user, or { anonymous: true }",
@@ -3914,7 +4054,7 @@
           "Projects"
         ],
         "summary": "List projects",
-        "description": "Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each.",
+        "description": "Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each, and `can` what they can do in it.",
         "parameters": [
           {
             "schema": {

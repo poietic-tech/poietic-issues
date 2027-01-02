@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDialect } from '@poietic-tech/issues-db/testing';
-import { ANONYMOUS_ACTOR, type ServiceContext, withActor } from './context.ts';
+import { ANONYMOUS_ACTOR, createContext, type ServiceContext, withActor } from './context.ts';
 import {
   deleteAttachment,
   getAttachment,
@@ -11,8 +11,12 @@ import {
   uploadAttachment,
 } from './services/attachments.ts';
 import { createComment, deleteComment, listComments, updateComment } from './services/comments.ts';
-import { ContentRulesMemo, filterEventsForViewer, listEvents } from './services/events.ts';
-import { readableProjectIds, writableProjectIds } from './access.ts';
+import {
+  ContentRulesMemo,
+  eventFilters,
+  filterEventsForViewer,
+  listEvents,
+} from './services/events.ts';
 import { createLink, deleteLink, listIssueLinks } from './services/links.ts';
 import {
   createIssue,
@@ -513,21 +517,20 @@ describe(`deleted content needs write (${testDialect()})`, () => {
         get: (target, prop, receiver) =>
           prop === 'kysely' ? kysely : (Reflect.get(target, prop, receiver) as unknown),
       });
-      return { ...who, db };
+      return createContext(db, who.actor, { clock: who.clock, ids: who.ids });
     };
     const filterAll = async (memo?: ContentRulesMemo) => {
-      const access = await Promise.all(
-        viewers.map(async (who) => ({
-          readable: await readableProjectIds(who, who.db.kysely),
-          writable: await writableProjectIds(who, who.db.kysely),
-        })),
-      );
+      const access = await Promise.all(viewers.map((who) => eventFilters(who)));
       // The same access, so they may share: anonymous visitors and a signed-in non-member of a public project.
       expect(new Set(access.map((a) => JSON.stringify(a))).size).toBe(1);
       lookups = 0;
       const filtered = await Promise.all(
         viewers.map((who, i) =>
-          filterEventsForViewer(counted(who), events, { ...access[i], tombstones: true, memo }),
+          filterEventsForViewer(counted(who), events, {
+            filters: access[i],
+            tombstones: true,
+            memo,
+          }),
         ),
       );
       return { filtered, lookups };

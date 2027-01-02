@@ -13,13 +13,24 @@ export class DomainError extends Error {
    * local copy can lag a rename, so the server may refresh it from the directory and try once more (ADR 0038).
    */
   unknownHandle: string | undefined;
+  /**
+   * Whether the same request may well succeed if it is sent again, so that the server doesn't keep this answer for its
+   * `Idempotency-Key`. It isn't part of the response.
+   */
+  readonly retry: boolean;
 
-  constructor(code: ErrorCode, message: string, errors?: FieldError[]) {
+  constructor(
+    code: ErrorCode,
+    message: string,
+    errors?: FieldError[],
+    { retry = false }: { retry?: boolean } = {},
+  ) {
     super(message);
     this.name = 'DomainError';
     this.code = code;
     this.errors = errors;
     this.unknownHandle = undefined;
+    this.retry = retry;
   }
 
   get status(): number {

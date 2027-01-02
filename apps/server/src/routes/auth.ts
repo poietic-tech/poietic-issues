@@ -4,8 +4,8 @@ import {
   createSession,
   deleteSession,
   DomainError,
+  getMe,
   getUser,
-  isAnonymous,
   listUsers,
   signInWithSso,
   SYSTEM_ACTOR,
@@ -267,16 +267,13 @@ export function registerAuthRoutes(app: TrackerApp, deps: ResolvedDeps) {
       path: '/me',
       tags,
       summary: 'The authenticated user',
-      description: 'Signed-out visitors get `{ "anonymous": true }` instead of a user.',
+      description:
+        'Signed-out visitors get `{ "anonymous": true }` instead of a user. `can` is what the caller can do in the tracker as a whole.',
       responses: {
         200: json(MeSchema, 'Current user, or { anonymous: true }'),
         ...errorResponses(),
       },
     }),
-    async (c) => {
-      const ctx = c.get('ctx');
-      if (isAnonymous(ctx)) return c.json({ anonymous: true as const }, 200);
-      return c.json(await getUser(ctx, ctx.actor.id), 200);
-    },
+    async (c) => c.json(await getMe(c.get('ctx')), 200),
   );
 }

@@ -1,0 +1,173 @@
+{
+  "app": "issues",
+  "roles": {
+    "user": {},
+    "administrator": {
+      "includes": "user"
+    }
+  },
+  "actions": {
+    "see_people": {
+      "category": "read",
+      "allow": "app.user"
+    },
+    "create_project": {
+      "category": "sensitive",
+      "allow": "app.administrator"
+    },
+    "manage_users": {
+      "category": "sensitive",
+      "allow": "app.administrator"
+    },
+    "manage_webhooks": {
+      "category": "sensitive",
+      "allow": "app.administrator"
+    },
+    "manage_access": {
+      "category": "sensitive",
+      "allow": "app.administrator"
+    }
+  },
+  "resources": {
+    "project": {
+      "roles": {
+        "viewer": {},
+        "commenter": {
+          "includes": "viewer"
+        },
+        "editor": {
+          "includes": "commenter"
+        },
+        "manager": {
+          "includes": "editor"
+        }
+      },
+      "open_to": {
+        "anyone": ["viewer"],
+        "app-users": ["viewer", "commenter", "editor"]
+      },
+      "start_with": [
+        {
+          "to": "creator",
+          "role": "manager"
+        }
+      ],
+      "granting": "share",
+      "settings": {
+        "who_can_comment": {
+          "default": "editors",
+          "changed_by": "share",
+          "options": {
+            "editors": "editor",
+            "people_who_can_view": "editor or (view and app.user)"
+          }
+        }
+      },
+      "actions": {
+        "view": {
+          "category": "read",
+          "allow": "viewer"
+        },
+        "comment": {
+          "category": "write",
+          "allow": "commenter or who_can_comment"
+        },
+        "edit": {
+          "category": "write",
+          "allow": "editor"
+        },
+        "moderate": {
+          "category": "manage",
+          "allow": "manager"
+        },
+        "configure": {
+          "category": "manage",
+          "allow": "manager"
+        },
+        "share": {
+          "category": "sensitive",
+          "allow": "manager"
+        },
+        "archive": {
+          "category": "sensitive",
+          "allow": "app.administrator"
+        },
+        "save_view": {
+          "category": "write",
+          "allow": "view and app.user"
+        }
+      }
+    },
+    "issue": {
+      "actions": {
+        "view": {
+          "category": "read",
+          "allow": "project.view and (not deleted or project.edit)"
+        },
+        "edit": {
+          "category": "write",
+          "allow": "project.edit"
+        },
+        "purge": {
+          "category": "sensitive",
+          "allow": "app.administrator"
+        }
+      }
+    },
+    "comment": {
+      "actions": {
+        "view": {
+          "category": "read",
+          "allow": "issue.view and (not removed or project.edit)"
+        },
+        "edit": {
+          "category": "write",
+          "allow": "issue.view and (project.moderate or (author and project.comment))"
+        }
+      }
+    },
+    "attachment": {
+      "actions": {
+        "view": {
+          "category": "read",
+          "allow": "issue.view and (not on_removed_comment or project.edit)"
+        },
+        "delete": {
+          "category": "write",
+          "allow": "issue.view and (project.moderate or (uploader and project.edit))"
+        }
+      }
+    },
+    "saved_view": {
+      "actions": {
+        "view": {
+          "category": "read",
+          "admin_bypass": false,
+          "allow": "project.view and (shared or owner)"
+        },
+        "edit": {
+          "category": "write",
+          "admin_bypass": false,
+          "allow": "(shared and project.configure) or (owner and project.view)"
+        },
+        "delete_last_shared": {
+          "category": "sensitive",
+          "allow": "app.administrator"
+        }
+      }
+    },
+    "person": {
+      "actions": {
+        "edit": {
+          "category": "sensitive",
+          "allow": "self or app.administrator"
+        },
+        "see_email": {
+          "category": "sensitive",
+          "fresh": false,
+          "allow": "self or app.administrator"
+        }
+      }
+    }
+  }
+}

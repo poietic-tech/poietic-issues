@@ -1,0 +1,56 @@
+{
+  "app": "issues",
+  "actions": ["see_people", "create_project", "manage_users", "manage_webhooks"],
+  "resources": {
+    "project": {
+      "registered": true,
+      "actions": [
+        "view",
+        "comment",
+        "edit",
+        "moderate",
+        "configure",
+        "share",
+        "archive",
+        "save_view"
+      ]
+    },
+    "issue": {
+      "inside": "project",
+      "facts": {
+        "deleted": "yes-no"
+      },
+      "actions": ["view", "edit", "purge"]
+    },
+    "comment": {
+      "inside": "issue",
+      "facts": {
+        "author": "person",
+        "removed": "yes-no"
+      },
+      "actions": ["view", "edit"]
+    },
+    "attachment": {
+      "inside": "issue",
+      "facts": {
+        "uploader": "person",
+        "on_removed_comment": "yes-no"
+      },
+      "actions": ["view", "delete"]
+    },
+    "saved_view": {
+      "inside": "project",
+      "facts": {
+        "owner": "person",
+        "shared": "yes-no"
+      },
+      "actions": ["view", "edit", "delete_last_shared"]
+    },
+    "person": {
+      "facts": {
+        "self": "yes-no"
+      },
+      "actions": ["edit", "see_email"]
+    }
+  }
+}

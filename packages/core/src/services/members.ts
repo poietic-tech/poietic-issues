@@ -1,4 +1,4 @@
-import { type Database, type Kysely, withWriteTx } from '@poietic-tech/issues-db';
+import type { Database, Kysely } from '@poietic-tech/issues-db';
 import {
   type AddProjectMemberInput,
   AddProjectMemberInputSchema,
@@ -10,10 +10,11 @@ import {
   type UpdateProjectMemberInput,
   UpdateProjectMemberInputSchema,
 } from '@poietic-tech/issues-schema';
+import { writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
 import { conflict, isUniqueViolation, notFound, parseInput } from '../errors.ts';
 import { recordEvent } from '../events.ts';
-import { getProjectRow, getUserRow } from '../refs.ts';
+import { aProject, findProjectFor, getUserRow } from '../refs.ts';
 import { toUserOwner, toUserSummary } from '../mappers.ts';
 
 type Exec = Kysely<Database>;
@@ -54,7 +55,7 @@ export async function listMembers(
   ctx: ServiceContext,
   projectRef: string,
 ): Promise<ProjectMember[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   return memberRows(ctx.db.kysely, project.id);
 }
 
@@ -67,8 +68,7 @@ export async function addMember(
   const data = parseInput(AddProjectMemberInputSchema, input);
   let alreadyMember = '';
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+    return await writeTo(ctx, 'project.share', aProject(projectRef), async (tx, project) => {
       const user = await getUserRow(ctx, tx, data.user);
       alreadyMember = `@${user.handle} is already a member of ${project.key}`;
       const now = nowIso(ctx);
@@ -104,8 +104,7 @@ export async function updateMember(
   input: UpdateProjectMemberInput,
 ): Promise<ProjectMember> {
   const data = parseInput(UpdateProjectMemberInputSchema, input);
-  return withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+  return writeTo(ctx, 'project.share', aProject(projectRef), async (tx, project) => {
     const user = await getUserRow(ctx, tx, userRef);
     const [before] = await memberRows(tx, project.id, user.id);
     if (!before) throw notFound('Member', userRef);
@@ -131,8 +130,7 @@ export async function removeMember(
   projectRef: string,
   userRef: string,
 ): Promise<void> {
-  await withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+  await writeTo(ctx, 'project.share', aProject(projectRef), async (tx, project) => {
     const user = await getUserRow(ctx, tx, userRef);
     const [member] = await memberRows(tx, project.id, user.id);
     if (!member) throw notFound('Member', userRef);
@@ -172,7 +170,7 @@ export async function listGroupGrants(
   ctx: ServiceContext,
   projectRef: string,
 ): Promise<ProjectGroupGrant[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   return grantRows(ctx.db.kysely, project.id);
 }
 
@@ -191,8 +189,7 @@ export async function setGroupGrant(
   // A concurrent first grant of the same group loses the insert to the primary key; retry as an update.
   for (let attempt = 0; ; attempt++) {
     try {
-      return await withWriteTx(ctx.db, async (tx) => {
-        const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+      return await writeTo(ctx, 'project.share', aProject(projectRef), async (tx, project) => {
         const [before] = await grantRows(tx, project.id, group);
         if (before?.role === data.role) return before;
         const now = nowIso(ctx);
@@ -245,8 +242,7 @@ export async function removeGroupGrant(
   groupRef: string,
 ): Promise<void> {
   const group = parseInput(GroupSlugSchema, groupRef);
-  await withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+  await writeTo(ctx, 'project.share', aProject(projectRef), async (tx, project) => {
     const [grant] = await grantRows(tx, project.id, group);
     if (!grant) throw notFound('Group grant', group);
     await tx

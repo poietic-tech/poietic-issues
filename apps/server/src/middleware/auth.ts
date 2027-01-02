@@ -2,6 +2,7 @@ import {
   actorForUser,
   ANONYMOUS_ACTOR,
   authenticateSession,
+  createContext,
   DomainError,
   signInWithSso,
   SYSTEM_ACTOR,
@@ -105,7 +106,11 @@ export function authenticate(deps: ResolvedDeps) {
         const sso = deps.auth.sso;
         if (value && sso) {
           const identity = await identityActor(
-            { db, clock, ids: deps.ids ?? newId, requestId: c.get('requestId') },
+            createContext(db, SYSTEM_ACTOR, {
+              clock,
+              ids: deps.ids ?? newId,
+              requestId: c.get('requestId'),
+            }),
             sso,
             value,
             c.get('logger'),
@@ -139,14 +144,15 @@ export function authenticate(deps: ResolvedDeps) {
     c.set('authVia', via);
     c.set('credentialExpiresAt', expiresAt);
     c.set('credentialStillLive', stillLive);
-    c.set('ctx', {
-      db,
-      actor: actor ?? ANONYMOUS_ACTOR,
-      clock,
-      ids: deps.ids ?? newId,
-      requestId: c.get('requestId'),
-      ...(c.get('changeReason') !== undefined && { reason: c.get('changeReason') }),
-    });
+    c.set(
+      'ctx',
+      createContext(db, actor ?? ANONYMOUS_ACTOR, {
+        clock,
+        ids: deps.ids ?? newId,
+        requestId: c.get('requestId'),
+        ...(c.get('changeReason') !== undefined && { reason: c.get('changeReason') }),
+      }),
+    );
     await next();
   });
 }
@@ -154,10 +160,10 @@ export function authenticate(deps: ResolvedDeps) {
 /**
  * Resolves an SSO identity token to its actor and expiry, provisioning the user (or agent) on first use, or null when
  * the token does not verify. Throws UNAVAILABLE when the issuer's keys can't be fetched and PENDING_APPROVAL for an
- * inactive user.
+ * inactive user. `ctx` acts as the system.
  */
 async function identityActor(
-  deps: Omit<ServiceContext, 'actor'>,
+  ctx: ServiceContext,
   sso: SsoOptions,
   token: string,
   logger: Logger,
@@ -171,7 +177,7 @@ async function identityActor(
   }
   if (!claims) return null;
   const { user, status } = await signInWithSso(
-    { ...deps, actor: SYSTEM_ACTOR },
+    ctx,
     {
       issuer: sso.issuer,
       subject: claims.sub,

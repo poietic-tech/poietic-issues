@@ -1,4 +1,4 @@
-import { fromJson, toJson, type Tx, withWriteTx } from '@poietic-tech/issues-db';
+import { type Database, fromJson, type Selectable, toJson, type Tx } from '@poietic-tech/issues-db';
 import {
   type CreateCustomFieldInput,
   CreateCustomFieldInputSchema,
@@ -11,10 +11,11 @@ import {
   type UpdateFieldOptionInput,
   UpdateFieldOptionInputSchema,
 } from '@poietic-tech/issues-schema';
+import { findFor, type Target, writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
 import { conflict, isUniqueViolation, notFound, parseInput, validationError } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
-import { getProjectRow, requireProjectId } from '../refs.ts';
+import { aProject, findProjectFor } from '../refs.ts';
 
 const SELECT_TYPES = new Set(['select', 'multi_select']);
 const PALETTE = [
@@ -75,8 +76,35 @@ async function loadFields(
   }));
 }
 
+const aField = (id: string): Target<CustomField> => ({
+  kind: 'Custom field',
+  ref: id,
+  find: async (db) => (isIdOf('customField', id) ? (await loadFields(db, { id }))[0] : undefined),
+  question: (field) => ({ in: field.projectId }),
+});
+
+/** A choice of a select field, with the field as it is. */
+const anOption = (
+  id: string,
+): Target<{ option: Selectable<Database['custom_field_options']>; field: CustomField }> => ({
+  kind: 'Option',
+  ref: id,
+  async find(db) {
+    const option = isIdOf('customFieldOption', id)
+      ? await db
+          .selectFrom('custom_field_options')
+          .selectAll()
+          .where('id', '=', id)
+          .executeTakeFirst()
+      : undefined;
+    return option && { option, field: await fieldById(db, option.field_id) };
+  },
+  question: ({ field }) => ({ in: field.projectId }),
+});
+
+/** A field that is known to be there. */
 async function fieldById(db: Tx, id: string): Promise<CustomField> {
-  const [field] = isIdOf('customField', id) ? await loadFields(db, { id }) : [];
+  const [field] = await loadFields(db, { id });
   if (!field) throw notFound('Custom field', id);
   return field;
 }
@@ -87,14 +115,12 @@ export async function listCustomFields(
   projectRef: string,
   opts: { includeArchived?: boolean } = {},
 ): Promise<CustomField[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   return loadFields(ctx.db.kysely, { projectId: project.id }, opts.includeArchived ?? false);
 }
 
 export async function getCustomField(ctx: ServiceContext, id: string): Promise<CustomField> {
-  const field = await fieldById(ctx.db.kysely, id);
-  await requireProjectId(ctx, ctx.db.kysely, field.projectId, 'read', 'Custom field', id);
-  return field;
+  return findFor(ctx, ctx.db.kysely, 'project.view', aField(id));
 }
 
 async function insertOption(
@@ -137,8 +163,7 @@ export async function createCustomField(
   if (!SELECT_TYPES.has(data.type) && data.options.length)
     throw validationError(`Options are only allowed for select and multi_select fields`);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'write');
+    return await writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
       const count = await tx
         .selectFrom('custom_fields')
         .select((eb) => eb.fn.countAll<number>().as('n'))
@@ -181,9 +206,7 @@ export async function updateCustomField(
   input: UpdateCustomFieldInput,
 ): Promise<CustomField> {
   const patch = parseInput(UpdateCustomFieldInputSchema, input);
-  return withWriteTx(ctx.db, async (tx) => {
-    const before = await fieldById(tx, id);
-    await requireProjectId(ctx, tx, before.projectId, 'write', 'Custom field', id);
+  return writeTo(ctx, 'project.edit', aField(id), async (tx, before) => {
     const now = nowIso(ctx);
     await tx
       .updateTable('custom_fields')
@@ -218,9 +241,7 @@ export async function updateCustomField(
 
 /** Deletes a field and all its values permanently (project managers). Prefer archiving. */
 export async function deleteCustomField(ctx: ServiceContext, id: string): Promise<CustomField> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const field = await fieldById(tx, id);
-    await requireProjectId(ctx, tx, field.projectId, 'manage', 'Custom field', id);
+  return writeTo(ctx, 'project.configure', aField(id), async (tx, field) => {
     await tx.deleteFrom('custom_fields').where('id', '=', field.id).execute();
     await recordEvent(tx, ctx, 'field.deleted', { projectId: field.projectId, data: { field } });
     return field;
@@ -233,9 +254,7 @@ export async function addFieldOption(
   fieldId: string,
   input: CreateFieldOptionInput,
 ): Promise<CustomField> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const before = await fieldById(tx, fieldId);
-    await requireProjectId(ctx, tx, before.projectId, 'write', 'Custom field', fieldId);
+  return writeTo(ctx, 'project.edit', aField(fieldId), async (tx, before) => {
     if (!SELECT_TYPES.has(before.type))
       throw validationError(`"${before.key}" is a ${before.type} field; it has no options`);
     await insertOption(tx, ctx, before.id, input, before.options.length);
@@ -255,17 +274,8 @@ export async function updateFieldOption(
   input: UpdateFieldOptionInput,
 ): Promise<CustomField> {
   const patch = parseInput(UpdateFieldOptionInputSchema, input);
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = isIdOf('customFieldOption', optionId)
-      ? await tx
-          .selectFrom('custom_field_options')
-          .selectAll()
-          .where('id', '=', optionId)
-          .executeTakeFirst()
-      : undefined;
-    if (!row) throw notFound('Option', optionId);
-    const before = await fieldById(tx, row.field_id);
-    await requireProjectId(ctx, tx, before.projectId, 'write', 'Option', optionId);
+  return writeTo(ctx, 'project.edit', anOption(optionId), async (tx, found) => {
+    const { option: row, field: before } = found;
     const now = nowIso(ctx);
     await tx
       .updateTable('custom_field_options')

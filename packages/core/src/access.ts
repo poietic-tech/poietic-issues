@@ -1,5 +1,5 @@
-import type { Principal } from '@poietic-tech/access';
-import { type Database, type Kysely, type RawBuilder, sql } from '@poietic-tech/issues-db';
+import type { Principal } from '@poietic-tech/access/levels';
+import type { Database, Kysely } from '@poietic-tech/issues-db';
 import { type AccessLevel, issuesPolicy } from '@poietic-tech/issues-schema';
 import type { Actor, ServiceContext } from './context.ts';
 import { DomainError, forbidden, notFound } from './errors.ts';
@@ -7,6 +7,7 @@ import { DomainError, forbidden, notFound } from './errors.ts';
 export { type AccessLevel, issuesPolicy };
 
 type Exec = Kysely<Database>;
+type Who = Pick<ServiceContext, 'actor'>;
 
 type Role = keyof typeof issuesPolicy.roles;
 /** Roles that grant at least `write` (the public floor is only `read`). */
@@ -36,7 +37,7 @@ const isTop = (p: Principal) => issuesPolicy.resolve(p, { grants: [] }) === issu
  * so callers can skip the membership queries. An agent inheriting an admin owner's access (ADR 0046) also reaches
  * every project, but isn't unrestricted here: the access functions below find that out with a query.
  */
-export function unrestricted(ctx: ServiceContext): boolean {
+export function unrestricted(ctx: Who): boolean {
   return isTop(principalOf(ctx.actor));
 }
 
@@ -59,7 +60,7 @@ export function parseSessionGroups(raw: string): string[] {
  * of their most recent web session, the only place the tracker stores a user's groups: as fresh as the owner's last
  * sign-in or renewal here, and none if the owner has never signed in through the web.
  */
-export async function inheritedOwner(ctx: ServiceContext, db: Exec): Promise<Principal | null> {
+export async function inheritedOwner(ctx: Who, db: Exec): Promise<Principal | null> {
   if (ctx.actor.kind !== 'agent') return null;
   const owner = await db
     .selectFrom('users as a')
@@ -93,7 +94,7 @@ export async function inheritedOwner(ctx: ServiceContext, db: Exec): Promise<Pri
  * project level is the highest any of them reaches, so the owner's memberships, group grants and global admin role
  * (`manage` everywhere) add project access, and only project access: admin-only operations still ask `ctx.actor`.
  */
-async function principalsOf(ctx: ServiceContext, db: Exec): Promise<Principal[]> {
+async function principalsOf(ctx: Who, db: Exec): Promise<Principal[]> {
   const own = principalOf(ctx.actor);
   const owner = await inheritedOwner(ctx, db);
   return owner ? [own, owner] : [own];
@@ -161,7 +162,7 @@ function levelOf(
 }
 
 export async function projectLevel(
-  ctx: ServiceContext,
+  ctx: Who,
   db: Exec,
   project: { id: string; visibility: Visibility },
 ): Promise<AccessLevel> {
@@ -174,7 +175,7 @@ export async function projectLevel(
 
 /** `projectLevel` for many projects, from one membership query and one group-grant query. Keyed by project id. */
 export async function projectLevels(
-  ctx: ServiceContext,
+  ctx: Who,
   db: Exec,
   projects: ReadonlyArray<{ id: string; visibility: Visibility }>,
 ): Promise<Map<string, AccessLevel>> {
@@ -213,7 +214,7 @@ export function requireLevel(
  * Ids of projects the actor can read, or `'all'` for admins, the system actor and an agent inheriting an admin
  * owner's access (ADR 0046).
  */
-export async function readableProjectIds(ctx: ServiceContext, db: Exec): Promise<'all' | string[]> {
+export async function readableProjectIds(ctx: Who, db: Exec): Promise<'all' | string[]> {
   if (unrestricted(ctx)) return 'all';
   const principals = await principalsOf(ctx, db);
   if (principals.some(isTop)) return 'all';
@@ -256,7 +257,7 @@ export async function readableProjectIds(ctx: ServiceContext, db: Exec): Promise
  * gives write (the actor's, or an inheriting agent's owner's), so anonymous actors get none. Used to show soft-deleted
  * content, which needs write.
  */
-export async function writableProjectIds(ctx: ServiceContext, db: Exec): Promise<'all' | string[]> {
+export async function writableProjectIds(ctx: Who, db: Exec): Promise<'all' | string[]> {
   if (unrestricted(ctx)) return 'all';
   if (ctx.actor.kind === 'anonymous') return [];
   const principals = await principalsOf(ctx, db);
@@ -282,25 +283,4 @@ export async function writableProjectIds(ctx: ServiceContext, db: Exec): Promise
     for (const r of viaGroup) ids.add(r.project_id);
   }
   return [...ids];
-}
-
-/**
- * Adds "the project id in `column` is readable" to a query (e.g. `'i.project_id'`). Admins and the system
- * actor are unrestricted; an actor who can read nothing gets no rows. Pass `known` to reuse a
- * `readableProjectIds` result.
- */
-export async function whereReadable<QB extends { where(expr: RawBuilder<boolean>): QB }>(
-  ctx: ServiceContext,
-  db: Exec,
-  qb: QB,
-  column: string,
-  known?: 'all' | string[],
-): Promise<QB> {
-  const readable = known ?? (await readableProjectIds(ctx, db));
-  if (readable === 'all') return qb;
-  return qb.where(
-    readable.length
-      ? sql<boolean>`${sql.ref(column)} in (${sql.join(readable.map((id) => sql`${id}`))})`
-      : sql<boolean>`1 = 0`,
-  );
 }

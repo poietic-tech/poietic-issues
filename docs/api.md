@@ -170,7 +170,7 @@ X-Change-Reason: triaged%20as%20a%20bug%20%E2%80%94%20see%20ENG-12
 
 `POST` requests accept `Idempotency-Key: <unique string>` (at most 255 characters, scoped to the actor, remembered for 24 hours):
 
-- **Retry with the same body:** the original response is returned, with `Idempotent-Replayed: true`.
+- **Retry with the same body:** the original response is returned, with `Idempotent-Replayed: true`. A `5xx`, or a `409 CONFLICT` that says the thing kept changing while your access was being checked, isn't kept: the retry runs the request again.
 - **Reuse with a different body:** `422 IDEMPOTENCY_KEY_REUSED`.
 - **Retry while the first request is still running:** `409 IDEMPOTENCY_IN_PROGRESS`.
 

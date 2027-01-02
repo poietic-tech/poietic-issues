@@ -1,6 +1,6 @@
 import type { Db } from '@poietic-tech/issues-db';
 import type { TrackerEvent } from '@poietic-tech/issues-schema';
-import { type ServiceContext, SYSTEM_ACTOR } from '../context.ts';
+import { createContext, SYSTEM_ACTOR } from '../context.ts';
 import { EVENTS_CHANNEL } from '../events.ts';
 import { latestEventSeq, listEvents } from '../services/events.ts';
 
@@ -92,7 +92,7 @@ export class EventTailer {
 
   async #poll(): Promise<void> {
     // The tailer reads the whole log; subscribers decide what each viewer may see.
-    const ctx = { db: this.#db, actor: SYSTEM_ACTOR } as ServiceContext;
+    const ctx = createContext(this.#db, SYSTEM_ACTOR);
     for (;;) {
       let page;
       try {

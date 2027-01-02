@@ -27,11 +27,12 @@ Run a single package's tests with `pnpm vitest run --project <name>`, for exampl
 ## Architecture rules
 
 - **Business logic lives in `packages/core`.** It does not live in HTTP route handlers, the CLI or the web app. The server, the operator tool's local mode and future integrations all call the same services.
+- **Permissions are questions about actions.** A service asks `ctx.permissions` for an action such as `issue.edit`, and never compares roles or levels itself. Nothing is asked inside a write transaction, because a decision may take a network call.
 - **`packages/schema` is isomorphic.** It must not import Node-only modules, Hono or database code, because the web app bundles it.
 - **Internal links go through `$lib/nav.ts`** (`href`, `navigate`, `current`) in the web app, so they work with both the path router and the demo's hash router.
 - **Portable SQL only.** All code must work on both SQLite and Postgres:
   - Use the column-type helpers and row mappers in `packages/db`.
-  - Write through `withWriteTx`.
+  - Write through `withWriteTx`. A service that needs a permission writes through `guardedWrite` (or `writeTo`, for one thing).
   - Dialect-specific SQL goes behind a helper that branches on the dialect, and needs a test in both dialects.
 - **Timestamps come from the injected clock** (`clock.now().toISOString()`), never from database defaults.
 - **The API contract is committed.** Changing a route or schema changes `docs/openapi.json`; regenerate it and commit it with the change.

@@ -9,8 +9,9 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 /**
  * `Idempotency-Key` support for POST requests, so agents can retry safely after a network failure.
  * The key is claimed in its own transaction before the handler runs; the response (status < 500) is stored
- * and replayed for identical retries within 24h (`Idempotent-Replayed: true`). Reusing a key with a different
- * request body is an error; a retry while the first request is still running gets 409.
+ * and replayed for identical retries within 24h (`Idempotent-Replayed: true`), unless it is an error that says to try
+ * again (`DomainError.retry`), which gives the key back. Reusing a key with a different request body is an error; a
+ * retry while the first request is still running gets 409.
  */
 export function idempotency(deps: ResolvedDeps) {
   return createMiddleware<AppEnv>(async (c, next) => {
@@ -93,7 +94,7 @@ export function idempotency(deps: ResolvedDeps) {
       throw error;
     }
     const res = c.res;
-    if (res.status >= 500) {
+    if (res.status >= 500 || c.get('retry')) {
       await release();
       return;
     }

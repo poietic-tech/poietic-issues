@@ -1,4 +1,4 @@
-import { type Tx, withWriteTx } from '@poietic-tech/issues-db';
+import type { Database, Selectable, Tx } from '@poietic-tech/issues-db';
 import {
   type CreateStatusInput,
   CreateStatusInputSchema,
@@ -6,14 +6,15 @@ import {
   type UpdateStatusInput,
   UpdateStatusInputSchema,
 } from '@poietic-tech/issues-schema';
+import { type Target, writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
-import { conflict, isUniqueViolation, notFound, parseInput, validationError } from '../errors.ts';
+import { conflict, isUniqueViolation, parseInput, validationError } from '../errors.ts';
 import { diff, recordEvent } from '../events.ts';
 import { toStatus } from '../mappers.ts';
-import { getProjectRow, getStatusRow, requireProjectId } from '../refs.ts';
+import { aProject, findProjectFor, getStatusRow } from '../refs.ts';
 
 export async function listStatuses(ctx: ServiceContext, projectRef: string): Promise<Status[]> {
-  const project = await getProjectRow(ctx, ctx.db.kysely, projectRef, 'read');
+  const project = await findProjectFor(ctx, ctx.db.kysely, projectRef, 'project.view');
   const rows = await ctx.db.kysely
     .selectFrom('statuses')
     .selectAll()
@@ -24,11 +25,12 @@ export async function listStatuses(ctx: ServiceContext, projectRef: string): Pro
   return rows.map(toStatus);
 }
 
-async function statusRowById(db: Tx, id: string) {
-  const row = await db.selectFrom('statuses').selectAll().where('id', '=', id).executeTakeFirst();
-  if (!row) throw notFound('Status', id);
-  return row;
-}
+const aStatus = (id: string): Target<Selectable<Database['statuses']>> => ({
+  kind: 'Status',
+  ref: id,
+  find: (db) => db.selectFrom('statuses').selectAll().where('id', '=', id).executeTakeFirst(),
+  question: (row) => ({ in: row.project_id }),
+});
 
 export async function createStatus(
   ctx: ServiceContext,
@@ -37,8 +39,7 @@ export async function createStatus(
 ): Promise<Status> {
   const data = parseInput(CreateStatusInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'write');
+    return await writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
       const existing = await tx
         .selectFrom('statuses')
         .select('id')
@@ -87,9 +88,7 @@ export async function updateStatus(
 ): Promise<Status> {
   const patch = parseInput(UpdateStatusInputSchema, input);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const row = await statusRowById(tx, statusId);
-      await requireProjectId(ctx, tx, row.project_id, 'write', 'Status', statusId);
+    return await writeTo(ctx, 'project.edit', aStatus(statusId), async (tx, row) => {
       const before = toStatus(row);
       const updated = await tx
         .updateTable('statuses')
@@ -122,9 +121,7 @@ export async function deleteStatus(
   statusId: string,
   opts: { moveIssuesTo?: string } = {},
 ): Promise<Status> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const row = await statusRowById(tx, statusId);
-    await requireProjectId(ctx, tx, row.project_id, 'write', 'Status', statusId);
+  return writeTo(ctx, 'project.edit', aStatus(statusId), async (tx, row) => {
     const count = await tx
       .selectFrom('statuses')
       .select((eb) => eb.fn.countAll<number>().as('n'))
@@ -181,8 +178,7 @@ export async function reorderStatuses(
   projectRef: string,
   ids: string[],
 ): Promise<Status[]> {
-  return withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'write');
+  return writeTo(ctx, 'project.edit', aProject(projectRef), async (tx, project) => {
     const rows = await tx
       .selectFrom('statuses')
       .selectAll()

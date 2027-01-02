@@ -249,7 +249,7 @@ export interface paths {
         };
         /**
          * The authenticated user
-         * @description Signed-out visitors get `{ "anonymous": true }` instead of a user.
+         * @description Signed-out visitors get `{ "anonymous": true }` instead of a user. `can` is what the caller can do in the tracker as a whole.
          */
         get: {
             parameters: {
@@ -562,7 +562,7 @@ export interface paths {
         };
         /**
          * List projects
-         * @description Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each.
+         * @description Projects the caller can read: public ones (also for signed-out visitors), private ones they are a member of, and every project for admins. `myAccess` is the caller's level on each, and `can` what they can do in it.
          */
         get: {
             parameters: {
@@ -6206,7 +6206,50 @@ export interface components {
              */
             user: string;
         };
-        Me: components["schemas"]["User"] | components["schemas"]["AnonymousMe"];
+        Me: components["schemas"]["SignedInMe"] | components["schemas"]["AnonymousMe"];
+        SignedInMe: {
+            /** @example usr_01h455vb4pex5vsknk084sn02q */
+            id: string;
+            /** @example ada */
+            handle: string;
+            /** @example Ada Lovelace */
+            name: string;
+            /**
+             * @description Humans and AI agents are both first-class actors; `system` is internal.
+             * @enum {string}
+             */
+            kind: "human" | "agent" | "system";
+            avatarUrl: string | null;
+            /** @description For an agent signed in through SSO, the user it acts for; null otherwise. Absent from issue snapshots recorded before owners existed. */
+            owner?: components["schemas"]["UserOwner"] | null;
+            email: string | null;
+            /** @enum {string} */
+            role: "admin" | "member";
+            /**
+             * Format: date-time
+             * @description ISO-8601 UTC timestamp.
+             * @example 2026-09-26T13:49:00.123Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description ISO-8601 UTC timestamp.
+             * @example 2026-09-26T13:49:00.123Z
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description ISO-8601 UTC timestamp.
+             * @example 2026-09-26T13:49:00.123Z
+             */
+            deactivatedAt: string | null;
+            /** @description For an agent signed in through SSO, the user it acts for; null otherwise. */
+            ownerId: string | null;
+            /** @description Whether this agent also gets its owner's project access (ADR 0046): on each project, the higher of its own level and its owner's. Never the owner's global admin role. Always false for humans. */
+            inheritsOwnerAccess: boolean;
+            /** @description What the caller can do in the tracker as a whole, for showing or hiding controls. What they can do in a project is in `ProjectWithAccess.can`. */
+            can: ("app.see_people" | "app.create_project" | "app.manage_users" | "app.manage_webhooks")[];
+        };
         AnonymousMe: {
             /** @enum {boolean} */
             anonymous: true;
@@ -6283,6 +6326,16 @@ export interface components {
              * @enum {string}
              */
             myAccess: "read" | "write" | "manage";
+            /**
+             * @description What the caller can do in this project, for showing or hiding controls. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.
+             * @example [
+             *       "project.view",
+             *       "project.comment",
+             *       "project.edit",
+             *       "project.save_view"
+             *     ]
+             */
+            can: ("project.view" | "project.comment" | "project.edit" | "project.moderate" | "project.configure" | "project.share" | "project.archive" | "project.save_view")[];
         };
         /**
          * @description `public`: anyone can read, even signed out. `private`: members, holders of a group grant, and admins only.
@@ -7523,6 +7576,7 @@ export type User = components['schemas']['User'];
 export type Problem = components['schemas']['Problem'];
 export type DevLoginInput = components['schemas']['DevLoginInput'];
 export type Me = components['schemas']['Me'];
+export type SignedInMe = components['schemas']['SignedInMe'];
 export type AnonymousMe = components['schemas']['AnonymousMe'];
 export type CreateUserInput = components['schemas']['CreateUserInput'];
 export type UpdateUserInput = components['schemas']['UpdateUserInput'];

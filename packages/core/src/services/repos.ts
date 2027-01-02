@@ -1,14 +1,15 @@
-import { sql, withWriteTx, type Database, type Kysely } from '@poietic-tech/issues-db';
+import { sql, type Database, type Kysely } from '@poietic-tech/issues-db';
 import {
   type AddProjectRepoInput,
   AddProjectRepoInputSchema,
   isIdOf,
   type ProjectRepo,
 } from '@poietic-tech/issues-schema';
+import { writeTo } from '../access/targets.ts';
 import { nowIso, type ServiceContext } from '../context.ts';
 import { conflict, isUniqueViolation, notFound, parseInput } from '../errors.ts';
 import { recordEvent } from '../events.ts';
-import { getProjectRow, parseRepoRef } from '../refs.ts';
+import { aProject, parseRepoRef } from '../refs.ts';
 import { clearIssueRepo } from './issues.ts';
 
 type Exec = Kysely<Database>;
@@ -64,8 +65,7 @@ export async function addRepo(
   const data = parseInput(AddProjectRepoInputSchema, input);
   const { owner, name } = parseRepoRef(data.repo);
   try {
-    return await withWriteTx(ctx.db, async (tx) => {
-      const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+    return await writeTo(ctx, 'project.configure', aProject(projectRef), async (tx, project) => {
       const row = await tx
         .insertInto('project_repos')
         .values({
@@ -94,8 +94,7 @@ export async function removeRepo(
   projectRef: string,
   repoRef: string,
 ): Promise<void> {
-  await withWriteTx(ctx.db, async (tx) => {
-    const project = await getProjectRow(ctx, tx, projectRef, 'manage');
+  await writeTo(ctx, 'project.configure', aProject(projectRef), async (tx, project) => {
     const row = await findRepo(tx, project.id, repoRef);
     if (!row) throw notFound('Repository', repoRef);
     const issueIds = (

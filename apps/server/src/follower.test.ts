@@ -1,5 +1,10 @@
-import { createProject, createUserUnchecked, SYSTEM_ACTOR } from '@poietic-tech/issues-core';
-import { createTestContext, grant, type TestContext } from '@poietic-tech/issues-core/testing';
+import { createProject, SYSTEM_ACTOR, withActor } from '@poietic-tech/issues-core';
+import {
+  createTestContext,
+  createUserUnchecked,
+  grant,
+  type TestContext,
+} from '@poietic-tech/issues-core/testing';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import {
   changes,
@@ -30,10 +35,10 @@ beforeAll(async () => {
     clock: t.ctx.clock,
     auth: { mode: 'standard', sso: sso.options },
   });
-  const base = { ...t.ctx, actor: SYSTEM_ACTOR };
+  const base = withActor(t.ctx, SYSTEM_ACTOR);
   async function actor(handle: string, kind: 'agent' | 'human') {
     const user = await createUserUnchecked(base, { handle, name: handle, kind });
-    await grant(t, 'PIPE', { ...t.ctx, actor: { ...t.ctx.actor, id: user.id } }, 'editor');
+    await grant(t, 'PIPE', withActor(t.ctx, { ...t.ctx.actor, id: user.id }), 'editor');
     const token = await sso.bearer(handle);
     return {
       id: user.id,

@@ -16,7 +16,7 @@
   import { live } from '../live.svelte.ts';
   import { current, href } from '../nav.ts';
   import { projectTip } from '../project-directory.svelte.ts';
-  import { canWrite, isAdmin as isAdminMe, isSignedIn, type Me } from '../queries.ts';
+  import { canInApp, canWrite, isSignedIn, type Me } from '../queries.ts';
   import { signOut } from '../session.ts';
   import { applyTheme } from '../theme.ts';
   import { openCreateIssue, ui } from '../ui.svelte.ts';
@@ -42,7 +42,6 @@
   /** The global view belongs to no project: none is shown as current. */
   const global = $derived(path === '/issues');
   const wide = new MediaQuery('min-width: 768px');
-  const isAdmin = $derived(isAdminMe(me));
   const access = $derived(projects.find((p) => p.key === currentProject)?.myAccess);
   const link = (active: boolean) =>
     `flex items-center gap-2 rounded-md px-2 py-1 text-sm ${active ? 'bg-bg-hover text-fg font-medium' : 'text-fg-muted hover:bg-bg-hover hover:text-fg'}`;
@@ -99,7 +98,7 @@
     >
     <div class="flex items-center px-2 pt-2 pb-1">
       <p class="text-xs font-medium text-fg-subtle">Projects</p>
-      {#if isAdmin}
+      {#if canInApp(me, 'app.create_project')}
         <button
           class="ml-auto rounded p-0.5 text-fg-subtle hover:bg-bg-hover hover:text-fg"
           aria-label="New project"
@@ -148,7 +147,7 @@
         {isSignedIn(me) ? 'No projects yet.' : 'No public projects.'}
       </p>
     {/each}
-    {#if isAdmin}
+    {#if canInApp(me, 'app.manage_webhooks')}
       <p class="px-2 pt-4 pb-1 text-xs font-medium text-fg-subtle">Workspace</p>
       <a
         href={href('/settings/webhooks')}

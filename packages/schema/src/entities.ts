@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { APP_ACTIONS, PROJECT_ACTIONS } from './actions.ts';
 import {
   ColorSchema,
   DateOnlySchema,
@@ -55,9 +56,17 @@ export const UserSchema = UserSummarySchema.extend({
 }).meta({ id: 'User' });
 export type User = z.infer<typeof UserSchema>;
 
+export const SignedInMeSchema = UserSchema.extend({
+  can: z.array(z.enum(APP_ACTIONS)).meta({
+    description:
+      'What the caller can do in the tracker as a whole, for showing or hiding controls. What they can do in a project is in `ProjectWithAccess.can`.',
+  }),
+}).meta({ id: 'SignedInMe' });
+export type SignedInMe = z.infer<typeof SignedInMeSchema>;
+
 /** `GET /me`: the signed-in user, or `{ anonymous: true }` for a visitor without credentials. */
 export const MeSchema = z
-  .union([UserSchema, z.object({ anonymous: z.literal(true) }).meta({ id: 'AnonymousMe' })])
+  .union([SignedInMeSchema, z.object({ anonymous: z.literal(true) }).meta({ id: 'AnonymousMe' })])
   .meta({ id: 'Me' });
 export type Me = z.infer<typeof MeSchema>;
 
@@ -176,6 +185,11 @@ export type Project = z.infer<typeof ProjectSchema>;
 
 export const ProjectWithAccessSchema = ProjectSchema.extend({
   myAccess: ProjectAccessSchema.meta({ description: "The caller's access to this project." }),
+  can: z.array(z.enum(PROJECT_ACTIONS)).meta({
+    description:
+      'What the caller can do in this project, for showing or hiding controls. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.',
+    example: ['project.view', 'project.comment', 'project.edit', 'project.save_view'],
+  }),
 }).meta({ id: 'ProjectWithAccess' });
 export type ProjectWithAccess = z.infer<typeof ProjectWithAccessSchema>;
 

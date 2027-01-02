@@ -14,7 +14,7 @@
   import { issueTip } from '../project-directory.svelte.ts';
   import { fieldTooltip } from '../tooltips.ts';
   import { PRIMARY, focusPrimary } from '../focus.ts';
-  import { canWrite, fetchers, isAdmin as isAdminMe, isSignedIn, keys } from '../queries.ts';
+  import { canInApp, canWrite, fetchers, isSignedIn, keys } from '../queries.ts';
   import { signOut } from '../session.ts';
   import { clearSelection } from '../selection.svelte.ts';
   import { applyTheme } from '../theme.ts';
@@ -48,7 +48,7 @@
   const targets = $derived(cachedIssues(qc, ui.command.targets));
   const targetProject = $derived(targets[0] ? projectKeyOf(targets[0].key) : currentProject);
   const project = useProjectData(() => targetProject);
-  const isAdmin = $derived(isAdminMe(me.data));
+  const canCreateProject = $derived(canInApp(me.data, 'app.create_project'));
   /** New issues go to the current project, so creating needs write access there. */
   const canCreateIssue = $derived(
     canWrite(projects.data?.find((p) => p.key === currentProject)?.myAccess),
@@ -263,7 +263,7 @@
               </Command.Group>
             {/if}
 
-            {#if (currentProject && canCreateIssue) || isAdmin}
+            {#if (currentProject && canCreateIssue) || canCreateProject}
               <Command.Group>
                 <Command.GroupHeading class={heading}>Create</Command.GroupHeading>
                 <Command.GroupItems>
@@ -276,7 +276,7 @@
                       >New issue<Kbd class="ml-auto">C</Kbd></Command.Item
                     >
                   {/if}
-                  {#if isAdmin}
+                  {#if canCreateProject}
                     <Command.Item
                       class={item}
                       value="New project"
@@ -361,7 +361,7 @@
                     >
                   {/if}
                 {/each}
-                {#if isAdmin}
+                {#if canInApp(me.data, 'app.manage_webhooks')}
                   <Command.Item
                     class={item}
                     value="Webhooks"

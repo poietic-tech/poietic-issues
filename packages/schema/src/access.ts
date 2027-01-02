@@ -1,4 +1,4 @@
-import { definePolicy } from '@poietic-tech/access';
+import { definePolicy } from '@poietic-tech/access/levels';
 
 /**
  * The tracker's access policy (ADR 0021, decided by `@poietic-tech/access`, ADR 0033): ordered levels, the level

@@ -1,3 +1,4 @@
+import { type Filter, matches } from '@poietic-tech/access';
 import {
   type Database,
   type Dialect,
@@ -20,10 +21,10 @@ import {
   type SortSpec,
   STATUS_CATEGORIES,
 } from '@poietic-tech/issues-schema';
-import { readableProjectIds, unrestricted, whereReadable, writableProjectIds } from './access.ts';
+import { whereAllowed } from './access/where-allowed.ts';
 import type { ServiceContext } from './context.ts';
 import { DomainError, validationError, withUnknownHandle } from './errors.ts';
-import { getIssueRow, parseRepoRef } from './refs.ts';
+import { findIssueFor, parseRepoRef } from './refs.ts';
 import {
   customFieldSql,
   loadCustomFieldValues,
@@ -197,19 +198,19 @@ export async function loadIssues(db: Exec, ids: string[]): Promise<Issue[]> {
 }
 
 /**
- * Cuts a trashed parent (key and title) out of issues shown to an actor below `write` on their project: the
- * parent itself is NOT_FOUND to them. Writers keep it, since they can open and restore it. A parent is always in
- * its child's project, so the child's project decides. Pass `writable` to reuse a `writableProjectIds` result.
+ * Cuts a trashed parent (key and title) out of issues shown to an actor who can't see it (`issue.view`): the parent
+ * itself is NOT_FOUND to them. Those who can edit keep it, since they can open and restore it. A parent is always in
+ * its child's project, so the child's project decides.
  */
 export async function hideTrashedParents(
   ctx: ServiceContext,
   db: Exec,
   issues: Issue[],
-  writable?: 'all' | string[],
 ): Promise<Issue[]> {
-  if (writable === 'all' || unrestricted(ctx)) return issues;
   const parentIds = [...new Set(issues.flatMap((i) => (i.parentId ? [i.parentId] : [])))];
   if (!parentIds.length) return issues;
+  const visible = await ctx.permissions.filter('issue.view');
+  if (visible === true) return issues;
   const trashed = new Set(
     (
       await db
@@ -221,10 +222,8 @@ export async function hideTrashedParents(
     ).map((r) => r.id),
   );
   if (!trashed.size) return issues;
-  const canWrite = writable ?? (await writableProjectIds(ctx, db));
-  if (canWrite === 'all') return issues;
   return issues.map((i) =>
-    i.parentId && trashed.has(i.parentId) && !canWrite.includes(i.projectId)
+    i.parentId && trashed.has(i.parentId) && !matches(visible, { in: i.projectId, deleted: true })
       ? { ...i, parentId: null, parent: null }
       : i,
   );
@@ -399,7 +398,7 @@ export interface ListIssuesParams {
   sort?: SortSpec[] | undefined;
   limit?: number | undefined;
   cursor?: string | null | undefined;
-  /** Include trashed issues, in projects where the actor has `write` only. */
+  /** Include trashed issues, but only those that the actor can see (`issue.view`). */
   includeDeleted?: boolean | undefined;
 }
 
@@ -411,15 +410,15 @@ export async function resolveFilterRefs(
   ctx: ServiceContext,
   db: Exec,
   filter: IssueFilter,
-  projectId: string | undefined,
-  known?: 'all' | string[],
+  /** The project to look names up in, or those that the actor can see (`project.view`). */
+  projects: { id: string } | { visible: Filter },
 ): Promise<IssueFilter> {
-  // Without a project, names are looked up across projects: only the ones the actor can read, so an
-  // "Unknown ..." error never confirms that a private project has such a status or label. Pass `known` to
-  // reuse a `readableProjectIds` result.
-  const readable = projectId ? 'all' : (known ?? (await readableProjectIds(ctx, db)));
-  const readableOnly = <QB extends { where(expr: Bool): QB }>(q: QB) =>
-    whereReadable(ctx, db, q, 'project_id', readable);
+  // Across projects, names are looked up only in the ones the actor can see, so an "Unknown ..." error never
+  // confirms that a private project has such a status or label.
+  const there =
+    'id' in projects
+      ? sql<boolean>`project_id = ${projects.id}`
+      : whereAllowed(projects.visible, { project: 'project_id' });
   const conditions = [];
   for (const c of filter.conditions) {
     const resolve = async (v: unknown): Promise<unknown[]> => {
@@ -427,38 +426,38 @@ export async function resolveFilterRefs(
       switch (c.field) {
         case 'status': {
           if (isIdOf('status', v)) return [v];
-          let q = db
+          const rows = await db
             .selectFrom('statuses')
             .select('id')
-            .where(sql`lower(name)`, '=', v.toLowerCase());
-          if (projectId) q = q.where('project_id', '=', projectId);
-          q = await readableOnly(q);
-          const ids = (await q.execute()).map((r) => r.id);
+            .where(sql`lower(name)`, '=', v.toLowerCase())
+            .where(there)
+            .execute();
+          const ids = rows.map((r) => r.id);
           if (!ids.length) throw validationError(`Unknown status "${v}"`);
           return ids;
         }
         case 'type': {
           if (v === 'none') return [null];
           if (isIdOf('issueType', v)) return [v];
-          let q = db
+          const rows = await db
             .selectFrom('issue_types')
             .select('id')
-            .where(sql`lower(name)`, '=', v.toLowerCase());
-          if (projectId) q = q.where('project_id', '=', projectId);
-          q = await readableOnly(q);
-          const ids = (await q.execute()).map((r) => r.id);
+            .where(sql`lower(name)`, '=', v.toLowerCase())
+            .where(there)
+            .execute();
+          const ids = rows.map((r) => r.id);
           if (!ids.length) throw validationError(`Unknown issue type "${v}"`);
           return ids;
         }
         case 'labels': {
           if (isIdOf('label', v)) return [v];
-          let q = db
+          const rows = await db
             .selectFrom('labels')
             .select('id')
-            .where(sql`lower(name)`, '=', v.toLowerCase());
-          if (projectId) q = q.where('project_id', '=', projectId);
-          q = await readableOnly(q);
-          const ids = (await q.execute()).map((r) => r.id);
+            .where(sql`lower(name)`, '=', v.toLowerCase())
+            .where(there)
+            .execute();
+          const ids = rows.map((r) => r.id);
           if (!ids.length) throw validationError(`Unknown label "${v}"`);
           return ids;
         }
@@ -481,7 +480,7 @@ export async function resolveFilterRefs(
         }
         case 'parent': {
           try {
-            return [(await getIssueRow(ctx, db, v, 'read')).id];
+            return [(await findIssueFor(ctx, db, v, 'issue.view')).id];
           } catch (error) {
             if (error instanceof DomainError && error.code === 'NOT_FOUND')
               throw validationError(`Unknown issue "${v}"`);
@@ -491,14 +490,14 @@ export async function resolveFilterRefs(
         case 'repo': {
           if (isIdOf('projectRepo', v)) return [v];
           const { owner, name } = parseRepoRef(v);
-          let q = db
+          const rows = await db
             .selectFrom('project_repos')
             .select('id')
             .where(sql`lower(owner)`, '=', owner.toLowerCase())
-            .where(sql`lower(name)`, '=', name.toLowerCase());
-          if (projectId) q = q.where('project_id', '=', projectId);
-          else q = await readableOnly(q);
-          const ids = (await q.execute()).map((r) => r.id);
+            .where(sql`lower(name)`, '=', name.toLowerCase())
+            .where(there)
+            .execute();
+          const ids = rows.map((r) => r.id);
           if (!ids.length) throw validationError(`Unknown repository "${v}"`);
           return ids;
         }
@@ -543,9 +542,13 @@ export async function queryIssues(
       normalized.errors.join('; '),
       normalized.errors.map((m) => ({ path: `filter.${m.split(':')[0]}`, message: m })),
     );
-  // Unscoped listings check readability twice (filter names and rows): read the readable set once.
-  const readable = params.projectId ? 'all' : await readableProjectIds(ctx, db);
-  const filter = await resolveFilterRefs(ctx, db, normalized.filter, params.projectId, readable);
+  const access = await ctx.permissions.filters(['project.view', 'issue.view']);
+  const filter = await resolveFilterRefs(
+    ctx,
+    db,
+    normalized.filter,
+    params.projectId ? { id: params.projectId } : { visible: access['project.view'] },
+  );
 
   const exprs = sorts.map((s) => sortExpression(s.field, ctx.db.dialect));
   let q = db
@@ -553,25 +556,19 @@ export async function queryIssues(
     .innerJoin('projects as p', 'p.id', 'i.project_id')
     .innerJoin('statuses as s', 's.id', 'i.status_id')
     .select('i.id')
-    .where(compileFilter(filter, registry));
+    .where(compileFilter(filter, registry))
+    .where(
+      whereAllowed(access['issue.view'], {
+        project: 'i.project_id',
+        flags: { deleted: sql<boolean>`i.deleted_at is not null` },
+      }),
+    );
   exprs.forEach((e, k) => {
     q = q.select(e.as(`s${k}`)).orderBy(e, sorts[k]!.dir);
   });
   q = q.orderBy('i.id', 'asc');
   if (params.projectId) q = q.where('i.project_id', '=', params.projectId);
-  else q = await whereReadable(ctx, db, q, 'i.project_id', readable);
-  let writable: 'all' | string[] | undefined;
-  if (params.includeDeleted) {
-    // Trashed issues are shown only in projects the actor can write in (deleted content needs write).
-    const canWrite = await writableProjectIds(ctx, db);
-    writable = canWrite;
-    if (canWrite !== 'all')
-      q = q.where((eb) =>
-        canWrite.length
-          ? eb.or([eb('i.deleted_at', 'is', null), eb('i.project_id', 'in', canWrite)])
-          : eb('i.deleted_at', 'is', null),
-      );
-  } else q = q.where('i.deleted_at', 'is', null);
+  if (!params.includeDeleted) q = q.where('i.deleted_at', 'is', null);
   if (params.cursor)
     q = q.where(keysetCondition(exprs, sorts, decodeCursor(params.cursor, sorts.length)));
 
@@ -588,5 +585,5 @@ export async function queryIssues(
     db,
     page.map((r) => r.id),
   );
-  return { data: await hideTrashedParents(ctx, db, issues, writable), nextCursor };
+  return { data: await hideTrashedParents(ctx, db, issues), nextCursor };
 }

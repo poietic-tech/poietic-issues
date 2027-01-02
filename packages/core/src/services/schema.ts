@@ -4,9 +4,9 @@ import {
   inputSchema,
   UpdateIssueInputSchema,
 } from '@poietic-tech/issues-schema';
-import { atLeast, projectLevel } from '../access.ts';
+import { assignableUsers } from '../access/own.ts';
 import { isAnonymous, type ServiceContext } from '../context.ts';
-import { getProjectRow } from '../refs.ts';
+import { findProjectFor } from '../refs.ts';
 import { reposOf } from './repos.ts';
 
 type JsonSchema = Record<string, unknown> & {
@@ -31,10 +31,11 @@ export async function issueInputJsonSchema(
   projectRef: string,
 ): Promise<Record<string, unknown>> {
   const db = ctx.db.kysely;
-  const project = await getProjectRow(ctx, db, projectRef, 'read');
+  const project = await findProjectFor(ctx, db, projectRef, 'project.view');
   const anonymous = isAnonymous(ctx);
-  const callerCanWrite = !anonymous && atLeast(await projectLevel(ctx, db, project), 'write');
-  const [statuses, types, labels, users, fields, options, repos] = await Promise.all([
+  const callerCanWrite =
+    !anonymous && (await ctx.permissions.can('project.edit', { in: project.id }));
+  const [statuses, types, labels, handles, fields, options, repos] = await Promise.all([
     db
       .selectFrom('statuses')
       .select(['name', 'category'])
@@ -54,40 +55,7 @@ export async function issueInputJsonSchema(
       .where('archived_at', 'is', null)
       .orderBy('name')
       .execute(),
-    anonymous
-      ? Promise.resolve([])
-      : db
-          .selectFrom('users')
-          .select(['handle', 'kind'])
-          .where('kind', '!=', 'system')
-          .where('deactivated_at', 'is', null)
-          .where((eb) => {
-            const writers = eb
-              .selectFrom('project_members')
-              .select('user_id')
-              .where('project_id', '=', project.id)
-              .where('role', 'in', ['editor', 'manager']);
-            return eb.or([
-              eb('role', '=', 'admin'),
-              eb('id', 'in', writers),
-              // An agent inheriting the project access of an active admin or writer (ADR 0046).
-              eb.and([
-                eb('kind', '=', 'agent'),
-                eb('inherits_owner_access', '=', true),
-                eb(
-                  'owner_id',
-                  'in',
-                  eb
-                    .selectFrom('users as o')
-                    .select('o.id')
-                    .where('o.deactivated_at', 'is', null)
-                    .where((o) => o.or([o('o.role', '=', 'admin'), o('o.id', 'in', writers)])),
-                ),
-              ]),
-            ]);
-          })
-          .orderBy('handle')
-          .execute(),
+    anonymous ? Promise.resolve([]) : assignableUsers(ctx, project.id),
     db
       .selectFrom('custom_fields')
       .selectAll()
@@ -105,7 +73,6 @@ export async function issueInputJsonSchema(
       .execute(),
     reposOf(db, [project.id]).then((m) => m.get(project.id) ?? []),
   ]);
-  const handles = users.map((u) => u.handle);
   // What a create that leaves out `type` gets (ADR 0040). The foreign key keeps it one of the project's types.
   const defaultType = types.find((t) => t.id === project.default_type_id)?.name ?? null;
 
