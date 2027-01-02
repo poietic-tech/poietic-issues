@@ -1,3 +1,4 @@
+import type { RequestCaller } from '@poietic-tech/auth';
 import {
   actorForUser,
   ANONYMOUS_ACTOR,
@@ -8,6 +9,7 @@ import {
   SYSTEM_ACTOR,
   toActor,
   type Actor,
+  type Caller,
   type ServiceContext,
 } from '@poietic-tech/issues-core';
 import { newId } from '@poietic-tech/issues-schema';
@@ -22,6 +24,12 @@ import {
 } from '../env.ts';
 import { errFields, type Logger } from '../logger.ts';
 import { problem } from '../problem.ts';
+import {
+  actingIdentity,
+  agentTokenKind,
+  callerOfSession,
+  refuseLimits,
+} from '../request-caller.ts';
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -76,16 +84,17 @@ export const changeReason = createMiddleware<AppEnv>(async (c, next) => {
  * anonymous actor, which can read public projects only (ADR 0021). Cookie-authenticated unsafe requests must
  * be same-origin (CSRF protection); bearer requests carry no ambient credentials and are exempt.
  *
- * A bearer value is always an identity token from the SSO issuer (an agent's, usually; ADR 0023): it is verified when
- * SSO is configured and is a 401 otherwise. The header decides on its own: an invalid bearer is a 401 and never falls
- * back to the session cookie. With a liveness check configured, an identity-token request is also refused (401) once
- * the issuer says the token's session has ended.
+ * A bearer value is always a token from the SSO issuer (an agent's, usually; ADR 0023), either an identity token or one
+ * that the issuer made for this app: it is verified when SSO is configured and is a 401 otherwise. The header decides
+ * on its own: an invalid bearer is a 401 and never falls back to the session cookie. With a liveness check configured,
+ * a request with either token is also refused (401) once the issuer says the token's session has ended.
  */
 export function authenticate(deps: ResolvedDeps) {
   return createMiddleware<AppEnv>(async (c, next) => {
     const db = deps.getDb();
     const clock = deps.clock ?? { now: () => new Date() };
     let actor = null;
+    let caller: Caller = null;
     let via: AppEnv['Variables']['authVia'] = null;
     let expiresAt: Date | null = null;
     let stillLive: (() => Promise<boolean>) | null = null;
@@ -99,12 +108,15 @@ export function authenticate(deps: ResolvedDeps) {
           `Local actor "${deps.auth.actor}" not found or deactivated`,
         );
       via = 'trusted';
+      caller = 'unknown';
     } else {
       const header = c.req.header('authorization');
       if (header) {
         const value = /^Bearer\s+(\S+)$/i.exec(header)?.[1];
         const sso = deps.auth.sso;
         if (value && sso) {
+          caller = await callerOfBearer(sso, c.req.raw, c.get('logger'));
+          if (caller) c.set('agentVia', agentTokenKind(caller));
           const identity = await identityActor(
             createContext(db, SYSTEM_ACTOR, {
               clock,
@@ -112,8 +124,7 @@ export function authenticate(deps: ResolvedDeps) {
               requestId: c.get('requestId'),
             }),
             sso,
-            value,
-            c.get('logger'),
+            caller,
           );
           actor = identity?.actor ?? null;
           expiresAt = identity?.expiresAt ?? null;
@@ -128,10 +139,11 @@ export function authenticate(deps: ResolvedDeps) {
       } else {
         const cookie = getCookie(c, SESSION_COOKIE) ?? getCookie(c, LEGACY_SESSION_COOKIE);
         if (cookie) {
-          const session = await authenticateSession({ db, clock }, cookie);
+          const session = await authenticateSession({ db, clock }, cookie, deps.auth.sso?.issuer);
           actor = session?.actor ?? null;
           if (session) {
             via = 'session';
+            caller = callerOfSession(session.identity);
             expiresAt = new Date(session.expiresAt);
             if (UNSAFE.has(c.req.method) && !sameOrigin(c.req.raw, deps.auth.allowedOrigins ?? []))
               return problem(c, 'FORBIDDEN', 'Cross-origin request rejected (CSRF protection)');
@@ -147,6 +159,7 @@ export function authenticate(deps: ResolvedDeps) {
     c.set(
       'ctx',
       createContext(db, actor ?? ANONYMOUS_ACTOR, {
+        caller,
         clock,
         ids: deps.ids ?? newId,
         requestId: c.get('requestId'),
@@ -157,39 +170,38 @@ export function authenticate(deps: ResolvedDeps) {
   });
 }
 
-/**
- * Resolves an SSO identity token to its actor and expiry, provisioning the user (or agent) on first use, or null when
- * the token does not verify. Throws UNAVAILABLE when the issuer's keys can't be fetched and PENDING_APPROVAL for an
- * inactive user. `ctx` acts as the system.
- */
-async function identityActor(
-  ctx: ServiceContext,
+/** Whoever the Authorization header vouches for, or null. Throws UNAVAILABLE when the issuer's keys can't be fetched. */
+async function callerOfBearer(
   sso: SsoOptions,
-  token: string,
+  request: Request,
   logger: Logger,
-): Promise<{ actor: Actor; expiresAt: Date } | null> {
-  let claims;
+): Promise<RequestCaller | null> {
   try {
-    claims = await sso.verifier.verify(token);
+    return await sso.verifier.callerOf(request);
   } catch (error) {
     logger.warn('SSO identity token verification failed', errFields(error));
     throw new DomainError('UNAVAILABLE', `Could not reach ${sso.name} to verify the token`);
   }
-  if (!claims) return null;
-  const { user, status } = await signInWithSso(
-    ctx,
-    {
-      issuer: sso.issuer,
-      subject: claims.sub,
-      name: claims.name,
-      handle: claims.handle,
-      role: claims.role,
-      groups: claims.groups,
-      kind: claims.kind,
-      owner: claims.owner,
-    },
-    { adminRole: sso.adminRole, memberGroup: sso.memberGroup },
-  );
+}
+
+/**
+ * Resolves a token's caller to its actor and expiry, provisioning the user (or agent) on first use, or null for nobody
+ * and for another app. Throws FORBIDDEN for a token with limits, before anybody is provisioned, and PENDING_APPROVAL
+ * for an inactive user. `ctx` acts as the system.
+ */
+async function identityActor(
+  ctx: ServiceContext,
+  sso: SsoOptions,
+  caller: RequestCaller | null,
+): Promise<{ actor: Actor; expiresAt: Date } | null> {
+  const acting = caller && actingIdentity(caller, sso.issuer);
+  if (!acting) return null;
+  refuseLimits(caller);
+  const { identity, expiresAt } = acting;
+  const { user, status } = await signInWithSso(ctx, identity, {
+    adminRole: sso.adminRole,
+    memberGroup: sso.memberGroup,
+  });
   if (status === 'owner_inactive')
     throw new DomainError('PENDING_APPROVAL', `@${user.handle}'s owner is deactivated`);
   if (status === 'pending')
@@ -197,7 +209,7 @@ async function identityActor(
       'PENDING_APPROVAL',
       `@${user.handle} is waiting for an admin to approve access`,
     );
-  return { actor: toActor(user, claims.groups), expiresAt: new Date(claims.exp * 1000) };
+  return { actor: toActor(user, identity.groups), expiresAt: new Date(expiresAt * 1000) };
 }
 
 /**

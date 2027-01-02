@@ -162,6 +162,8 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
       ...(actor && actor.kind !== 'anonymous'
         ? { actor_id: actor.id, actor_kind: actor.kind === 'system' ? 'service' : actor.kind }
         : {}),
+      // Not `token`: the logger blanks fields of that name.
+      ...(c.var.agentVia && { agent_via: c.var.agentVia }),
     });
   });
   // Liveness: the process is serving. Readiness: it can reach the database and is not shutting down.

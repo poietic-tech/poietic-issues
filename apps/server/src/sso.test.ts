@@ -6,6 +6,7 @@ import { createApp } from './app.ts';
 import type { SsoOptions } from './env.ts';
 import { createSsoDirectory } from './sso/directory.ts';
 import type { SsoClaims } from './sso/verifier.ts';
+import { fakeVerifier } from './testing.ts';
 
 const BASE = 'http://tracker.test';
 const ISS = 'https://auth.example.test';
@@ -27,31 +28,29 @@ function sso(): SsoOptions {
     loginUrl: `${ISS}/login`,
     refreshUrl: `${ISS}/me`,
     adminRole: 'admin',
-    verifier: {
-      verify: async (token) => {
-        if (token === 'down') throw new Error('JWKS unavailable');
-        return token === 'bad' || token === 'trk_abc'
-          ? null
-          : ({
-              iss: ISS,
-              aud: 'x',
-              sub: token,
-              name: `Person ${token}`,
-              role: token.startsWith('admin') ? 'admin' : 'user',
-              groups: token.startsWith('member-')
-                ? ['crew']
-                : token.startsWith('admin-grp')
-                  ? ['team']
-                  : [],
-              kind: token.startsWith('agent:') ? 'agent' : 'human',
-              owner: token.startsWith('agent:') ? token.split(':')[1]! : null,
-              ...(token.includes('@') && { handle: token.split('@')[1]! }),
-              sid: 's1',
-              iat: 0,
-              exp: 0,
-            } satisfies SsoClaims);
-      },
-    },
+    verifier: fakeVerifier(async (token) => {
+      if (token === 'down') throw new Error('JWKS unavailable');
+      return token === 'bad' || token === 'trk_abc'
+        ? null
+        : ({
+            iss: ISS,
+            aud: 'x',
+            sub: token,
+            name: `Person ${token}`,
+            role: token.startsWith('admin') ? 'admin' : 'user',
+            groups: token.startsWith('member-')
+              ? ['crew']
+              : token.startsWith('admin-grp')
+                ? ['team']
+                : [],
+            kind: token.startsWith('agent:') ? 'agent' : 'human',
+            owner: token.startsWith('agent:') ? token.split(':')[1]! : null,
+            ...(token.includes('@') && { handle: token.split('@')[1]! }),
+            sid: 's1',
+            iat: 0,
+            exp: 0,
+          } satisfies SsoClaims);
+    }),
   };
 }
 
@@ -375,7 +374,7 @@ describe(`SSO sign-in (${testDialect()})`, () => {
       const seen: string[] = [];
       const options = sso();
       const verify = options.verifier.verify;
-      options.verifier = { verify: (token) => (seen.push(token), verify(token)) };
+      options.verifier = fakeVerifier((token) => (seen.push(token), verify(token)));
       const app = createApp({ db: t.db, auth: { mode: 'standard', sso: options } });
       // This fake accepts the value as a new human's subject (the real verifier rejects it: it is not a JWT), so the
       // request gets as far as sign-in, which holds the new user for approval.

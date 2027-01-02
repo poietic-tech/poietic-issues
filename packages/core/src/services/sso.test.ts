@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import { SYSTEM_ACTOR, withActor } from '../context.ts';
-import { createTestContext, type TestContext } from '../testing.ts';
+import { countQueries, createTestContext, type TestContext } from '../testing.ts';
 import { createComment, listComments } from './comments.ts';
 import { listEvents } from './events.ts';
 import { createIssue, getIssue } from './issues.ts';
@@ -373,6 +373,119 @@ describe(`signInWithSso (${testDialect()})`, () => {
       const users = await listUsers(t.ctx);
       expect(users.find((u) => u.id === bot.user.id)!.owner).toEqual(ref);
       expect(users.find((u) => u.id === owner.user.id)!.owner).toBeNull();
+    });
+  });
+
+  describe('system bots, which have no owner', () => {
+    const bot = (subject: string, over: object = {}) =>
+      ({
+        issuer: ISS,
+        subject,
+        name: 'Sync',
+        role: 'user',
+        groups: [],
+        kind: 'agent',
+        owner: null,
+        ...over,
+      }) as const;
+
+    it('creates a new one as an active agent without an owner', async () => {
+      const r = await signInWithSso(sys(), bot('sb1', { handle: 'sync-bot' }), opts);
+      expect(r.status).toBe('active');
+      expect(r.user).toMatchObject({
+        kind: 'agent',
+        role: 'member',
+        handle: 'sync-bot',
+        ownerId: null,
+        owner: null,
+        deactivatedAt: null,
+      });
+      const again = await signInWithSso(sys(), bot('sb1', { handle: 'sync-bot' }), opts);
+      expect(again).toEqual(r);
+    });
+
+    it('never makes one an admin, whatever its role and groups say', async () => {
+      const r = await signInWithSso(sys(), bot('sb2', { role: 'admin', groups: ['crew'] }), {
+        ...opts,
+        memberGroup: 'crew',
+      });
+      expect(r).toMatchObject({ status: 'active', user: { role: 'member', kind: 'agent' } });
+    });
+
+    it('calls one without a name an agent', async () => {
+      const r = await signInWithSso(sys(), bot('sb3', { name: ' ' }), opts);
+      expect(r.user.name).toBe('Agent');
+    });
+
+    it('stops one that an admin deactivated', async () => {
+      const { user } = await signInWithSso(sys(), bot('sb4'), opts);
+      await updateUser(t.ctx, user.id, { deactivated: true });
+      expect((await signInWithSso(sys(), bot('sb4'), opts)).status).toBe('pending');
+    });
+
+    it('looks up the owner that a token names if the row has none, at every sign-in', async () => {
+      await signInWithSso(sys(), bot('sb6'), opts);
+      await expect(
+        signInWithSso(sys(), bot('sb6', { owner: 'sb6-owner' }), opts),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      const owner = await signInWithSso(
+        sys(),
+        { ...bot('sb6-owner', { name: 'Ola', role: 'admin' }), kind: 'human' },
+        opts,
+      );
+      const owned = () => signInWithSso(sys(), bot('sb6', { owner: 'sb6-owner' }), opts);
+      expect(await owned()).toMatchObject({ status: 'active', user: { ownerId: null } });
+      await updateUser(t.ctx, owner.user.id, { deactivated: true });
+      expect(await owned()).toMatchObject({ status: 'owner_inactive', user: { ownerId: null } });
+      // A new handle changes nothing about that.
+      const renamed = await signInWithSso(
+        sys(),
+        bot('sb6', { owner: 'sb6-owner', handle: 'sb-six' }),
+        opts,
+      );
+      expect(renamed).toMatchObject({ status: 'owner_inactive', user: { handle: 'sb-six' } });
+    });
+
+    it('costs one more query for that bot alone', async () => {
+      const person = {
+        ...bot('sb7-owner', { name: 'Uma', role: 'admin' }),
+        kind: 'human',
+      } as const;
+      const owned = bot('sb7-owned', { owner: 'sb7-owner' });
+      const ownerless = bot('sb7');
+      for (const identity of [person, owned, ownerless]) await signInWithSso(sys(), identity, opts);
+      const queries = async (identity: Parameters<typeof signInWithSso>[1]) => {
+        const counted = countQueries(t.db);
+        await signInWithSso({ ...sys(), db: counted.db }, identity, opts);
+        return counted.queries();
+      };
+      expect(await queries(person)).toBe(1);
+      expect(await queries(owned)).toBe(1);
+      expect(await queries(ownerless)).toBe(1);
+      expect(await queries(bot('sb7', { owner: 'sb7-owner' }))).toBe(2);
+    });
+
+    it('leaves the row of one that is known here as it is, its owner too', async () => {
+      const owner = await signInWithSso(
+        sys(),
+        { ...bot('sb5-owner', { name: 'Omar', role: 'admin' }), kind: 'human' },
+        opts,
+      );
+      const before = await signInWithSso(sys(), bot('sb5', { owner: 'sb5-owner' }), opts);
+      expect(before.user.ownerId).toBe(owner.user.id);
+      const row = () =>
+        t.db.kysely
+          .selectFrom('users')
+          .selectAll()
+          .where('id', '=', before.user.id)
+          .executeTakeFirstOrThrow();
+      const was = await row();
+      const now = await signInWithSso(sys(), bot('sb5', { name: 'Other', role: 'admin' }), opts);
+      expect(now).toEqual(before);
+      expect(await row()).toEqual(was);
+      // Its owner here still counts, as before.
+      await updateUser(t.ctx, owner.user.id, { deactivated: true });
+      expect((await signInWithSso(sys(), bot('sb5'), opts)).status).toBe('owner_inactive');
     });
   });
 });

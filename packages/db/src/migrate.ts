@@ -14,6 +14,7 @@ import { migration0010 } from './migrations/0010_project_group_grants.ts';
 import { migration0011 } from './migrations/0011_issue_types.ts';
 import { migration0012 } from './migrations/0012_project_default_type.ts';
 import { migration0013 } from './migrations/0013_agent_inherits_owner_access.ts';
+import { migration0014 } from './migrations/0014_session_identity.ts';
 
 /**
  * All migrations, in order. Migrations are registered in code (not discovered from the filesystem)
@@ -34,6 +35,7 @@ function allMigrations(dialect: Dialect): Record<string, Migration> {
     '0011_issue_types': migration0011(dialect),
     '0012_project_default_type': migration0012(dialect),
     '0013_agent_inherits_owner_access': migration0013(dialect),
+    '0014_session_identity': migration0014(dialect),
   };
 }
 

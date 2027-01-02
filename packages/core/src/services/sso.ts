@@ -20,7 +20,7 @@ export interface SsoIdentity {
   groups: readonly string[];
   /** A person, or an agent acting for one (ADR 0023). */
   kind: 'human' | 'agent';
-  /** For an agent, the owner's subject at the same issuer; null for a person. */
+  /** For an agent, the owner's subject at the same issuer; null for a person, and for a system bot: nobody owns it. */
   owner: string | null;
 }
 
@@ -76,6 +76,11 @@ export async function freeHandle(tx: Tx, name: string): Promise<string> {
  * An agent becomes a `kind: 'agent'` member owned by the user its `owner` subject maps to, active exactly when that
  * owner is. An agent whose owner has never signed in is refused, so there are no orphan agents. A known agent may act
  * only while both it and its owner are active.
+ *
+ * A system bot is an agent without an `owner`. A new one is an active member at once. One that is known here keeps its
+ * user as it is, with the owner that it has here. If it has none and its token names one, that owner is looked up at
+ * every sign-in, and the rules above hold for it. That owner isn't saved: an identity token names whoever answers for
+ * a system bot as its owner, and nobody owns a system bot.
  */
 export async function signInWithSso(
   ctx: ServiceContext,
@@ -99,18 +104,9 @@ export async function signInWithSso(
     }
 
     let owner: { id: string; deactivated_at: string | null } | undefined;
-    if (identity.kind === 'agent') {
-      owner = await tx
-        .selectFrom('user_identities')
-        .innerJoin('users', 'users.id', 'user_identities.user_id')
-        .select(['users.id', 'users.deactivated_at'])
-        .where('user_identities.issuer', '=', identity.issuer)
-        .where('user_identities.subject', '=', identity.owner ?? '')
-        .executeTakeFirst();
-      if (!owner)
-        throw forbidden(
-          "This agent's owner has never signed in here. The owner must sign in before their agents can act.",
-        );
+    const systemBot = identity.kind === 'agent' && identity.owner === null;
+    if (identity.kind === 'agent' && !systemBot) {
+      owner = await findOwner(tx, identity);
     }
 
     const handle =
@@ -123,10 +119,10 @@ export async function signInWithSso(
       identity.kind === 'human' &&
       opts.memberGroup !== undefined &&
       identity.groups.includes(opts.memberGroup);
-    const active = owner ? !owner.deactivated_at : admin || member;
+    const active = owner ? !owner.deactivated_at : systemBot || admin || member;
     const data = CreateUserInputSchema.parse({
       handle,
-      name: identity.name.trim().slice(0, 100) || (owner ? 'Agent' : 'User'),
+      name: identity.name.trim().slice(0, 100) || (identity.kind === 'agent' ? 'Agent' : 'User'),
       kind: identity.kind,
       role: admin ? 'admin' : 'member',
     });
@@ -147,10 +143,30 @@ export async function signInWithSso(
   });
 }
 
-async function findIdentity(
+/** The user whom an agent's `owner` maps to. Throws FORBIDDEN if they have never signed in here. */
+async function findOwner(
   db: Tx,
-  identity: Pick<SsoIdentity, 'issuer' | 'subject'>,
-): Promise<SsoSignIn | undefined> {
+  identity: SsoIdentity,
+): Promise<{ id: string; deactivated_at: string | null }> {
+  const owner = await db
+    .selectFrom('user_identities')
+    .innerJoin('users', 'users.id', 'user_identities.user_id')
+    .select(['users.id', 'users.deactivated_at'])
+    .where('user_identities.issuer', '=', identity.issuer)
+    .where('user_identities.subject', '=', identity.owner ?? '')
+    .executeTakeFirst();
+  if (!owner)
+    throw forbidden(
+      "This agent's owner has never signed in here. The owner must sign in before their agents can act.",
+    );
+  return owner;
+}
+
+/**
+ * The user of a known identity, and whether it may act. Throws as `findOwner` does, for an owner that only the token
+ * names.
+ */
+async function findIdentity(db: Tx, identity: SsoIdentity): Promise<SsoSignIn | undefined> {
   const row = await db
     .selectFrom('user_identities')
     .innerJoin('users', 'users.id', 'user_identities.user_id')
@@ -162,8 +178,12 @@ async function findIdentity(
     .executeTakeFirst();
   if (!row) return undefined;
   const { owner_deactivated_at, owner_handle, ...user } = row;
+  const ownerDeactivated =
+    user.owner_id === null && identity.kind === 'agent' && identity.owner !== null
+      ? (await findOwner(db, identity)).deactivated_at
+      : owner_deactivated_at;
   return {
     user: toUser(user, owner_handle),
-    status: user.deactivated_at ? 'pending' : owner_deactivated_at ? 'owner_inactive' : 'active',
+    status: user.deactivated_at ? 'pending' : ownerDeactivated ? 'owner_inactive' : 'active',
   };
 }

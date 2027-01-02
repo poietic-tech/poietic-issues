@@ -49,3 +49,12 @@ token carries `kind: "agent"` and the owner's subject. Before this, each tracker
 - Each identity-token request verifies a JWT and reads `user_identities`. Known identities resolve without the
   write lock; only the first request from a new identity writes.
 - `trk_` tokens remain the way to give a non-SSO deployment, or a CI job without an agent token, its own user.
+
+## Amendments (2027-01-02)
+
+- **System bots have no owner.** A system bot of the issuer acts as itself. A new one becomes an active `agent` member
+  without an owner, so "there are no orphan agents" holds only for agents that somebody owns. If the
+  tracker already knows a bot without an owner and its token names one, that person must have signed in here and be
+  active, and isn't saved.
+- **Tokens made for the tracker.** Besides identity tokens, the tracker takes a token that the issuer made for it alone.
+  It names who acts and for whom. See [security.md](../security.md#identity-and-authentication).

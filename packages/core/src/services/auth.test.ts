@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import { createHash } from 'node:crypto';
 import { actorForUser, authenticateSession, createSession } from './auth.ts';
-import { createTestContext, type TestContext } from '../testing.ts';
+import { createTestContext, createUserUnchecked, type TestContext } from '../testing.ts';
 
 const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 
@@ -92,5 +92,71 @@ describe(`web sessions (${testDialect()})`, () => {
         expect((await rawSessions(member.id)).length).toBeGreaterThan(0);
       },
     );
+  });
+
+  describe('who the session is in auth', () => {
+    const ISS = 'https://auth.example.test';
+    const auth = { role: 'user', sessionId: 'ses_1', expiresAt: 1_800_000_600, authTime: null };
+    const link = (userId: string, subject: string, issuer = ISS) =>
+      t.db.kysely
+        .insertInto('user_identities')
+        .values({ issuer, subject, user_id: userId, created_at: '2026-10-11T12:00:00.000Z' })
+        .execute();
+    /** A new user's session, as it reads back. */
+    async function signedIn(
+      handle: string,
+      links: (userId: string) => Promise<unknown>,
+      known: Parameters<typeof createSession>[4] = auth,
+    ) {
+      const ctx = { db: t.db, clock: manualClock() };
+      const user = await createUserUnchecked(t.ctx, { handle, name: `Name of ${handle}` });
+      await links(user.id);
+      const { cookie } = await createSession(ctx, user.id, undefined, ['team'], known);
+      return { cookie, read: (issuer?: string) => authenticateSession(ctx, cookie, issuer) };
+    }
+
+    it("keeps auth's role, session, expiry and sign-in time, next to the tracker's user", async () => {
+      const { read } = await signedIn('kept', (id) => link(id, 'auth-kept'), {
+        ...auth,
+        authTime: 1_799_990_000,
+      });
+      expect((await read(ISS))!.identity).toEqual({
+        subject: 'auth-kept',
+        name: 'Name of kept',
+        groups: ['team'],
+        role: 'user',
+        sessionId: 'ses_1',
+        expiresAt: 1_800_000_600,
+        authTime: 1_799_990_000,
+      });
+    });
+
+    it('has no sign-in time if the token had none', async () => {
+      const { read } = await signedIn('timeless', (id) => link(id, 'auth-timeless'));
+      expect((await read(ISS))!.identity).toMatchObject({ sessionId: 'ses_1', authTime: null });
+    });
+
+    it('knows nobody for a session made without auth', async () => {
+      const { read } = await signedIn('dev', (id) => link(id, 'auth-dev'), null);
+      expect((await read(ISS))!.identity).toMatchObject({
+        role: null,
+        sessionId: null,
+        expiresAt: null,
+        authTime: null,
+      });
+    });
+
+    it('names no subject without an issuer, for another issuer, or if two would fit', async () => {
+      const one = await signedIn('elsewhere', (id) => link(id, 'auth-elsewhere'));
+      expect((await one.read())!.identity.subject).toBeNull();
+      expect((await one.read('https://other.test'))!.identity.subject).toBeNull();
+      const two = await signedIn('twice', async (id) => {
+        await link(id, 'auth-twice-1');
+        await link(id, 'auth-twice-2');
+      });
+      const session = await two.read(ISS);
+      expect(session!.identity.subject).toBeNull();
+      expect(session!.actor.handle).toBe('twice');
+    });
   });
 });
