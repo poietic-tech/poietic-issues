@@ -1,5 +1,5 @@
 import type { World } from '../access-matrix.operations.ts';
-import type { ServiceContext } from '../context.ts';
+import { type ServiceContext, withActor } from '../context.ts';
 import { deleteAttachment, uploadAttachment } from '../services/attachments.ts';
 import { createComment, deleteComment, updateComment } from '../services/comments.ts';
 import {
@@ -33,7 +33,7 @@ import {
 import { createProject, updateProject } from '../services/projects.ts';
 import { addRepo, removeRepo } from '../services/repos.ts';
 import { createStatus, deleteStatus, reorderStatuses, updateStatus } from '../services/statuses.ts';
-import { createUser, createUserUnchecked, updateUser } from '../services/users.ts';
+import { createUser, createUserUnchecked, toActor, updateUser } from '../services/users.ts';
 import { createView, deleteView, listViews, updateView } from '../services/views.ts';
 import {
   createWebhook,
@@ -248,6 +248,35 @@ export async function createWriteWorld(
     deliveryId,
     ownAgentId: agent.id,
     personId: person.id,
+  };
+}
+
+/** Test helper: people with one role each, and worlds in which they have it. */
+export interface Roles {
+  people: Record<'manager' | 'editor' | 'viewer' | 'outsider', ServiceContext>;
+  /** A new world in which each of `people` has the role that they're named after. */
+  world(caller: ServiceContext, visibility?: World['visibility']): Promise<WriteWorld>;
+}
+
+export async function createRoles(t: TestContext, prefix: string): Promise<Roles> {
+  const person = async (handle: string) =>
+    withActor(t.ctx, toActor(await createUser(t.ctx, { handle, name: handle })));
+  const people = {
+    manager: await person('manager'),
+    editor: await person('editor'),
+    viewer: await person('viewer'),
+    outsider: await person('outsider'),
+  };
+  await person('newcomer'); // for the access matrix's "add member"
+  let worlds = 0;
+  return {
+    people,
+    async world(caller, visibility = 'private') {
+      const made = await createWriteWorld(t, `${prefix}${worlds++}`, caller, visibility);
+      for (const role of ['manager', 'editor', 'viewer'] as const)
+        await grant(t, made.key, people[role], role);
+      return made;
+    },
   };
 }
 

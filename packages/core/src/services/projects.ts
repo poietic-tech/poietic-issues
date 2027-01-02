@@ -12,6 +12,7 @@ import {
   defaultViewConfig,
   type IssuesAction,
   PROJECT_ACTIONS,
+  type ProjectAction,
   type ProjectAccess,
   type ProjectWithAccess,
   type StatusCategory,
@@ -46,23 +47,21 @@ export const DEFAULT_STATUSES: ReadonlyArray<{
 type ProjectRow = Selectable<Database['projects']>;
 
 /** Sums up what somebody can do in a project that they can see. */
-function accessOf(can: readonly IssuesAction[]): ProjectAccess {
+function accessOf(can: readonly ProjectAction[]): ProjectAccess {
   if (can.includes('project.configure')) return 'manage';
   return can.includes('project.edit') ? 'write' : 'read';
 }
 
 /**
- * Projects with what the actor can do in each. It costs the same number of questions and queries for any number of them.
+ * Projects with what the actor can do in each. It costs the same number of queries for any number of them.
  * Never in a write transaction: it asks for permissions.
  */
 async function withAccess(ctx: ServiceContext, rows: ProjectRow[]): Promise<ProjectWithAccess[]> {
   const ids = rows.map((r) => r.id);
   const repos = await reposOf(ctx.db.kysely, ids);
-  const allowed = new Map<IssuesAction, Set<string>>();
-  for (const action of PROJECT_ACTIONS)
-    allowed.set(action, await ctx.permissions.hints(action, ids));
+  const allowed = await ctx.permissions.hints(PROJECT_ACTIONS, ids);
   return rows.map((r) => {
-    const can = PROJECT_ACTIONS.filter((action) => allowed.get(action)!.has(r.id));
+    const can = PROJECT_ACTIONS.filter((action) => allowed.get(r.id)?.has(action));
     return { ...toProject(r, repos.get(r.id) ?? []), myAccess: accessOf(can), can };
   });
 }

@@ -12,14 +12,13 @@ import {
   createIssueType,
   createProject,
   createStatus,
-  createUserUnchecked,
   listIssues,
   listStatuses,
   listIssueTypes,
   reorderStatuses,
 } from './index.ts';
 import { decodeCursor } from './issue-query.ts';
-import { createTestContext, type TestContext } from './testing.ts';
+import { createTestContext, createUserUnchecked, type TestContext } from './testing.ts';
 
 /**
  * Sorting by fields that live in another table (ADR 0043): status (category, then workflow position), type (name)

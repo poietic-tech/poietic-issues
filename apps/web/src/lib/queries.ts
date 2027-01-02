@@ -14,9 +14,12 @@ export function isSignedIn(me: Me | undefined): me is Schemas['SignedInMe'] {
   return !!me && !('anonymous' in me);
 }
 
-/** Whether the viewer can do something in the tracker as a whole (`me.can`; UI only: the server enforces it). */
+/**
+ * Whether the viewer can do something in the tracker as a whole (`me.can`; UI only: the server enforces it). During a
+ * deploy the page can be newer than the server, which then sends no `can`.
+ */
 export function canInApp(me: Me | undefined, action: AppAction): boolean {
-  return isSignedIn(me) && me.can.includes(action);
+  return isSignedIn(me) && ((me.can as AppAction[] | undefined)?.includes(action) ?? false);
 }
 
 /** The caller's level on a project (`myAccess`); anything below `write` is read-only (ADR 0021). */

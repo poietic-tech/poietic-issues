@@ -42,8 +42,16 @@ export * from './services/seed.ts';
 export * from './services/directory.ts';
 export * from './services/sso.ts';
 export * from './services/statuses.ts';
-export * from './services/issue-types.ts';
-export * from './services/users.ts';
+// By name: `createDefaultIssueTypes` checks no permission.
+export {
+  createIssueType,
+  deleteIssueType,
+  listIssueTypes,
+  reorderIssueTypes,
+  updateIssueType,
+} from './services/issue-types.ts';
+// By name: `insertUser` and `createUserUnchecked` check no permission. Tests get the second from `./testing`.
+export { createUser, getMe, getUser, listUsers, toActor, updateUser } from './services/users.ts';
 export * from './services/views.ts';
 export * from './services/schema.ts';
 export * from './events/tailer.ts';

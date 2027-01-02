@@ -6327,7 +6327,7 @@ export interface components {
              */
             myAccess: "read" | "write" | "manage";
             /**
-             * @description What the caller can do in this project, for showing or hiding controls: only the `project.*` actions. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.
+             * @description What the caller can do in this project, for showing or hiding controls. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.
              * @example [
              *       "project.view",
              *       "project.comment",
@@ -6335,7 +6335,7 @@ export interface components {
              *       "project.save_view"
              *     ]
              */
-            can: ("app.see_people" | "app.create_project" | "app.manage_users" | "app.manage_webhooks" | "project.view" | "project.comment" | "project.edit" | "project.moderate" | "project.configure" | "project.share" | "project.archive" | "project.save_view" | "issue.view" | "issue.edit" | "issue.purge" | "comment.view" | "comment.edit" | "attachment.view" | "attachment.delete" | "saved_view.view" | "saved_view.edit" | "saved_view.delete_last_shared" | "person.edit" | "person.see_email")[];
+            can: ("project.view" | "project.comment" | "project.edit" | "project.moderate" | "project.configure" | "project.share" | "project.archive" | "project.save_view")[];
         };
         /**
          * @description `public`: anyone can read, even signed out. `private`: members, holders of a group grant, and admins only.

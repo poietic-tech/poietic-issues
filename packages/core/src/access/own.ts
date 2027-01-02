@@ -8,7 +8,7 @@ import {
   type Question,
   type Rules,
 } from '@poietic-tech/access';
-import type { IssuesAction } from '@poietic-tech/issues-schema';
+import type { IssuesAction, ProjectAction } from '@poietic-tech/issues-schema';
 import {
   type AccessLevel,
   atLeast,
@@ -78,8 +78,8 @@ const unlessDeleted =
 const ownOrManaged = (owner: string) => async (r: Reach) =>
   any(await r.at('manage'), all(await r.at('write'), isCaller(owner, r)));
 
-type ProjectAction = Exclude<IssuesAction, keyof typeof BY_ROLE>;
-const BY_PROJECT: Record<ProjectAction, (r: Reach) => Promise<Filter>> = {
+type ByProject = Exclude<IssuesAction, keyof typeof BY_ROLE>;
+const BY_PROJECT: Record<ByProject, (r: Reach) => Promise<Filter>> = {
   'project.view': level('read'),
   'project.comment': level('write'),
   'project.edit': level('write'),
@@ -104,7 +104,7 @@ const BY_PROJECT: Record<ProjectAction, (r: Reach) => Promise<Filter>> = {
 };
 
 /** Who may know that something of this type exists. */
-const VIEW: Record<string, ProjectAction> = {
+const VIEW: Record<string, ByProject> = {
   project: 'project.view',
   issue: 'issue.view',
   comment: 'comment.view',
@@ -114,6 +114,9 @@ const VIEW: Record<string, ProjectAction> = {
 
 const isByRole = (action: IssuesAction): action is keyof typeof BY_ROLE =>
   Object.hasOwn(BY_ROLE, action);
+
+const ruleOf = async (action: IssuesAction, reach: Reach): Promise<Filter> =>
+  isByRole(action) ? BY_ROLE[action](reach) : BY_PROJECT[action](reach);
 
 /**
  * The engine, only to throw for a question that it couldn't answer, such as one without a fact that the action needs.
@@ -142,6 +145,11 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
   const who: Who = { admin: !signedOut && isAdmin(ctx), id: signedOut ? null : actor.id };
   const refused: Outcome = signedOut ? 'unauthenticated' : 'forbidden';
 
+  const inProject = (have: AccessLevel): Reach => ({
+    ...who,
+    at: async (need) => atLeast(have, need),
+  });
+
   async function check(action: IssuesAction, q: Question = {}): Promise<Outcome> {
     if (isSystem) return 'ok';
     engine.check(action, q);
@@ -153,8 +161,7 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
       .where('id', '=', q.in!)
       .executeTakeFirst();
     if (!project) return 'not_found';
-    const have = await projectLevel(ctx, db.kysely, project);
-    const here: Reach = { ...who, at: async (need) => atLeast(have, need) };
+    const here = inProject(await projectLevel(ctx, db.kysely, project));
     if (matches(await BY_PROJECT[action](here), q)) return 'ok';
     const view = VIEW[action.split('.')[0]!]!;
     return matches(await BY_PROJECT[view](here), q) ? refused : 'not_found';
@@ -186,7 +193,7 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
   async function filter(action: IssuesAction): Promise<Filter> {
     if (isSystem) return true;
     engine.filter(action);
-    return isByRole(action) ? BY_ROLE[action](who) : BY_PROJECT[action](everywhere);
+    return ruleOf(action, everywhere);
   }
 
   return {
@@ -194,10 +201,21 @@ export function ownPermissions(ctx: Pick<ServiceContext, 'db' | 'actor'>): Permi
     can,
     filter,
     hint: can,
-    async hints(action, projectIds) {
-      if (projectIds.length === 0) return new Set();
-      const allowed = await filter(action);
-      return new Set(projectIds.filter((id) => matches(allowed, { in: id })));
+    async hints(actions, projectIds) {
+      const hints = new Map(
+        projectIds.map((id) => [id, new Set<ProjectAction>(isSystem ? actions : [])]),
+      );
+      if (isSystem || projectIds.length === 0) return hints;
+      const projects = await db.kysely
+        .selectFrom('projects')
+        .select(['id', 'visibility'])
+        .where('id', 'in', projectIds)
+        .execute();
+      for (const [id, have] of await projectLevels(ctx, db.kysely, projects))
+        for (const action of actions)
+          if (matches(await ruleOf(action, inProject(have)), { in: id }))
+            hints.get(id)!.add(action);
+      return hints;
     },
     goodUntil: async () => null,
   };

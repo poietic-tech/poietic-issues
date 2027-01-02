@@ -14,4 +14,9 @@ describe('canInApp', () => {
     expect(canInApp({ anonymous: true }, 'app.create_project')).toBe(false);
     expect(canInApp(undefined, 'app.create_project')).toBe(false);
   });
+
+  it('is no when the server is older than the page, and sends no `can`', () => {
+    const { can: _none, ...older } = me('admin', []) as { can?: unknown };
+    expect(canInApp(older as Me, 'app.create_project')).toBe(false);
+  });
 });

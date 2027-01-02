@@ -1,5 +1,5 @@
 import type { Filter, Outcome, Question } from '@poietic-tech/access';
-import type { AppAction, IssuesAction } from '@poietic-tech/issues-schema';
+import type { AppAction, IssuesAction, ProjectAction } from '@poietic-tech/issues-schema';
 import type { ServiceContext } from '../context.ts';
 import { DomainError, forbidden, notFound } from '../errors.ts';
 
@@ -19,10 +19,13 @@ export interface Permissions {
   /** For a button only. */
   hint(action: IssuesAction, q?: Question): Promise<boolean>;
   /**
-   * `hint` for many projects at once: those of `projectIds` in which a `project.*` action is allowed. It costs the same
-   * however many there are.
+   * `hint` for many projects and actions at once: which of `actions` are allowed in each of `projectIds`. It costs the
+   * same however many there are.
    */
-  hints(action: IssuesAction, projectIds: readonly string[]): Promise<Set<string>>;
+  hints(
+    actions: readonly ProjectAction[],
+    projectIds: readonly string[],
+  ): Promise<Map<string, Set<ProjectAction>>>;
   /** When an open stream has to ask again, in Unix seconds. Null: only when an event says so. */
   goodUntil(): Promise<number | null>;
 }

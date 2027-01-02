@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APP_ACTIONS, ISSUES_ACTIONS } from './actions.ts';
+import { APP_ACTIONS, PROJECT_ACTIONS } from './actions.ts';
 import {
   ColorSchema,
   DateOnlySchema,
@@ -185,9 +185,9 @@ export type Project = z.infer<typeof ProjectSchema>;
 
 export const ProjectWithAccessSchema = ProjectSchema.extend({
   myAccess: ProjectAccessSchema.meta({ description: "The caller's access to this project." }),
-  can: z.array(z.enum(ISSUES_ACTIONS)).meta({
+  can: z.array(z.enum(PROJECT_ACTIONS)).meta({
     description:
-      'What the caller can do in this project, for showing or hiding controls: only the `project.*` actions. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.',
+      'What the caller can do in this project, for showing or hiding controls. `myAccess` sums it up: `manage` with `project.configure`, `write` with `project.edit`, else `read`.',
     example: ['project.view', 'project.comment', 'project.edit', 'project.save_view'],
   }),
 }).meta({ id: 'ProjectWithAccess' });

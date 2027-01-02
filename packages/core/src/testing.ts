@@ -1,3 +1,4 @@
+import type { Db } from '@poietic-tech/issues-db';
 import { createTestDb, type TestDb } from '@poietic-tech/issues-db/testing';
 import {
   type Actor,
@@ -9,6 +10,9 @@ import {
 } from './context.ts';
 import { ensureBuiltins } from './services/bootstrap.ts';
 import { createUserUnchecked, toActor } from './services/users.ts';
+
+/** It checks no permission, so outside this package it is for tests alone. */
+export { createUserUnchecked };
 
 /** A clock that starts at a fixed instant and advances 1ms per call — deterministic and strictly increasing. */
 export function steppingClock(
@@ -55,6 +59,25 @@ export async function createTestContext(): Promise<TestContext> {
     member: withActor(base, member),
     agent: withActor(base, agent),
     destroy: () => db.destroy(),
+  };
+}
+
+/** Test helper: the same database, and how many queries were executed through it. Not those of a write transaction. */
+export function countQueries(db: Db): { db: Db; queries(): number } {
+  let executed = 0;
+  const kysely = db.kysely.withPlugin({
+    transformQuery: ({ node }) => node,
+    async transformResult({ result }) {
+      executed++;
+      return result;
+    },
+  });
+  return {
+    db: new Proxy(db, {
+      get: (target, name) =>
+        name === 'kysely' ? kysely : (Reflect.get(target, name, target) as unknown),
+    }),
+    queries: () => executed,
   };
 }
 

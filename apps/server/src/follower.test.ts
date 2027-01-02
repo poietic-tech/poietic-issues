@@ -1,10 +1,10 @@
+import { createProject, SYSTEM_ACTOR, withActor } from '@poietic-tech/issues-core';
 import {
-  createProject,
+  createTestContext,
   createUserUnchecked,
-  SYSTEM_ACTOR,
-  withActor,
-} from '@poietic-tech/issues-core';
-import { createTestContext, grant, type TestContext } from '@poietic-tech/issues-core/testing';
+  grant,
+  type TestContext,
+} from '@poietic-tech/issues-core/testing';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import {
   changes,

@@ -41,5 +41,16 @@ export const APP_ACTIONS = [
 
 export type AppAction = (typeof APP_ACTIONS)[number];
 
-/** Those about a project itself, and not something in it. */
-export const PROJECT_ACTIONS = ISSUES_ACTIONS.filter((a) => a.startsWith('project.'));
+/** Those about a project itself, and not something in it. `ProjectWithAccess.can` says which the caller may do. */
+export const PROJECT_ACTIONS = [
+  'project.view',
+  'project.comment',
+  'project.edit',
+  'project.moderate',
+  'project.configure',
+  'project.share',
+  'project.archive',
+  'project.save_view',
+] as const satisfies readonly IssuesAction[];
+
+export type ProjectAction = (typeof PROJECT_ACTIONS)[number];

@@ -1,7 +1,7 @@
 import { matches, type Question } from '@poietic-tech/access';
 import { type Case, sharedCases } from '@poietic-tech/access/testing';
 import { testDialect } from '@poietic-tech/issues-db/testing';
-import { ISSUES_ACTIONS, type IssuesAction } from '@poietic-tech/issues-schema';
+import { ISSUES_ACTIONS, type IssuesAction, PROJECT_ACTIONS } from '@poietic-tech/issues-schema';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type Actor,
@@ -13,7 +13,13 @@ import {
 } from '../context.ts';
 import { createProject } from '../services/projects.ts';
 import { createUserUnchecked, toActor, updateUser } from '../services/users.ts';
-import { createTestContext, grant, grantGroup, type TestContext } from '../testing.ts';
+import {
+  countQueries,
+  createTestContext,
+  grant,
+  grantGroup,
+  type TestContext,
+} from '../testing.ts';
 import actions from './actions.json' with { type: 'json' };
 import { ownPermissions } from './own.ts';
 import rules from './rules.json' with { type: 'json' };
@@ -141,6 +147,9 @@ describe(`today's rules answer the shared cases (${testDialect()})`, () => {
       ),
     ];
     expect([...ISSUES_ACTIONS].sort()).toEqual(listed.sort());
+    expect([...PROJECT_ACTIONS].sort()).toEqual(
+      listed.filter((action) => action.startsWith('project.')),
+    );
   });
 });
 
@@ -198,6 +207,9 @@ describe(`today's rules (${testDialect()})`, () => {
       expect(await system.hint(action), action).toBe(true);
       expect(await system.filter(action), action).toBe(true);
     }
+    expect(await system.hints(PROJECT_ACTIONS, ['prj_1'])).toEqual(
+      new Map([['prj_1', new Set(PROJECT_ACTIONS)]]),
+    );
   });
 
   it("a project that doesn't exist is not found, for an admin too", async () => {
@@ -215,6 +227,27 @@ describe(`today's rules (${testDialect()})`, () => {
       expect(await t.ctx.permissions.filter(action), action).toEqual(
         action === 'saved_view.view' || action === 'saved_view.edit' ? { any: [shared, me] } : true,
       );
+  });
+
+  it('hints say of each project what a check says, from one reading', async () => {
+    const ids = [open, hidden, 'prj_missing'];
+    const group = { ...t.member.actor, groups: ['hinted'] };
+    await grantGroup(t, hidden, 'hinted', 'manager');
+    for (const actor of [t.ctx.actor, t.member.actor, group, ANONYMOUS_ACTOR]) {
+      const { db, queries } = countQueries(t.db);
+      const permissions = ownPermissions({ db, actor });
+      const hints = await permissions.hints(PROJECT_ACTIONS, ids);
+      // The projects, memberships and group grants, once each.
+      expect(queries()).toBeLessThanOrEqual(3);
+      expect([...hints.keys()]).toEqual(ids);
+      for (const id of [open, hidden])
+        for (const action of PROJECT_ACTIONS)
+          expect(hints.get(id)!.has(action), `${actor.handle} ${action}`).toBe(
+            (await permissions.check(action, { in: id })) === 'ok',
+          );
+      expect(hints.get('prj_missing')!.size).toBe(0);
+    }
+    expect((await t.ctx.permissions.hints(['project.view'], [])).size).toBe(0);
   });
 
   it('a filter has the same form as the one of the engine', async () => {

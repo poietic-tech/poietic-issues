@@ -92,7 +92,7 @@ export async function factsOf<R>(
 
 /**
  * The row of a target that was allowed, in the transaction that writes to it. It was there when the transaction read the
- * facts again; on Postgres, another one can still have removed it since.
+ * facts again, and `withWriteTx` lets one writer in at a time, so the error is only a safeguard.
  */
 export async function rowOf<R>(db: Kysely<Database>, target: Target<R>): Promise<R> {
   const row = await target.find(db);
