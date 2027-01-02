@@ -6,6 +6,7 @@ export {
   requireLevel,
   writableProjectIds,
 } from './access.ts';
+export { type Permissions, requireAction } from './access/permissions.ts';
 export * from './context.ts';
 export * from './errors.ts';
 export { diff, EVENTS_CHANNEL, recordEvent } from './events.ts';

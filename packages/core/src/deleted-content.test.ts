@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDialect } from '@poietic-tech/issues-db/testing';
-import { ANONYMOUS_ACTOR, type ServiceContext, withActor } from './context.ts';
+import { ANONYMOUS_ACTOR, createContext, type ServiceContext, withActor } from './context.ts';
 import {
   deleteAttachment,
   getAttachment,
@@ -513,7 +513,7 @@ describe(`deleted content needs write (${testDialect()})`, () => {
         get: (target, prop, receiver) =>
           prop === 'kysely' ? kysely : (Reflect.get(target, prop, receiver) as unknown),
       });
-      return { ...who, db };
+      return createContext(db, who.actor, { clock: who.clock, ids: who.ids });
     };
     const filterAll = async (memo?: ContentRulesMemo) => {
       const access = await Promise.all(

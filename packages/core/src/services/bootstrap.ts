@@ -1,5 +1,5 @@
 import { type Db, withWriteTx } from '@poietic-tech/issues-db';
-import { type Clock, SYSTEM_ACTOR, systemClock } from '../context.ts';
+import { type Clock, createContext, SYSTEM_ACTOR, systemClock } from '../context.ts';
 import { newId, type User } from '@poietic-tech/issues-schema';
 import { conflict } from '../errors.ts';
 import { createUserUnchecked } from './users.ts';
@@ -86,7 +86,7 @@ export async function bootstrapAdmin(
     .where('kind', '=', 'human')
     .executeTakeFirst();
   if (existing) throw conflict(`An admin already exists (@${existing.handle})`);
-  const ctx = { db, actor: SYSTEM_ACTOR, clock, ids: newId };
+  const ctx = createContext(db, SYSTEM_ACTOR, { clock });
   const user = await createUserUnchecked(ctx, { ...input, role: 'admin', kind: 'human' });
   return { user };
 }

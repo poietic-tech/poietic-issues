@@ -1,4 +1,4 @@
-import { conformance, sharedRuleCases } from '@poietic-tech/access/testing';
+import { conformance, sharedRuleCases } from '@poietic-tech/access/levels/testing';
 import { describe, expect, it } from 'vitest';
 import { issuesPolicy, principalOf, unrestricted } from './access.ts';
 import { type Actor, ANONYMOUS_ACTOR, SYSTEM_ACTOR, type ServiceContext } from './context.ts';

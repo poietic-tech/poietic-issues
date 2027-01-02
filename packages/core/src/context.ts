@@ -1,5 +1,7 @@
 import type { Db } from '@poietic-tech/issues-db';
 import { type EntityKind, newId } from '@poietic-tech/issues-schema';
+import { ownPermissions } from './access/own.ts';
+import type { Permissions } from './access/permissions.ts';
 
 /** The authenticated principal performing an operation. Humans and agents are both actors. */
 export interface Actor {
@@ -30,6 +32,8 @@ export interface ServiceContext {
   actor: Actor;
   clock: Clock;
   ids: IdGenerator;
+  /** What `actor` may do. Made with the context, never copied to another actor's: use `withActor`. */
+  permissions: Permissions;
   /** Correlates events with the request that caused them (echoed in event payloads). */
   requestId?: string;
   /** Why the change was made (one line, from `X-Change-Reason`), stored on the events it causes. */
@@ -67,14 +71,21 @@ export function isAnonymous(ctx: Pick<ServiceContext, 'actor'>): boolean {
 export function createContext(
   db: Db,
   actor: Actor,
-  overrides: Partial<Omit<ServiceContext, 'db' | 'actor'>> = {},
+  overrides: Partial<Omit<ServiceContext, 'db' | 'actor' | 'permissions'>> = {},
 ): ServiceContext {
-  return { db, actor, clock: systemClock, ids: newId, ...overrides };
+  return {
+    db,
+    actor,
+    clock: systemClock,
+    ids: newId,
+    ...overrides,
+    permissions: ownPermissions({ db, actor }),
+  };
 }
 
-/** Returns a copy of the context acting as a different actor. */
+/** Returns a copy of the context acting as a different actor, with that actor's permissions. */
 export function withActor(ctx: ServiceContext, actor: Actor): ServiceContext {
-  return { ...ctx, actor };
+  return { ...ctx, actor, permissions: ownPermissions({ db: ctx.db, actor }) };
 }
 
 export function nowIso(ctx: Pick<ServiceContext, 'clock'>): string {

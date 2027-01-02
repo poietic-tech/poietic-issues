@@ -1,6 +1,12 @@
 import { createTestDb, type TestDb } from '@poietic-tech/issues-db/testing';
-import { newId } from '@poietic-tech/issues-schema';
-import { type Actor, type Clock, type ServiceContext, SYSTEM_ACTOR, withActor } from './context.ts';
+import {
+  type Actor,
+  type Clock,
+  createContext,
+  type ServiceContext,
+  SYSTEM_ACTOR,
+  withActor,
+} from './context.ts';
 import { ensureBuiltins } from './services/bootstrap.ts';
 import { createUserUnchecked, toActor } from './services/users.ts';
 
@@ -34,7 +40,7 @@ export async function createTestContext(): Promise<TestContext> {
   const db = await createTestDb();
   const clock = steppingClock();
   await ensureBuiltins(db, clock);
-  const base: ServiceContext = { db, actor: SYSTEM_ACTOR, clock, ids: newId };
+  const base = createContext(db, SYSTEM_ACTOR, { clock });
   const admin = toActor(
     await createUserUnchecked(base, { handle: 'admin', name: 'Admin', role: 'admin' }),
   );

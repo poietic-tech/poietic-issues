@@ -2,6 +2,7 @@ import { createDb } from '@poietic-tech/issues-db';
 import { testDialect } from '@poietic-tech/issues-db/testing';
 import type { TrackerEvent } from '@poietic-tech/issues-schema';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createContext } from './context.ts';
 import { EventTailer } from './events/tailer.ts';
 import { createIssue, createProject } from './index.ts';
 import { createTestContext, type TestContext } from './testing.ts';
@@ -58,7 +59,10 @@ describe(`EventTailer (${testDialect()})`, () => {
     await tailer.start();
     const seen: TrackerEvent[] = [];
     tailer.subscribe((e) => seen.push(e));
-    const writer = testDialect() === 'postgres' ? { ...t.ctx, db: other } : t.ctx;
+    const writer =
+      testDialect() === 'postgres'
+        ? createContext(other, t.ctx.actor, { clock: t.ctx.clock })
+        : t.ctx;
     await createIssue(writer, 'LIVE', { title: 'from elsewhere' });
     const elapsed = await until(
       () => seen.some((e) => (e.data.issue as { title?: string })?.title === 'from elsewhere'),
