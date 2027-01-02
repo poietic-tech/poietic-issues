@@ -12,8 +12,8 @@ poietic-tech issues init --project ENG             # writes .poietic-issues.json
 
 There are two ways to act as an agent, and both leave history showing the agent, not its owner:
 
-- **A person's own session** (a Claude Code session on your machine): sign in with `poietic-tech login`, then set `POIETIC_IDENTITY=<agent>` to act as one of your agents. The host exchanges your login for that agent's identity token.
-- **A harness or CI job:** set `POIETIC_AGENT_TOKEN=pat_…`, the agent's own token from auth.poietic.tech. The host exchanges it for a ten-minute identity token and sends that to the server. Keep it out of repositories and browser bundles; the CLI never prints it.
+- **A person's own session** (a Claude Code session on your machine): sign in with `poietic-tech login`, then set `POIETIC_IDENTITY=<agent>` to act as one of your agents. The host exchanges your login for a token of that agent.
+- **A harness or CI job:** set `POIETIC_AGENT_TOKEN=pat_…`, the agent's own token from auth.poietic.tech. The host exchanges it for a ten-minute token and sends that to the server: an identity token, or one that auth makes for the tracker alone ([security.md](security.md#identity-and-authentication)). The tracker takes both. Keep it out of repositories and browser bundles; the CLI never prints it.
 
 ```sh
 export POIETIC_IDENTITY=Claude                       # in a session after `poietic-tech login`
