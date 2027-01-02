@@ -84,6 +84,10 @@ Follow-up hardening after the first release. The text above stays as decided; th
 - **A move away from a trashed parent keeps its live end.** A parent change from a trashed issue to a live one reaches readers below write as `{ from: null, to }`, rather than being left out. A change to a trashed parent, or from one to no parent, is still left out, because nothing true would be left to show.
 - **Repo references** accept the scheme and host in any case (`HTTPS://GitHub.com/Acme/App`); owner and name keep their case.
 
+## Amendments (2027-01-02)
+
+- **Services ask for actions, not levels.** `getProjectRow`, `getIssueRow` and `requireAdmin`, named above, are gone. Services ask `ctx.permissions` for an action such as `issue.edit`, before the write transaction. The answers still come from the levels and roles of this ADR, and nobody's access changes.
+
 ## Consequences
 
 - Agent users need a membership on each private project they work in. Users created after the upgrade start with none, so an admin or manager adds them.
